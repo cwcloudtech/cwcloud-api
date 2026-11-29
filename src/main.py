@@ -7,6 +7,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from asgi_correlation_id import CorrelationIdMiddleware
 
 from restful_resources import import_resources
+from middleware.ip_guard import IpGuardMiddleware
 from exceptions.CwHTTPException import CwHTTPException
 from database.postgres_db import dbEngine
 from database.postgres_db import Base
@@ -15,6 +16,7 @@ from utils.common import get_env_bool
 from utils.logger import log_msg
 from utils.observability.monitor import monitors
 from utils.pulumi_state import start_pulumi_state_upgrade
+from utils.ip_guard import start_audit_sweeper
 from utils.observability.cid import get_current_cid
 from utils.observability.metrics import metrics
 from utils.observability.otel import init_otel_metrics, init_otel_tracer, init_otel_logger
@@ -29,6 +31,9 @@ app = FastAPI(
     version = APP_VERSION,
     description = "Official Comwork Cloud API Swagger documentation."
 )
+
+#? added before the correlation id one so it runs inside it (the cid is known)
+app.add_middleware(IpGuardMiddleware)
 
 app.add_middleware(
     CorrelationIdMiddleware,
@@ -53,6 +58,7 @@ init_otel_logger()
 metrics()
 monitors()
 start_pulumi_state_upgrade()
+start_audit_sweeper()
 
 instrumentator.instrument(app, metric_namespace='cwcloudapi', metric_subsystem='cwcloudapi')
 instrumentator.expose(app, endpoint='/v1/metrics')
