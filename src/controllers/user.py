@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from entities.User import User
 
-from utils.common import generate_hash_password, is_boolean, is_empty, is_false, is_not_empty, is_true, verify_password
+from utils.common import generate_hash_password, is_boolean, is_empty, is_false, is_not_empty, is_true, verify_password, get_env_int
 from utils.encoder import AlchemyEncoder
 from utils.env_vars import DOMAIN
 from utils.jwt import jwt_decode, jwt_encode
@@ -19,6 +19,24 @@ from utils.mail import send_confirmation_email, send_forget_password_email
 from utils.gitlab import create_gitlab_user
 from utils.security import check_password, is_not_email_valid
 from utils.observability.cid import get_current_cid
+
+#? the confirmation link mailed at signup stays valid this long (a new one can be asked from /confirm)
+CONFIRMATION_TOKEN_TTL_HOURS = get_env_int('CONFIRMATION_TOKEN_TTL_HOURS', 48)
+CONFIRMATION_PURPOSE = 'account_confirmation'
+
+def confirmation_link(user):
+    token = jwt_encode({
+        "exp": (datetime.now() + timedelta(hours = CONFIRMATION_TOKEN_TTL_HOURS)).timestamp(),
+        "id": user.id,
+        "email": user.email,
+        "purpose": CONFIRMATION_PURPOSE,
+        "time": datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
+    })
+    return "{}/confirmation/{}".format(DOMAIN, token)
+
+def send_account_confirmation(user):
+    """Mail the link that confirms (activates) the account."""
+    return send_confirmation_email(user.email, confirmation_link(user), "Confirm your account")
 
 def get_current_user_data(current_user, db):
     user = User.getUserById(current_user.id, db)
@@ -94,18 +112,9 @@ def create_user_account(payload, db):
 
         create_gitlab_user(email)
 
-        subject = "Confirm your account"
-        token = jwt_encode({
-            "exp": (datetime.now() + timedelta(minutes = 5)).timestamp(),
-            "id": new_user.id,
-            "email": new_user.email,
-            "time": datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
-        })
-        activation_link = "{}/confirmation/{}".format(DOMAIN, token)
         log_msg("INFO", f"[api_user_signup] User {email} has joined comwork cloud")
         log_msg("INFO", f"[api_user_signup] Sending confirmation email to {email}")
-
-        send_confirmation_email(new_user.email, activation_link, subject)
+        send_account_confirmation(new_user)
 
         return JSONResponse(content = {
             'status': 'ok',
@@ -350,6 +359,8 @@ def confirm_user_account(token, db):
 
     try:
         data = jwt_decode(token)
+        if data.get('purpose', CONFIRMATION_PURPOSE) != CONFIRMATION_PURPOSE or is_empty(data.get('email')):
+            raise JWTError('not a confirmation token')
         user = User.getUserByEmail(data['email'], db)
         if not user:
             return JSONResponse(content = {
@@ -387,20 +398,21 @@ def confirm_user_account(token, db):
             'cid': get_current_cid()
         }, status_code = e.code)
 
+    except ExpiredSignatureError:
+        #? before JWTError (its parent class): an expired link can be sent again from /confirm
+        return JSONResponse(content = {
+            'status': 'ko',
+            'error': 'the confirmation link has expired',
+            'i18n_code': 'confirmation_link_expired',
+            'cid': get_current_cid()
+        }, status_code = 400)
+
     except JWTError as e:
         log_msg('WARN', '[user][confirm_user_account] invalid jwt token :{}'.format(e))
         return JSONResponse(content = {
             'status': 'ko',
             'error': 'invalid jwt token', 
             'i18n_code': 'invalid_jwt_token',
-            'cid': get_current_cid()
-        }, status_code = 400)
-
-    except ExpiredSignatureError:
-        return JSONResponse(content = {
-            'status': 'ko',
-            'error': 'user verification failed', 
-            'i18n_code': 'user_verification_failed',
             'cid': get_current_cid()
         }, status_code = 400)
 
@@ -440,16 +452,8 @@ def confirmation_email(payload, db):
                 'cid': get_current_cid()
             }, status_code = 409)
 
-        subject = 'Confirm your account'
-        token = jwt_encode({
-            "exp": (datetime.now() + timedelta(minutes = 5)).timestamp(),
-            "id": user.id,
-            "email": user.email,
-            "time": datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
-        })
-        activation_link = "{}/confirmation/{}".format(DOMAIN, token)
         log_msg("INFO", f"[api_confirm_account] User {user.email} requested a confirm account email")
-        send_confirmation_email(user.email, activation_link, subject)
+        send_account_confirmation(user)
 
         return JSONResponse(content = {
             'status': 'ok',

@@ -3,7 +3,6 @@ import json
 from urllib.error import HTTPError
 from fastapi.responses import JSONResponse
 
-from datetime import datetime, timedelta
 
 from entities.Apikeys import ApiKeys
 from entities.faas.Function import FunctionEntity
@@ -13,11 +12,9 @@ from entities.iot.Device import Device
 from entities.User import User
 
 from utils.common import is_false, is_numeric, generate_hash_password
-from utils.env_vars import DOMAIN
 from utils.flag import is_flag_enabled
-from utils.jwt import jwt_encode
 from utils.logger import log_msg
-from utils.mail import send_confirmation_email
+from controllers.user import send_account_confirmation
 from utils.paginator import get_paginated_list
 from utils.gitlab import create_gitlab_user
 from utils.encoder import AlchemyEncoder
@@ -213,16 +210,8 @@ def admin_add_user(current_user, payload, db):
                 'i18n_code': 'user_created'
             }, status_code = 200)
 
-        subject = "Confirm your account"
-        token = jwt_encode({
-            'exp': (datetime.now() + timedelta(minutes = 5)).timestamp(),
-            'id': new_user.id,
-            'email': new_user.email,
-            'time': datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
-        })
-        activation_link = '{}/confirmation/{}'.format(DOMAIN, token)
         log_msg("INFO", f"[api_admin_user_register] User {email} has joined comwork cloud")
-        send_confirmation_email(new_user.email, activation_link, subject)
+        send_account_confirmation(new_user)
 
         return JSONResponse(content = {
             'status': 'ok', 
