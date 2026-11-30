@@ -3,6 +3,8 @@ from fastapi import HTTPException
 
 from datetime import datetime
 from entities.ContactForm import ContactForm
+from entities.User import User
+from utils.common import is_empty, is_not_empty
 from utils.observability.cid import get_current_cid
 from utils.dynamic_name import generate_hashed_name
 
@@ -12,7 +14,17 @@ def get_all_forms(db):
 def get_form_by_id(form_id, db):
     return ContactForm.findContactFormById(form_id, db)
 
+def _user_not_found():
+    return JSONResponse(content = {
+        'status': 'ko',
+        'error': 'user not found',
+        'i18n_code': 'user_not_found',
+        'cid': get_current_cid()
+    }, status_code = 404)
+
 def add_form(payload, db):
+    if is_empty(User.getUserById(payload.user_id, db)):
+        return _user_not_found()
     try:    
         new_form = ContactForm(**payload.dict())
         hash, hashed_form_name = generate_hashed_name(new_form.name)
@@ -47,8 +59,13 @@ def update_form(form_id, payload, db):
             'cid': get_current_cid()
         }, status_code = 404)
 
+    if is_not_empty(payload.user_id) and payload.user_id != form.user_id:
+        if is_empty(User.getUserById(payload.user_id, db)):
+            return _user_not_found()
+        ContactForm.updateOwner(form_id, payload.user_id, db)
+
     payload.name = "{}-{}".format(payload.name, form.hash)
-    ContactForm.updateInfo(form_id, payload.name, payload.mail_form, payload.mail_to, payload.copyright_name, payload.logo_url, db)
+    ContactForm.updateInfo(form_id, payload.name, payload.mail_from, payload.mail_to, payload.copyright_name, payload.logo_url, payload.trusted_ips, db)
 
     return JSONResponse(content = {
         'status': 'ok',

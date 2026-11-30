@@ -10,7 +10,12 @@ class ContactFormSchema(BaseModel):
     trusted_ips: Optional[str] = ""
 
 class AdminContactFormSchema(ContactFormSchema):
-    user_id: str
+    #? the owner's id: a number (the UI sends it as a JSON number, "12" is accepted too)
+    user_id: int
+
+class AdminContactFormUpdateSchema(ContactFormSchema):
+    #? the new owner, when it changes
+    user_id: Optional[int] = None
 
 class ContactFormRequestSchema(BaseModel):
     id: UUID4

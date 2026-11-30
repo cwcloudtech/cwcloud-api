@@ -54,6 +54,11 @@ class ContactForm(Base):
         db.commit()
 
     @staticmethod
+    def updateOwner(contact_form_id, user_id, db):
+        db.query(ContactForm).filter(ContactForm.id == contact_form_id).update({"user_id": user_id})
+        db.commit()
+
+    @staticmethod
     def updateInfo(contact_form_id, name, mail_from, mail_to, copyright_name, logo_url, trusted_ips, db):
         db.query(ContactForm).filter(ContactForm.id == contact_form_id).update({"name": name, "mail_from": mail_from, "mail_to": mail_to, "copyright_name": copyright_name, "logo_url": logo_url, "trusted_ips": trusted_ips})
         db.commit()
