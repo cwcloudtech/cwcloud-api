@@ -1,6 +1,7 @@
 from datetime import datetime
 import json
 import os
+import re
 from datetime import datetime
 from urllib.error import HTTPError
 from uuid import uuid4
@@ -15,6 +16,17 @@ from utils.common import get_env_int, is_false, is_not_numeric
 from utils.encoder import AlchemyEncoder
 from utils.gitlab import add_gitlab_issue, add_gitlab_issue_comment
 from utils.observability.cid import get_current_cid
+
+TICKET_TITLE_MAX_LENGTH = 200
+
+def ticket_title(subject):
+    """The ticket title as typed by the user, made safe for a chat notification:
+    one line, capped, and without a working @everyone / @here mention."""
+    title = re.sub(r"\s+", " ", str(subject or "")).strip()
+    title = re.sub(r"@(everyone|here)", "@\u200b\\1", title)
+    if len(title) > TICKET_TITLE_MAX_LENGTH:
+        title = title[:TICKET_TITLE_MAX_LENGTH].rstrip() + "..."
+    return "\"{}\"".format(title)
 
 def get_support_tickets(current_user, db):
     supportTickets = SupportTicket.getUserSupportTickets(current_user.id, db)
@@ -70,8 +82,6 @@ def add_support_ticket(current_user, payload, db):
                 'cid': get_current_cid()
             }, status_code = 400)
 
-        log_msg("INFO", "[Support] User {} has opened a new support ticket with severity {}".format(current_user.email, payload.severity))
-
         dticket = payload.dict()
         dticket['selected_product'] = payload.product
         del dticket['product']
@@ -88,6 +98,7 @@ def add_support_ticket(current_user, payload, db):
         ticket.save(db)
         supportTicketJson = json.loads(json.dumps(ticket, cls = AlchemyEncoder))
         supportTicketJson["id"] = ticket.id
+        log_msg("INFO", "[Support] :ticket: {} opened the support ticket #{} ({} severity, product {}): {}".format(current_user.email, ticket.id, payload.severity, payload.product, ticket_title(payload.subject)))
 
         return JSONResponse(content = supportTicketJson, status_code = 201)
 
