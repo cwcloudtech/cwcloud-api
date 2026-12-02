@@ -9,8 +9,8 @@ generate_ansible_envs() {
     args_values_file="env/args_values_${env_name}.json"
 
     if [[ -f $args_values_file ]]; then
-        jinjanate env/${env_name}.yml.j2 "${args_values_file}" > env/${env_name}.yml
-        jinjanate env/${env_name}.md.j2 "${args_values_file}" > env/${env_name}.md
+        jinjanate -e "" env/${env_name}.yml.j2 "${args_values_file}" > env/${env_name}.yml
+        jinjanate -e "" env/${env_name}.md.j2 "${args_values_file}" > env/${env_name}.md
     else
         jinjanate env/${env_name}.yml.j2 > env/${env_name}.yml
         jinjanate env/${env_name}.md.j2 > env/${env_name}.md
@@ -123,6 +123,8 @@ prepare_new_repo_from_infra_playbook() {
     export gitlab_host="$gitlab_host"
 
     export ip_address="$ip_address"
+    # kept as a placeholder: resolved by install.sh and cloud-init on the instance
+    export public_ip="VAR_PUBLIC_IP"
     export out_repo="$out_repo"
     export gitlab_runner_token="$gitlab_runner_token"
     export access_password="$access_password"
