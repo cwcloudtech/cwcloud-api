@@ -1,10 +1,13 @@
-# Cwcloud CE RESTful API
+# CWCloud CE RESTful API
+
+This is the RESTful API of the **CWCloud Community Edition (CE)**. It also exists in Enterprise Edition (EE).
+
+You'll find more documentation on https://www.cwcloud.tech, for both editions: each page is tagged [CE](https://www.cwcloud.tech/docs/tags/ce) and/or [EE](https://www.cwcloud.tech/docs/tags/ee).
 
 ## Git mirrors
 
-* Main mirror: https://gitlab.comwork.io/oss/cwcloud/cwcloud-api.git
-* Github mirror: https://github.com/comworkio/cwcloud-api.git
-* Gitlab mirror: https://gitlab.com/ineumann/cwcloud-api.git
+* Main mirror: https://gitlab.cwcloud.tech/oss/cwcloud/cwcloud-api.git
+* Github mirror: https://github.com/cwcloudtech/cwcloud-api.git
 
 ## Getting started with docker
 
@@ -65,7 +68,7 @@ You can open the swagger GUI in your browser with this URL: http://localhost:500
 
 ### Test the front (fullstack dev)
 
-You can also run the front following the `README.md` of this repository: https://gitlab.comwork.io/comwork/infrastructure/comwork-cloud-ui
+You can also run the front following the `README.md` of this repository: https://github.com/cwcloudtech/cwcloud-ui
 
 And updating this environment variable: `REACT_APP_APIURL=http://localhost:5002`
 
@@ -97,7 +100,7 @@ We're also using `trivy` in our CICD pipelines which is scanning the CVE inside 
 
 ## Documentation
 
-The restful API documentation is available here: https://doc.cloud.comwork.io/docs/tutorials/api/
+The restful API documentation is available here: https://www.cwcloud.tech/docs/tutorials/api/
 
 You can also see the Swagger interface contracts here:
 * Production environment (`ce` branch): https://api.cwcloud.tech
@@ -106,6 +109,13 @@ You can also see the Swagger interface contracts here:
 ## Architectures
 ### Database
 ![database schema](./img/database_schema.png)
+
+This diagram is generated from the migrations (it only needs docker and python). Run this after every new migration and commit the image with it:
+
+```shell
+./ci/database-schema.py
+```
+
 ### FaaS
 ![faas schema](./img/faas_architecture.png)
 
