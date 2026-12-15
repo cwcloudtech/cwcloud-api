@@ -34,6 +34,26 @@ def get_support_tickets(current_user, db):
     supportTicketsJson = json.loads(json.dumps(supportTickets, cls = AlchemyEncoder))
     return JSONResponse(content = supportTicketsJson, status_code = 200)
 
+def attachments_json(current_user, ticket_id, db):
+    """The attachments of a ticket, with what the conversation needs to show each
+    of them as a message: its type (an image is previewed), its upload date and
+    who sent it (the side of the conversation)."""
+    uploaders = {}
+    result = []
+    for attachment in SupportTicketAttachment.getAttachmentsByTicketId(ticket_id, db):
+        if attachment.user_id not in uploaders:
+            uploader = User.getUserById(attachment.user_id, db) if attachment.user_id is not None else None
+            uploaders[attachment.user_id] = {"id": uploader.id, "email": uploader.email, "is_admin": uploader.is_admin is True} if uploader else None
+        result.append({
+            "id": attachment.id,
+            "name": attachment.name,
+            "mime_type": attachment.mime_type,
+            "created_at": attachment.created_at,
+            "user": uploaders[attachment.user_id],
+            "has_rights": current_user.is_admin or current_user.id == attachment.user_id
+        })
+    return result
+
 def get_support_ticket(current_user, ticket_id, db):
     if is_not_numeric(ticket_id):
         return JSONResponse(content = {
@@ -52,11 +72,7 @@ def get_support_ticket(current_user, ticket_id, db):
         }, status_code = 404)
 
     ticket_replies = SupportTicketLog.getTicketLogs(ticket_id, db)
-    attachments = [{
-        "id": attachment.id,
-        "name": attachment.name,
-        "has_rights": current_user.is_admin or current_user.id == attachment.user_id
-    } for attachment in SupportTicketAttachment.getAttachmentsByTicketId(ticket_id, db)]
+    attachments = attachments_json(current_user, ticket_id, db)
 
     supportTicketsJson = json.loads(json.dumps(supportTicket, cls = AlchemyEncoder))
     userSupportTicketJson = json.loads(json.dumps(supportTicket.user, cls = AlchemyEncoder))
@@ -441,8 +457,10 @@ def attach_file_to_ticket_by_id(current_user, ticket_id, files, db):
             storage_key = path_file,
             name = file.filename,
             support_ticket_id = ticket_id,
-            user_id = current_user.id
+            user_id = current_user.id,
+            created_at = datetime.now().isoformat()
         ).save(db)
+        log_msg("INFO", "[Support] :paperclip: {} attached the file {} to the support ticket #{}: {}".format(current_user.email, ticket_title(file.filename), ticket.id, ticket_title(ticket.subject)))
 
     return JSONResponse(content = {
         'status': 'ok',

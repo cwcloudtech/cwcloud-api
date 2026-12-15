@@ -120,10 +120,11 @@ class TestSupportTicket(TestCase):
         self.assertIsInstance(result, JSONResponse)
         self.assertEqual(result.status_code, 200)
 
+    @patch("controllers.support.User.getUserById", return_value = None)
     @patch("controllers.support.SupportTicket.getUserSupportTicket")
     @patch("entities.SupportTicketLog.SupportTicketLog.getTicketLogs")
     @patch("entities.SupportTicketAttachment.SupportTicketAttachment.getAttachmentsByTicketId")
-    def test_get_support_ticket_success(self, mock_get_attachments, mock_get_logs, mock_get_ticket):
+    def test_get_support_ticket_success(self, mock_get_attachments, mock_get_logs, mock_get_ticket, mock_get_uploader):
         # Given
         user_mock = Mock()
         user_mock.__class__ = Mock(spec=DeclarativeMeta)
@@ -195,6 +196,7 @@ class TestSupportTicket(TestCase):
             "user_id": 1,
             "storage_key": "test/path/test.txt",
             "mime_type": "text/plain",
+            "created_at": None,
         }
 
         for attr, value in attachment_attributes.items():

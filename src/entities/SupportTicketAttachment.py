@@ -11,6 +11,8 @@ class SupportTicketAttachment(Base):
     name = Column(String(255))
     support_ticket_id = Column(Integer, ForeignKey("support_ticket.id"))
     user_id = Column(Integer, ForeignKey("user.id"))
+    #? the upload date (ISO), empty for the files attached before it was recorded
+    created_at = Column(String(100))
 
     def save(self, db):
         db.add(self)

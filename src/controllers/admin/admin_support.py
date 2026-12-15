@@ -11,7 +11,7 @@ from utils.encoder import AlchemyEncoder
 import json
 from fastapi.responses import JSONResponse
 from utils.logger import log_msg
-from controllers.support import ticket_changes, ticket_title
+from controllers.support import attachments_json, ticket_changes, ticket_title
 from utils.mail import send_reply_to_customer_email
 from utils.observability.cid import get_current_cid
 
@@ -86,11 +86,7 @@ def get_support_ticket(current_user, ticket_id, db):
 
     
     ticket_replies = SupportTicketLog.getTicketLogs(ticket_id, db)
-    attachments = [{
-        "id": attachment.id,
-        "name": attachment.name,
-        "has_rights": current_user.is_admin or current_user.id == attachment.user_id
-    } for attachment in SupportTicketAttachment.getAttachmentsByTicketId(ticket_id, db)]
+    attachments = attachments_json(current_user, ticket_id, db)
 
     supportTicketsJson = json.loads(json.dumps(supportTicket, cls = AlchemyEncoder))
     userSupportTicketJson = json.loads(json.dumps(supportTicket.user, cls = AlchemyEncoder))
