@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 
 from schemas.ContactForm import ContactFormRequestSchema
 from controllers.contact_form import get_form_by_id
+from controllers.support import open_contact_form_ticket
 from database.postgres_db import get_db
 
 from utils.common import is_empty, is_false, is_not_empty
@@ -74,6 +75,8 @@ def send_email(request: Request, payload: ContactFormRequestSchema, db: Session 
         }
 
         result = send_contact_form_request(form.mail_from, email, form.mail_to, body, subject, form.copyright_name, form.logo_url)
+        if getattr(form, 'support_ticket', False) is True:
+            open_contact_form_ticket(form, email, subject, body, db)
         if is_false(result['status']):
             return JSONResponse(content = {
                 'status': 'ko',

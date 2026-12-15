@@ -27,6 +27,7 @@ def add_form(payload, db):
         return _user_not_found()
     try:    
         new_form = ContactForm(**payload.dict())
+        new_form.support_ticket = payload.support_ticket is True
         hash, hashed_form_name = generate_hashed_name(new_form.name)
         new_form.name = hashed_form_name
         new_form.hash = hash
@@ -66,6 +67,8 @@ def update_form(form_id, payload, db):
 
     payload.name = "{}-{}".format(payload.name, form.hash)
     ContactForm.updateInfo(form_id, payload.name, payload.mail_from, payload.mail_to, payload.copyright_name, payload.logo_url, payload.trusted_ips, db)
+    if payload.support_ticket is not None:
+        ContactForm.updateSupportTicket(form_id, payload.support_ticket, db)
 
     return JSONResponse(content = {
         'status': 'ok',

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Boolean, Column, Integer, String, ForeignKey
 from fastapi_utils.guid_type import GUID_SERVER_DEFAULT_POSTGRESQL
 from database.postgres_db import Base
 from database.types import CachedGUID
@@ -14,6 +14,8 @@ class ContactForm(Base):
     copyright_name = Column(String)
     logo_url = Column(String)
     trusted_ips = Column(String)
+    #? also opens a support ticket for each request (only the admins switch it)
+    support_ticket = Column(Boolean, nullable=False, default=False, server_default='false')
     created_at = Column(String, nullable=False)
     updated_at = Column(String, nullable=False)
 
@@ -61,4 +63,9 @@ class ContactForm(Base):
     @staticmethod
     def updateInfo(contact_form_id, name, mail_from, mail_to, copyright_name, logo_url, trusted_ips, db):
         db.query(ContactForm).filter(ContactForm.id == contact_form_id).update({"name": name, "mail_from": mail_from, "mail_to": mail_to, "copyright_name": copyright_name, "logo_url": logo_url, "trusted_ips": trusted_ips})
+        db.commit()
+
+    @staticmethod
+    def updateSupportTicket(contact_form_id, support_ticket, db):
+        db.query(ContactForm).filter(ContactForm.id == contact_form_id).update({"support_ticket": support_ticket is True})
         db.commit()

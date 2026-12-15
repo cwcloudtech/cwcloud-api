@@ -11,6 +11,7 @@ from utils.encoder import AlchemyEncoder
 import json
 from fastapi.responses import JSONResponse
 from utils.logger import log_msg
+from controllers.support import ticket_changes, ticket_title
 from utils.mail import send_reply_to_customer_email
 from utils.observability.cid import get_current_cid
 
@@ -38,8 +39,6 @@ def add_support_ticket(current_user, payload, db):
                 'cid': get_current_cid()
             }, status_code = 400)
 
-        log_msg("INFO", "[Admin Support] Admin {} has opened a new support ticket for User {} with severity {}".format(current_user.email, user.email, payload.severity))
-
         dticket = payload.dict()
         dticket.pop('email')
         dticket['selected_product'] = payload.product
@@ -55,6 +54,7 @@ def add_support_ticket(current_user, payload, db):
         SupportTicket.attach_gitlab_issue(ticket.id, issue_id, db)
         ticket.gitlab_issue_id = issue_id
         ticket.save(db)
+        log_msg("INFO", "[Support] :ticket: the admin {} opened the support ticket #{} for {} ({} severity, product {}): {}".format(current_user.email, ticket.id, user.email, payload.severity, payload.product, ticket_title(payload.subject)))
         supportTicketJson = json.loads(json.dumps(ticket, cls = AlchemyEncoder))
         supportTicketJson["id"] = ticket.id
         return JSONResponse(content = supportTicketJson, status_code = 201)
@@ -128,6 +128,7 @@ def delete_support_ticket(current_user, ticket_id, db):
     close_gitlab_issue(supportTicket.gitlab_issue_id)
     SupportTicket.deleteOne(ticket_id, db)
     SupportTicketLog.deleteTicketReplies(ticket_id, db)
+    log_msg("INFO", "[Support] :wastebasket: the admin {} deleted the support ticket #{}: {}".format(current_user.email, ticket_id, ticket_title(supportTicket.subject)))
 
     return JSONResponse(content = {
         'status': 'ok',
@@ -161,7 +162,10 @@ def reply_support_ticket(current_user, ticket_id, payload, db):
             if ticket.status == 'closed':
                 reopen_gitlab_issue(ticket.gitlab_issue_id)
 
+        previous_status = ticket.status
         SupportTicket.updateTicketStatus(ticket.id, status, db)
+        if previous_status != status:
+            log_msg("INFO", "[Support] :arrows_counterclockwise: the admin {} changed the status of the support ticket #{} ({} -> {}): {}".format(current_user.email, ticket.id, previous_status, status, ticket_title(ticket.subject)))
 
         if is_not_empty(message):
             new_reply = SupportTicketLog()
@@ -180,6 +184,7 @@ def reply_support_ticket(current_user, ticket_id, payload, db):
             SupportTicket.updateTicketTime(ticket.id, db)
             customer_email = User.getUserById(ticket.user_id, db).email
             send_reply_to_customer_email(customer_email, ticket.subject, new_reply.message)
+            log_msg("INFO", "[Support] :speech_balloon: the admin {} replied to the support ticket #{} of {}: {}".format(current_user.email, ticket.id, customer_email, ticket_title(ticket.subject)))
             return JSONResponse(content = {"reply": supportTicketReply}, status_code = 200)
 
         return JSONResponse(content = {
@@ -330,10 +335,11 @@ def update_support_ticket(current_user, ticket_id, payload, db):
                 'cid': get_current_cid()
             }, status_code = 400)
 
+        changes = ticket_changes(ticket, payload)
         SupportTicket.updateTicket(ticket.id, payload, db)
         update_message = "_(updated description)_ {}: {}".format(current_user.email, payload.message)
         add_gitlab_issue_comment(ticket.gitlab_issue_id, current_user.email, update_message)
-        log_msg("INFO", "[Support] User {} has updated support ticket #{}".format(current_user.email, ticket.id))
+        log_msg("INFO", "[Support] :pencil2: the admin {} updated the support ticket #{} ({}): {}".format(current_user.email, ticket.id, changes, ticket_title(payload.subject)))
 
         return JSONResponse(content = {
             'status': 'ok',

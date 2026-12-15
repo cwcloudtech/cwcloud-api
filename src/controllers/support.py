@@ -15,6 +15,7 @@ from utils.logger import log_msg
 from utils.common import get_env_int, is_false, is_not_numeric
 from utils.encoder import AlchemyEncoder
 from utils.gitlab import add_gitlab_issue, add_gitlab_issue_comment
+from utils.html_markdown import html_to_markdown
 from utils.observability.cid import get_current_cid
 
 TICKET_TITLE_MAX_LENGTH = 200
@@ -110,6 +111,56 @@ def add_support_ticket(current_user, payload, db):
             'cid': get_current_cid()
         }, status_code = e.code)
 
+def ticket_changes(ticket, payload):
+    """What an update changes on a ticket, for the notification: i.e.
+    'severity low -> high, subject, description' (the texts aren't repeated)."""
+    changes = []
+    for label, before, after in (("severity", ticket.severity, payload.severity), ("product", ticket.selected_product, payload.product)):
+        if before != after:
+            changes.append("{} {} -> {}".format(label, before, after))
+    if ticket.subject != payload.subject:
+        changes.append("subject")
+    if ticket.message != payload.message:
+        changes.append("description")
+    return ", ".join(changes) if changes else "no change"
+
+CONTACT_FORM_TICKET_PRODUCT = "contact form"
+
+def open_contact_form_ticket(form, sender_email, subject, body, db):
+    """Opens a support ticket (and its GitLab issue) for a request sent through a
+    contact form the admins switched to support tickets. The ticket belongs to the
+    form's owner, never to the account of the email typed by the sender (anyone can
+    type anyone's address); the sender is in the message and the GitLab issue.
+    Best effort: the request itself (the email) doesn't fail when the ticket can't
+    be opened."""
+    try:
+        owner = User.getUserById(form.user_id, db)
+        if not owner:
+            log_msg("WARN", "[Support] no user to open the ticket of the contact form {} on".format(form.id))
+            return None
+
+        lines = [
+            "From: {}".format(sender_email),
+            "Name: {} {}".format(body.get('firstname') or '', body.get('name') or '').strip(),
+            "Phone: {}".format(body.get('phone') or ''),
+            "IP: {}".format(body.get('host') or ''),
+            "Contact form: {} ({})".format(form.name, form.id),
+            "",
+            html_to_markdown(str(body.get('message') or ''))
+        ]
+        message = "\n".join(lines)
+        now = datetime.now().isoformat()
+        ticket = SupportTicket(severity = "low", selected_product = CONTACT_FORM_TICKET_PRODUCT, subject = str(subject or '')[:200], message = message, user_id = owner.id, created_at = now, last_update = now)
+        ticket.gitlab_issue_id = None
+        ticket.save(db)
+        issue_id = add_gitlab_issue(ticket.id, sender_email, ticket.subject, message, "low", CONTACT_FORM_TICKET_PRODUCT)
+        SupportTicket.attach_gitlab_issue(ticket.id, issue_id, db)
+        log_msg("INFO", "[Support] :ticket: {} opened the support ticket #{} through the contact form {}: {}".format(sender_email, ticket.id, form.name, ticket_title(subject)))
+        return ticket.id
+    except Exception as e:
+        log_msg("ERROR", "[Support] the support ticket of the contact form {} couldn't be opened: {}".format(form.id, e))
+        return None
+
 def reply_support_ticket(current_user, payload, ticket_id, db):
     try:
         if is_not_numeric(ticket_id):
@@ -141,7 +192,7 @@ def reply_support_ticket(current_user, payload, ticket_id, db):
         supportTicketReply = {**supportTicketReplyJson, "user": userJson}
         SupportTicket.updateTicketStatus(ticket.id, "await agent", db)
         SupportTicket.updateTicketTime(ticket.id, db)
-        log_msg("INFO", "[Support] User {} has replied to support ticket # {}".format(current_user.email, ticket.id))
+        log_msg("INFO", "[Support] :speech_balloon: {} replied to the support ticket #{}: {}".format(current_user.email, ticket.id, ticket_title(ticket.subject)))
 
         return JSONResponse(content = supportTicketReply, status_code = 200)
 
@@ -319,10 +370,11 @@ def update_support_ticket(current_user, ticket_id, payload, db):
                 'cid': get_current_cid()
             }, status_code = 400)
 
+        changes = ticket_changes(ticket, payload)
         SupportTicket.updateTicket(ticket.id, payload, db)
         update_message = "_(updated description)_ {}: {}".format(current_user.email, payload.message)
         add_gitlab_issue_comment(ticket.gitlab_issue_id, current_user.email, update_message)
-        log_msg("INFO", "[Support] User {} has updated support ticket #{}".format(current_user.email, ticket.id))
+        log_msg("INFO", "[Support] :pencil2: {} updated the support ticket #{} ({}): {}".format(current_user.email, ticket.id, changes, ticket_title(payload.subject)))
 
         return JSONResponse(content = {
             'status': 'ok',
