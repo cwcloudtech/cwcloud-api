@@ -9,6 +9,8 @@ from adapters.AdapterConfig import get_adapter, get_default_adapter
 from utils.api_url import get_api_url
 from utils.common import is_false, is_not_empty, is_not_empty_key, AUTOESCAPE_EXTENSIONS
 from utils.spam import is_message_acceptable
+from utils.html_markdown import is_html
+from utils.markdown_html import markdown_to_html
 from utils.logger import log_msg
 from utils.observability.cid import get_current_cid
 
@@ -148,10 +150,16 @@ def send_email(receiver_email, body, subject):
 def send_contact_email(email, receiver_email, body, subject):
     return send_contact_form_request(EMAIL_EXPEDITOR, email, receiver_email, body, subject, _CONTACT_COPYRIGHT_NAME_FOOTER, _CONTACT_FOOTER_LOGO)
 
+def message_html(message):
+    """The message of a contact form in the email: an HTML message (sent by a
+    website) as it is, any other one rendered from Markdown (escaped)."""
+    return message if is_html(message) else markdown_to_html(message)
+
 def send_contact_form_request(mail_from, reply_to, mail_to, body, subject, copyright_name, logo_url):
     if EMAIL_ADAPTER().is_disabled():
         return {
             'status': 'ok',
+            'disabled': True,
             'response': 'Email third part is disabled'
         }
 
@@ -209,7 +217,7 @@ def send_contact_form_request(mail_from, reply_to, mail_to, body, subject, copyr
         f"<li><b>Api env:</b> {get_api_url()}</li>" \
         f"{opt_form}" \
         f"<li><b>Object:</b> {subject}</li>" \
-        f"</ul><br /><hr />{body['message']}"
+        f"</ul><br /><hr />{message_html(body['message'])}"
 
     content = template.render(
         body = html,

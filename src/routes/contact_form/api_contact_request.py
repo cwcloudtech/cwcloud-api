@@ -7,7 +7,7 @@ from controllers.contact_form import get_form_by_id
 from controllers.support import open_contact_form_ticket
 from database.postgres_db import get_db
 
-from utils.common import is_empty, is_false, is_not_empty
+from utils.common import is_empty, is_false, is_not_empty, is_true
 from utils.logger import log_msg
 from utils.mail import send_contact_form_request
 from utils.observability.otel import get_otel_tracer
@@ -75,7 +75,9 @@ def send_email(request: Request, payload: ContactFormRequestSchema, db: Session 
         }
 
         result = send_contact_form_request(form.mail_from, email, form.mail_to, body, subject, form.copyright_name, form.logo_url)
-        if getattr(form, 'support_ticket', False) is True:
+        #? the ticket only once the email is really sent: never for a spam, a rate
+        #? limited sender, a failed sending or when the emails are disabled
+        if getattr(form, 'support_ticket', False) is True and is_true(result.get('status')) and result.get('disabled') is not True:
             open_contact_form_ticket(form, email, subject, body, db)
         if is_false(result['status']):
             return JSONResponse(content = {

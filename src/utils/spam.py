@@ -1,6 +1,7 @@
 import re
 import math
-import langid
+import unicodedata
+from langid.langid import LanguageIdentifier, model as langid_model
 
 from collections import Counter
 
@@ -15,6 +16,11 @@ def shannon_entropy(s: str) -> float:
     counts = Counter(s)
     n = len(s)
     return -sum((c/n) * math.log2(c/n) for c in counts.values())
+
+def latin_letters(text: str) -> str:
+    """The lowercase Latin letters of a text, accents folded (é -> e)."""
+    folded = unicodedata.normalize("NFKD", (text or "").lower())
+    return "".join(ch for ch in folded if "a" <= ch <= "z")
 
 def looks_like_gibberish(text: str) -> bool:
     t = (text or "").strip()
@@ -69,10 +75,16 @@ def looks_like_gibberish(text: str) -> bool:
         if vowels / max(1, sum(ch.isalpha() for ch in t)) < 0.20:
             return True, "gibberish"
 
-    # High entropy => often random (needs adjusting)
-    ent = shannon_entropy(t)
-    if ent > 4.3 and n > 25:
-        return True, "gibberish"
+    # High entropy => often random. Measured on the lowercase Latin letters only
+    # (accents folded): the case, the digits, the punctuation, the line breaks and
+    # the Markdown of a real message raise the entropy of the whole text above the
+    # threshold (a French demo request scored 4.47), while its letters stay around
+    # 3.9 and random letters reach 4.6. Arabic messages aren't measured.
+    if not has_arabic:
+        letters = latin_letters(t)
+        ent = shannon_entropy(letters) if len(letters) >= 25 else shannon_entropy(t)
+        if ent > 4.3 and n > 25:
+            return True, "gibberish"
 
     # Too many repetitions of the same characteristic
     most_common = Counter(t).most_common(1)[0][1] / n
@@ -81,13 +93,19 @@ def looks_like_gibberish(text: str) -> bool:
 
     return False, "message_acceptable"
 
+#? normalized probabilities (0 to 1): langid.classify's raw score is a log
+#? probability which falls with the length of the text (a 200 characters French
+#? message scores about -700), so no fixed threshold works on it
+_LANG_IDENTIFIER = LanguageIdentifier.from_modelstring(langid_model, norm_probs = True)
+_MIN_LANG_PROBABILITY = 0.5
+
 def detect_lang_light(text: str):
     t = (text or "").strip()
     if _ARABIC_RE.search(t):
         return "ar", 1.0  # arab detected => high confidence
 
     try:
-        return langid.classify(t)
+        return _LANG_IDENTIFIER.classify(t)
     except Exception:
         return None, None
 
@@ -103,9 +121,8 @@ def is_message_acceptable(message: str) -> tuple[bool, str]:
         return True, "ok_ar"
 
     if lang in _ALLOWED_LANGS:
-        # Threshold to be adjusted according to your tests; for Langid, a score > -50 is often OK
-        # but it depends on the length of the text.
-        if score is None or score > -80:
+        # the probability of the language, between 0 and 1
+        if score is None or score >= _MIN_LANG_PROBABILITY:
             return True, f"ok_{lang}"
         return False, "low_confidence_lang"
 

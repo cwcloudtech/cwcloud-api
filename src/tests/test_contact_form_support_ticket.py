@@ -101,13 +101,13 @@ class TestContactRequest(unittest.TestCase):
         self.client = TestClient(app)
         self.request = {'id': '3fa85f64-5717-4562-b3fc-2c963f66afa6', 'email': 'a@example.com', 'subject': 's', 'message': 'm'}
 
-    def _send(self, support_ticket):
+    def _send(self, support_ticket, result = None, status_code = 200):
         form = SimpleNamespace(id = 'f-1', name = 'form-abc', user_id = 5, trusted_ips = '', mail_from = 'f@example.com', mail_to = 't@example.com', copyright_name = '', logo_url = '', support_ticket = support_ticket)
         with patch('routes.contact_form.api_contact_request.get_form_by_id', return_value = form), \
-             patch('routes.contact_form.api_contact_request.send_contact_form_request', return_value = {'status': True}), \
+             patch('routes.contact_form.api_contact_request.send_contact_form_request', return_value = result or {'status': True}), \
              patch('routes.contact_form.api_contact_request.open_contact_form_ticket') as ticket:
             response = self.client.post('/v1/contact', json = self.request)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, status_code)
         return ticket
 
     def test_the_email_and_the_ticket_when_switched_on(self):
@@ -115,6 +115,16 @@ class TestContactRequest(unittest.TestCase):
 
     def test_the_email_only_when_switched_off(self):
         self._send(False).assert_not_called()
+
+    def test_no_ticket_when_the_email_isnt_sent(self):
+        spam = {'status': 'ko', 'i18n_code': 'spam', 'http_code': 400, 'error': 'Body is detected as spam', 'cid': 'c'}
+        self._send(True, spam, 400).assert_not_called()
+        limited = {'status': 'ko', 'i18n_code': 'cf_rate_limiting', 'http_code': 429, 'error': 'rate limit', 'cid': 'c'}
+        self._send(True, limited, 429).assert_not_called()
+        failed = {'status': 'ko', 'i18n_code': 'mail_failed', 'http_code': 500, 'error': 'smtp down', 'cid': 'c'}
+        self._send(True, failed, 500).assert_not_called()
+        self._send(True, {'status': 'ok', 'disabled': True, 'response': 'Email third part is disabled'}).assert_not_called()
+        self.assertEqual(self._send(True, {'status': 'ok'}).call_count, 1)
 
 
 if __name__ == '__main__':
