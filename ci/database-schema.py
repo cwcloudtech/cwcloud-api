@@ -20,7 +20,7 @@ DOMAINS = {
     "AI (cwaiapi)": ("#38bdf8", ["ai_subscription", "ai_adapter", "ai_adapter_share", "ai_mcp_server", "ai_mcp_server_share", "ai_mcp_server_activation", "prompt_list", "prompt", "prompt_usage"]),
     "Functions (faasapi)": ("#f59e0b", ["faas_function", "faas_invocation", "faas_execution_trace", "faas_trigger"]),
     "IoT (iotapi)": ("#4ade80", ["object_type", "device", "data", "numeric_data", "string_data"]),
-    "Monitoring, storage and emails (monitorapi, storageapi, emailapi)": ("#fb923c", ["monitor", "storage_kv", "contact_form", "email_usage"]),
+    "Monitoring, storage and emails (monitorapi, storageapi, emailapi)": ("#fb923c", ["monitor", "storage_kv", "contact_form", "email_usage", "email_list", "email_subscriber", "email_list_member", "email_campaign", "email_campaign_queue", "email_campaign_attachment", "email_campaign_settings"]),
     "Billing and contracts (billable)": ("#f472b6", ["invoice", "voucher", "registered_voucher", "contract"]),
     "Support": ("#c084fc", ["support_ticket", "support_change_status_log", "support_ticket_attachment"]),
 }
