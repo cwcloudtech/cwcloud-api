@@ -2,10 +2,11 @@ from fastapi.responses import JSONResponse
 from fastapi import HTTPException
 
 from entities.iot.Device import Device
+from entities.iot.ObjectType import ObjectType
 from entities.User import User
 from schemas.User import UserRegisterSchema
 
-from utils.common import generate_hash_password, get_admin_status, is_empty, is_false, is_not_empty, is_true
+from utils.common import generate_hash_password, get_admin_status, is_empty, is_false, is_not_empty, is_true, is_uuid
 from utils.env_vars import DOMAIN
 from utils.gitlab import create_gitlab_user
 from utils.logger import log_msg
@@ -26,7 +27,15 @@ def add_device(current_user, payload, db):
                 'cid': get_current_cid()
             }, status_code = 400)
 
-        token = None
+        #? before anything else: this endpoint is public, and it creates accounts and sends emails
+        if not is_uuid(payload.typeobject_id.lower()) or not ObjectType.findById(payload.typeobject_id, db):
+            return JSONResponse(content = {
+                'status': 'ko',
+                'message': 'TypeObject not found',
+                'i18n_code': 'typeobject_not_found',
+                'cid': get_current_cid()
+            }, status_code = 404)
+
         existing_user = User.getUserByEmail(email, db)
         if existing_user:
             if is_false(is_admin):
@@ -68,7 +77,6 @@ def add_device(current_user, payload, db):
         
         return JSONResponse(content = {
             'status': 'ok',
-            'token': token,
             'message': 'Device successfully created',
             'id': str(new_device.id),
             'i18n_code': 'device_created'

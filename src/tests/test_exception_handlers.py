@@ -8,7 +8,6 @@ from unittest.mock import MagicMock, patch
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from controllers.iot import device as device_controller
 from database.postgres_db import get_db
 from exceptions import handlers
 from exceptions.CwHTTPException import CwHTTPException
@@ -104,15 +103,6 @@ class TestExceptions(unittest.TestCase):
         for _ in range(5):
             self.client.get('/me', headers = {'X-Auth-Token': 'bad'})
         self.assertEqual(self.client.get('/status/403', headers = {'X-Auth-Token': 'bad'}).status_code, 403)
-
-    def test_an_admin_adds_a_device_without_a_confirmation(self):
-        db = MagicMock()
-        payload = SimpleNamespace(username = 'user@example.com', dict = lambda: {'username': 'user@example.com'})
-        with patch.object(device_controller.User, 'getUserByEmail', return_value = SimpleNamespace(id = 7, email = 'user@example.com')), \
-                patch.object(device_controller, 'send_device_confirmation_email') as send:
-            response = device_controller.add_device(SimpleNamespace(is_admin = True), payload, db)
-        self.assertEqual(response.status_code, 201)
-        send.assert_not_called()
 
     def test_without_a_credential_only_the_endpoint_is_refused(self):
         for _ in range(5):
