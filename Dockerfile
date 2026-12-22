@@ -1,6 +1,12 @@
 # syntax=docker/dockerfile:1
 ARG PYTHON_VERSION=3.14-alpine3.23
 ARG FLYWAYDB_VERSION=9.20-alpine
+ARG GO_VERSION=1.27.5-alpine3.24
+ARG NODE_VERSION=26.15.1-alpine3.24
+
+# FaaS runtimes (pinned, copied in the consumer image)
+FROM golang:${GO_VERSION} AS golang
+FROM node:${NODE_VERSION} AS nodejs
 
 # Base image
 FROM python:${PYTHON_VERSION} AS api
@@ -66,10 +72,10 @@ CMD ["python", "src/scheduler.py"]
 FROM api AS consumer
 
 RUN mkdir -p /functions && \
-    apk add --no-cache nodejs jq && \
-    wget https://go.dev/dl/go1.23.4.linux-amd64.tar.gz && \
-    tar -C /usr/local -xzf go1.23.4.linux-amd64.tar.gz && \
-    rm go1.23.4.linux-amd64.tar.gz
+    apk add --no-cache libstdc++ jq
+
+COPY --from=golang /usr/local/go /usr/local/go
+COPY --from=nodejs /usr/local/bin/node /usr/local/bin/node
 
 ENV PATH="/usr/local/go/bin:${PATH}"
 
