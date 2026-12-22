@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 from datetime import datetime, timedelta
@@ -23,6 +24,8 @@ from utils.observability.cid import get_current_cid
 #? the confirmation link mailed at signup stays valid this long (a new one can be asked from /confirm)
 CONFIRMATION_TOKEN_TTL_HOURS = get_env_int('CONFIRMATION_TOKEN_TTL_HOURS', 48)
 CONFIRMATION_PURPOSE = 'account_confirmation'
+PASSWORD_RESET_TOKEN_TTL_MINUTES = get_env_int('PASSWORD_RESET_TOKEN_TTL_MINUTES', 15)
+PASSWORD_RESET_PURPOSE = 'password_reset'  # nosec B105
 
 def confirmation_link(user):
     token = jwt_encode({
@@ -197,6 +200,32 @@ def update_user_password(current_user, payload, db):
         'i18n_code': 'user_updated'
         }, status_code = 200)
 
+def _password_version(user):
+    """Changes with the password, so that a reset link only works once."""
+    return hashlib.sha256("{}".format(user.password).encode()).hexdigest()[:16]
+
+def password_reset_token(user):
+    return jwt_encode({
+        "exp": (datetime.now() + timedelta(minutes = PASSWORD_RESET_TOKEN_TTL_MINUTES)).timestamp(),
+        "id": user.id,
+        "email": user.email,
+        "purpose": PASSWORD_RESET_PURPOSE,
+        "version": _password_version(user),
+        "time": datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
+    })
+
+def is_password_reset_token(token, user):
+    """Only the token of the link mailed to this user: never a session, a confirmation
+    or a device one, which are signed with the same key."""
+    if is_empty(token) or user is None:
+        return False
+    try:
+        data = jwt_decode(token)
+    except JOSEError:
+        return False
+    return data.get('purpose') == PASSWORD_RESET_PURPOSE and data.get('id') == user.id \
+        and data.get('email') == user.email and data.get('version') == _password_version(user)
+
 def forget_password_email(payload, db):
     try:
         email = payload.email
@@ -217,13 +246,7 @@ def forget_password_email(payload, db):
             }, status_code = 409)
 
         subject = "Forgotten password"
-        token = jwt_encode({
-            "exp": (datetime.now() + timedelta(minutes = 5)).timestamp(),
-            "id": user.id,
-            "email": user.email,
-            "time": datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
-        })
-        activation_link = "{}/reset-password/{}".format(DOMAIN, token)
+        activation_link = "{}/reset-password/{}".format(DOMAIN, password_reset_token(user))
         send_forget_password_email(user.email, activation_link, subject)
         log_msg("INFO", f"[api_reset_password] User {user.email} requested a reset password email")
 
@@ -263,13 +286,14 @@ def user_reset_password(payload, db):
             }, status_code = 400)
 
         user = User.getUserByEmail(email, db)
-        if not user:
+        #? the same answer for an unknown user: it doesn't tell which emails have an account
+        if not is_password_reset_token(payload.token, user):
             return JSONResponse(content = {
                 'status': 'ko',
-                'error': 'user not found', 
-                'i18n_code': 'user_not_found',
+                'error': 'the reset link is invalid or has expired',
+                'i18n_code': 'reset_link_invalid',
                 'cid': get_current_cid()
-            }, status_code = 409)
+            }, status_code = 400)
 
         User.updateUserPasswordAndConfirm(user.id, password, db)
         return JSONResponse(content = {

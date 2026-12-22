@@ -4,7 +4,9 @@ For every HTTP request the IpGuardMiddleware:
   1. resolves the client IP (X-Real-IP, then the first X-Forwarded-For hop, then the socket);
   2. refuses a banned IP with a 403 (`ip_banned`) and a deduped Discord alert,
      failing OPEN when the ban list can't be read;
-  3. after the response, hands the request to a small background pool that
+  3. refuses for a while, without the database, the caller whose authentication keeps
+     failing (AuthFailures);
+  4. after the response, hands the request to a small background pool that
      - records the visit in ip_address (first seen / last seen), geolocating a first-seen IP,
      - links the IP to the caller (X-User-Token or X-Auth-Token), counting distinct days,
      - writes an audit_log row for every write request (POST/PUT/PATCH/DELETE).
@@ -12,6 +14,7 @@ Nothing in the background ever affects the request: errors are logged and droppe
 
 import hashlib
 import ipaddress
+import math
 import os
 import threading
 import time
@@ -29,6 +32,11 @@ AUDIT_ENABLED = get_env_bool('AUDIT_ENABLED', True)
 AUDIT_RETENTION_DAYS = get_env_int('AUDIT_RETENTION_DAYS', 365)
 AUDIT_EXCLUDED_PATHS = [p.strip() for p in os.getenv('AUDIT_EXCLUDED_PATHS', '').split(',') if p.strip()]
 IP_BAN_CACHE_TTL = get_env_int('IP_BAN_CACHE_TTL', 30)
+#? failed authentications of a caller per minute before it's refused at once, 0 for no limit
+AUTH_FAILURES_MAX = get_env_int('AUTH_FAILURES_MAX', 10)
+AUTH_FAILURES_WINDOW = 60
+#? set on the request by exceptions.handlers when its credential is missing or invalid
+AUTH_FAILED_SCOPE_KEY = 'cwcloud.auth_failed'
 
 #? infra endpoints never depend on the database (probes, scrapers)
 INFRA_PATHS = ('/metrics', '/v1/metrics', '/v1/health', '/health')
@@ -170,7 +178,54 @@ class BanAlerter:
             return True
 
 
+class AuthFailures:
+    """The callers whose authentication keeps failing (per process): over the limit,
+    they're refused until the end of the minute.
+
+    A caller is an IP with its credential on an endpoint: neither the valid users behind
+    the same IP nor the public endpoints (the login with an expired token) are refused."""
+
+    def __init__(self, limit = AUTH_FAILURES_MAX, window = AUTH_FAILURES_WINDOW, max_size = 50000):
+        self.limit = limit
+        self.window = window
+        self.max_size = max_size
+        self.failures = {}
+        self.lock = threading.Lock()
+
+    @staticmethod
+    def key(ip, method, path, user_token, auth_token):
+        #? same priority as the guards
+        if is_not_empty(user_token):
+            credential = _token_key('u', user_token)
+        elif is_not_empty(auth_token):
+            credential = _token_key('k', auth_token)
+        else:
+            credential = 'none'
+        return "{}|{} {}|{}".format(ip, method, path, credential)
+
+    def retry_after(self, key):
+        """The seconds during which this caller is refused, 0 when it isn't."""
+        started, count = self.failures.get(key, (0, 0))
+        left = started + self.window - time.time()
+        return math.ceil(left) if 0 < self.limit <= count and left > 0 else 0
+
+    def record(self, key):
+        """True when this failure reaches the limit."""
+        now = time.time()
+        with self.lock:
+            started, count = self.failures.get(key, (now, 0))
+            if now - started >= self.window:
+                started, count = now, 0
+            if key not in self.failures and len(self.failures) >= self.max_size:
+                self.failures = {k: f for k, f in self.failures.items() if now - f[0] < self.window}
+                if len(self.failures) >= self.max_size:
+                    self.failures = {}
+            self.failures[key] = (started, count + 1)
+            return count + 1 == self.limit
+
+
 ban_cache = BanCache()
+auth_failures = AuthFailures()
 ban_alerter = BanAlerter()
 _visit_cache = TimedCache(3600)
 _link_cache = TimedCache(3600)
@@ -182,6 +237,12 @@ _executor = ThreadPoolExecutor(max_workers = get_env_int('IP_GUARD_WORKERS', 2),
 def alert_banned(ip, method, path):
     if ban_alerter.should_alert("ip:{}".format(ip)):
         log_msg("WARN", "[BAN] :rotating_light: banned ip {} tried {} {}".format(ip, method, path))
+
+
+def alert_auth_failures(ip, method, path, has_credential):
+    if ban_alerter.should_alert("auth:{}".format(ip)):
+        log_msg("WARN", "[auth] :rotating_light: ip {} keeps calling {} {} {}: refused for a while after {} failures in a minute (it can be banned from the IP addresses of the admin console)".format(
+            ip, method, path, "with an invalid or expired credential" if has_credential else "without any credential", AUTH_FAILURES_MAX))
 
 
 def submit(fn, *args):

@@ -26,6 +26,7 @@ def add_device(current_user, payload, db):
                 'cid': get_current_cid()
             }, status_code = 400)
 
+        token = None
         existing_user = User.getUserByEmail(email, db)
         if existing_user:
             if is_false(is_admin):

@@ -50,6 +50,12 @@ class UserLoginSchema(BaseModel):
         populate_by_name = True
         arbitrary_types_allowed = True
 
+class UserResetPasswordSchema(BaseModel):
+    email: str
+    password: str
+    #? the one of the emailed link: optional here to answer a translated error without it
+    token: Optional[str] = None
+
 class UserResponse(BaseModel):
     status: str
     user: UserSchema

@@ -2,7 +2,7 @@ from fastapi import Request, Depends, APIRouter
 from sqlalchemy.orm import Session
 from typing import Annotated
 
-from schemas.User import UserRegisterSchema, UserEmailUpdateSchema, UserSchema, UserUpdatePasswordSchema, UserLoginSchema
+from schemas.User import UserRegisterSchema, UserEmailUpdateSchema, UserSchema, UserUpdatePasswordSchema, UserResetPasswordSchema
 from database.postgres_db import get_db
 from middleware.auth_guard import get_current_active_user
 from controllers.user import confirm_user_account, confirmation_email, create_user_account, forget_password_email, get_current_user_data, get_user_cloud_resources, update_user_informations, update_user_password, user_reset_password, verify_user_token, get_user_cloud_statistics
@@ -62,7 +62,7 @@ def forget_password(payload: UserEmailUpdateSchema, db: Session = Depends(get_db
         return forget_password_email(payload, db)
 
 @router.post("/reset-password")
-def reset_password(payload: UserLoginSchema, db: Session = Depends(get_db)):
+def reset_password(payload: UserResetPasswordSchema, db: Session = Depends(get_db)):
     with get_otel_tracer().start_as_current_span(span_format(_span_prefix, Method.POST, Action.RESET)):
         increment_counter(_counter, Method.POST, Action.RESET)
         return user_reset_password(payload, db)

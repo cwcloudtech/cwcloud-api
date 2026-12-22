@@ -1,4 +1,5 @@
 from fastapi import Depends, status
+from jose import JWTError
 from sqlalchemy.orm import Session
 
 from adapters.AdapterConfig import get_adapter
@@ -38,10 +39,16 @@ def get_pre_current_user(user_token: str = Depends(user_token_header), db: Sessi
                 raise CwHTTPException(message = {"status": "ko", "error": "authentification failed", "i18n_code": "auth_failed", "cid": get_current_cid()}, status_code = status.HTTP_401_UNAUTHORIZED)
 
             user = User.getUserByEmail(token_data.email, db)
+            if is_empty(user):
+                raise CwHTTPException(message = {"status": "ko", "error": "authentification failed", "i18n_code": "auth_failed", "cid": get_current_cid()}, status_code = status.HTTP_401_UNAUTHORIZED)
 
             for flag in ALL_FLAGS:
                 add_flag_if_not_present(flag, decoded_user, user)
 
+        except CwHTTPException:
+            raise
+        except JWTError:
+            raise CwHTTPException(message = {"status": "ko", "error": "authentification failed", "i18n_code": "auth_failed", "cid": get_current_cid()}, status_code = status.HTTP_401_UNAUTHORIZED)
         except Exception as ex:
             log_msg("ERROR", "[pre_token_required] unexpected error: type = {}, file = {}, lno = {}, msg = {}".format(type(ex).__name__, __file__, ex.__traceback__.tb_lineno, ex))
             raise CwHTTPException(message = {"status": "ko", "error": "authentification failed", "i18n_code": "auth_failed", "cid": get_current_cid()}, status_code = status.HTTP_401_UNAUTHORIZED)

@@ -74,6 +74,9 @@ class Instance(Base):
 
     @staticmethod
     def findInstanceById(id, db):
+        #? it comes from the path of public endpoints
+        if not str(id).isdecimal() or int(id) > 2147483647:
+            return None
         user_instance = db.query(Instance).filter(Instance.id == id, Instance.status != "deleted").first()
         return user_instance
 

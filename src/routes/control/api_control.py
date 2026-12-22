@@ -28,8 +28,6 @@ _counter = create_counter("control_api", "Control API counter")
 def handle_instance_error_creation(request: Request, bt: BackgroundTasks, instance_id: str, payload: ControlDeleteInstanceSchema, db: Session = Depends(get_db)):
     with get_otel_tracer().start_as_current_span(span_format(_span_prefix, Method.POST)):
         increment_counter(_counter, Method.POST)
-        log_msg("ERROR", "[api_control] Cloud init failed for instance #{}: {}".format(instance_id, payload.error))
-
         from entities.Instance import Instance
         userInstance = Instance.findInstanceById(instance_id, db)
         if not userInstance:
@@ -39,6 +37,7 @@ def handle_instance_error_creation(request: Request, bt: BackgroundTasks, instan
                 'cid': get_current_cid()
             }, status_code = 404)
 
+        log_msg("ERROR", "[api_control] Cloud init failed for instance #{}: {}".format(instance_id, payload.error))
         client_ips = get_client_ips(request)
         instance_ip = userInstance.ip_address
         if not any(is_not_empty(ip) and ip == instance_ip for ip in client_ips):

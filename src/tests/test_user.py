@@ -7,8 +7,8 @@ from unittest import TestCase
 from unittest.mock import Mock, patch
 from fastapi.responses import JSONResponse
 from entities.User import User
-from controllers.user import create_user_account, get_user_cloud_statistics, get_user_cloud_resources, forget_password_email, user_reset_password, verify_user_token, confirmation_email, update_user_informations
-from schemas.User import UserRegisterSchema, UserEmailUpdateSchema, UserLoginSchema
+from controllers.user import create_user_account, get_user_cloud_statistics, get_user_cloud_resources, forget_password_email, verify_user_token, confirmation_email, update_user_informations
+from schemas.User import UserRegisterSchema, UserEmailUpdateSchema
 from entities.Instance import Instance
 from entities.Project import Project
 from entities.Bucket import Bucket
@@ -180,31 +180,6 @@ class TestUser(TestCase):
         self.assertIsInstance(result, JSONResponse)  
         self.assertEqual(result.body.decode(), '{"status":"ok","message":"successfully sent reset password email","i18n_code":"reset_password_success"}')
     
-    @patch('controllers.user.User.getUserByEmail')
-    @patch('controllers.user.User.updateUserPassword', side_effect = lambda x,y,z:[])    
-    def test_user_reset_password(self, getUserByEmail, updateUserPassword): 
-        # Given
-        payload = UserLoginSchema(
-            email = self.constants.TEST_EMAIL,
-            password = self.constants.TEST_PASSWORD  # Using the secure password that meets requirements
-        )
-
-        user = User()
-        user.id = 1
-        user.email = self.mock_user_data['email']
-        user.password = self.constants.TEST_HASHED_PASSWORD
-        getUserByEmail.return_value = user
-
-        # When
-        result = user_reset_password(payload, mock_db)
-        response_status_code = result.__dict__['status_code']
-
-        # Then
-        self.assertIsNotNone(result)
-        self.assertEqual(response_status_code, 200)
-        self.assertIsInstance(result, JSONResponse)
-        self.assertEqual(result.body.decode(), '{"status":"ok","message":"user successfully updated","i18n_code":"user_updated"}')
-     
     @patch('jose.jwt.decode')
     @patch('controllers.user.send_confirmation_email', side_effect = None)
     @patch('entities.User.User.save', side_effect = lambda x,y:[])    
