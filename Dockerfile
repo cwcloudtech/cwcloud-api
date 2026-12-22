@@ -1,107 +1,158 @@
 # syntax=docker/dockerfile:1
+ARG ALPINE_VERSION=3.24
 ARG PYTHON_VERSION=3.14-alpine3.23
-ARG FLYWAYDB_VERSION=9.20-alpine
 ARG GO_VERSION=1.27.5-alpine3.24
 ARG NODE_VERSION=26.15.1-alpine3.24
 
-# FaaS runtimes (pinned, copied in the consumer image)
-FROM golang:${GO_VERSION} AS golang
 FROM node:${NODE_VERSION} AS nodejs
 
-# Base image
-FROM python:${PYTHON_VERSION} AS api
+# Sources and dependencies
+FROM golang:${GO_VERSION} AS sources
+
+ENV CGO_ENABLED=0 \
+    GOTOOLCHAIN=local
+
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY cmd ./cmd
+COPY internal ./internal
+
+# Static binaries: api, consumer, scheduler, jinjanate
+FROM sources AS build
+
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/...
+
+# Pulumi CLI and its plugins. The versions are those requested by internal/drivers: another
+# one would be downloaded at runtime. The programs are inline, so no language host is needed.
+FROM alpine:${ALPINE_VERSION} AS pulumi
 
 ARG PULUMI_VERSION=3.266.0
+ARG PULUMI_AWS_VERSION=6.83.4
+ARG PULUMI_GCP_VERSION=8.41.1
+ARG PULUMI_OPENSTACK_VERSION=5.7.0
+ARG PULUMI_CLOUDFLARE_VERSION=5.49.1
+ARG PULUMI_OVH_VERSION=1.6.0
+ARG PULUMI_SCALEWAY_VERSION=1.65.0
 
-# Set environment variables
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONIOENCODING=UTF-8 \
-    TZ=UTC \
+ENV PATH="/root/.pulumi/bin:${PATH}"
+
+RUN apk add --no-cache bash curl ca-certificates && \
+    curl -fsSL https://get.pulumi.com -o /tmp/install.sh && \
+    sh /tmp/install.sh --version "${PULUMI_VERSION}" && \
+    rm -f /tmp/install.sh /root/.pulumi/bin/pulumi-language-* /root/.pulumi/bin/pulumi-analyzer-*
+
+# In parallel. A plugin which can't be installed fails the build.
+RUN set -e; pids=""; \
+    install() { pulumi plugin install resource "$@" --exact; }; \
+    install aws "${PULUMI_AWS_VERSION}" & pids="$pids $!"; \
+    install gcp "${PULUMI_GCP_VERSION}" & pids="$pids $!"; \
+    install openstack "${PULUMI_OPENSTACK_VERSION}" & pids="$pids $!"; \
+    install cloudflare "${PULUMI_CLOUDFLARE_VERSION}" & pids="$pids $!"; \
+    install ovh "${PULUMI_OVH_VERSION}" --server github://api.github.com/ovh/pulumi-ovh & pids="$pids $!"; \
+    install scaleway "${PULUMI_SCALEWAY_VERSION}" --server github://api.github.com/pulumiverse & pids="$pids $!"; \
+    for pid in $pids; do wait "$pid"; done; \
+    test "$(pulumi plugin ls --json | grep -c '"kind": "resource"')" -eq 6
+
+# API image
+FROM alpine:${ALPINE_VERSION} AS api
+
+ENV TZ=UTC \
     SLACK_TRIGGER="off" \
     LISTEN_ADDR="0.0.0.0" \
     PATH="/root/.pulumi/bin:${PATH}" \
     PULUMI_DIY_BACKEND_IGNORE_DEPRECATION_ERROR=1 \
     PULUMI_DIY_BACKEND_NO_LEGACY_WARNING=1 \
-    WAIT_TIME=10 \
-    UV_SYSTEM_PYTHON=1 \
-    UV_LINK_MODE=copy \
-    UV_COMPILE_BYTECODE=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_ROOT_USER_ACTION=ignore \
-    TRIVY_DISABLE_VEX_NOTICE=true
+    WAIT_TIME=10
 
 WORKDIR /app
 
-# System packages (rarely change, kept in their own cached layer)
-RUN apk add --no-cache gcc python3-dev --virtual .build-deps && \
-    apk add --no-cache bash tzdata git curl libpq-dev musl-dev linux-headers libx11 xvfb libxrender libxext fontconfig && \
-    echo "https://dl-cdn.alpinelinux.org/alpine/edge/main" >> /etc/apk/repositories && \
-    echo "https://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories && \
-    apk update && \
-    apk upgrade && \
-    apk add --no-cache sqlite-libs xz-libs --upgrade || true
+RUN apk upgrade --no-cache && \
+    apk add --no-cache bash ca-certificates curl git tzdata
 
-# Pulumi CLI and providers plugins (in parallel)
-RUN curl -fsSL https://get.pulumi.com | sh -s -- --version "${PULUMI_VERSION}" && \
-    rm -rf /root/.pulumi/plugins/* && \
-    for plugin in aws gcp openstack ovh scaleway cloudflare; do \
-      (pulumi plugin install resource "${plugin}" --exact || echo "[warn] pulumi plugin ${plugin} not installed") & \
-    done; \
-    wait
-
-COPY ./requirements.txt /app/requirements.txt
-
-# Python dependencies: uv installs wheels in parallel (much faster than pip)
-RUN --mount=type=cache,target=/root/.cache/uv \
-    pip install --no-cache-dir --upgrade pip uv && \
-    uv pip install -r requirements.txt && \
-    apk del .build-deps
-
-COPY . /app/
+COPY --from=pulumi /root/.pulumi /root/.pulumi
+COPY ansible ./ansible
+COPY ansible_script.sh cloud-init.sh.j2 cloud-init.yml.j2 Pulumi.yaml VERSION manifest.json ./
+COPY --from=build /out/jinjanate /out/api /usr/local/bin/
 
 EXPOSE 5000
 
-CMD ["python", "src/app.py"]
+CMD ["api"]
 
 # Scheduler image
-FROM api AS scheduler
+FROM alpine:${ALPINE_VERSION} AS scheduler
 
-CMD ["python", "src/scheduler.py"]
+ENV TZ=UTC \
+    SLACK_TRIGGER="off" \
+    LISTEN_ADDR="0.0.0.0" \
+    WAIT_TIME=10
 
-# Consumer image
-FROM api AS consumer
+WORKDIR /app
 
-RUN mkdir -p /functions && \
-    apk add --no-cache libstdc++ jq
+RUN apk upgrade --no-cache && \
+    apk add --no-cache bash ca-certificates curl tzdata
 
-COPY --from=golang /usr/local/go /usr/local/go
+COPY manifest.json ./
+COPY --from=build /out/scheduler /usr/local/bin/
+
+CMD ["scheduler"]
+
+# Consumer image, with the runtimes of the functions
+FROM python:${PYTHON_VERSION} AS consumer
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONIOENCODING=UTF-8 \
+    TZ=UTC \
+    SLACK_TRIGGER="off" \
+    LISTEN_ADDR="0.0.0.0" \
+    WAIT_TIME=10 \
+    PATH="/usr/local/go/bin:${PATH}"
+
+WORKDIR /app
+
+RUN apk upgrade --no-cache && \
+    apk add --no-cache bash ca-certificates curl git jq libstdc++ tzdata && \
+    mkdir -p /functions
+
+COPY --from=sources /usr/local/go /usr/local/go
 COPY --from=nodejs /usr/local/bin/node /usr/local/bin/node
 
-ENV PATH="/usr/local/go/bin:${PATH}"
+COPY runtime/python/requirements.txt ./runtime/python/
+RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore -r runtime/python/requirements.txt
 
-CMD ["python", "src/consumer.py"]
+COPY runtime ./runtime
+COPY manifest.json ./
+COPY --from=build /out/consumer /usr/local/bin/
+
+CMD ["consumer"]
+
+# Everything is compiled in a layer of its own, for the three images which check the code
+FROM sources AS compiled
+
+RUN go build ./...
 
 # Unit tests image
-FROM api AS unit_tests
+FROM compiled AS unit_tests
 
-WORKDIR /app/src
+RUN apk add --no-cache bash
 
-CMD ["python", "-m", "unittest", "discover", "-s", "./tests", "-p", "test_*.py", "-v"]
+COPY . .
+
+CMD ["go", "test", "./..."]
 
 # Linter image
-FROM api AS linter
+FROM compiled AS linter
 
-WORKDIR /app/src
-
-CMD ["ruff", "check", "--fix", "."]
+CMD ["sh", "-c", "files=\"$(gofmt -l cmd internal)\"; if [ -n \"$files\" ]; then echo \"to format with gofmt -w:\"; echo \"$files\"; exit 1; fi; go vet ./..."]
 
 # Scan image
-FROM api AS code_scanner
+FROM compiled AS code_scanner
 
-WORKDIR /app/src
+ARG GOSEC_VERSION=v2.31.0
 
-RUN pip install --no-cache-dir bandit
+RUN go install github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION}
 
-COPY ./bandit.yml /app/bandit.yml
-
-CMD ["bandit", "-c", "/app/bandit.yml", "-r", ".", "-f", "screen"]
+CMD ["gosec", "-quiet", "-exclude-generated", "-severity", "medium", "-confidence", "medium", "./..."]

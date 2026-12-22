@@ -1,0 +1,379 @@
+package drivers
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/url"
+	"os"
+	"strconv"
+	"strings"
+
+	"github.com/ovh/go-ovh/ovh"
+	"github.com/pulumi/pulumi/sdk/v3/go/auto"
+	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
+
+	"cwcloud-api/internal/logger"
+	"cwcloud-api/internal/models"
+	"cwcloud-api/internal/py"
+	"cwcloud-api/internal/util"
+)
+
+func init() {
+	Register("OvhDriver", func() ProviderDriver { return ovhcloud{} })
+	// the addresses used until now: a filter of the outgoing traffic may not allow the
+	// newer ones of the module
+	ovh.Endpoints["ovh-eu"] = "https://eu.api.ovh.com/1.0"
+	ovh.Endpoints["ovh-ca"] = "https://ca.api.ovh.com/1.0"
+}
+
+type ovhcloud struct{}
+
+func (ovhcloud) client() (*ovh.Client, error) {
+	c, err := ovh.NewClient(os.Getenv("OVH_ENDPOINT"), os.Getenv("OVH_APPLICATION_KEY"), os.Getenv("OVH_APPLICATION_SECRET"), os.Getenv("OVH_CONSUMER_KEY"))
+	if err != nil {
+		return nil, err
+	}
+	c.Client.Transport = transport
+	return c, nil
+}
+
+// projectPath is a path of the public cloud project.
+func projectPath(elem ...string) string {
+	path := "/cloud/project/" + url.PathEscape(os.Getenv("OVH_SERVICENAME"))
+	for _, e := range elem {
+		path += "/" + url.PathEscape(e)
+	}
+	return path
+}
+
+func (ovhcloud) CreateDNSRecords(ctx context.Context, name string, environment py.Dict, ip any, zone string) (any, error) {
+	return nil, eachRecord(ctx, name, environment, ip, zone, ovhRecord)
+}
+
+type ovhInstance struct {
+	pulumi.CustomResourceState
+	AccessIP pulumi.StringOutput `pulumi:"accessIpV4"`
+	Flavor   pulumi.StringOutput `pulumi:"flavorName"`
+}
+
+var ovhInstanceSecrets = pulumi.AdditionalSecretOutputs([]string{"adminPass"})
+
+func (d ovhcloud) RefreshInstance(ctx context.Context, name string, environment py.Dict, region, zone string) (py.Dict, error) {
+	vm, err := d.GetVirtualMachine(ctx, region, zone, name)
+	if err != nil {
+		return nil, err
+	}
+	if vm == nil {
+		return nil, fmt.Errorf("the machine %s doesn't exist", name)
+	}
+	logger.Debugf(ctx, "[refresh_instance] target_vm[id] = %s", py.Str(vm["id"]))
+	run, err := machineStack(name, environment, func(p *pulumi.Context) error {
+		var i ovhInstance
+		if err := openstackPlugin.register(p, "openstack:compute/instance:Instance", name, pulumi.Map{"name": pulumi.String(name)}, &i,
+			pulumi.Import(pulumi.ID(py.Str(vm["id"]))), ovhInstanceSecrets); err != nil {
+			return err
+		}
+		p.Export("ip_address", i.AccessIP)
+		p.Export("type", i.Flavor)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	out, err := run.up(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ip, err := output(out, "ip_address")
+	if err != nil {
+		return nil, err
+	}
+	flavor, err := output(out, "type")
+	return py.Dict{"ip": ip, "type": flavor}, err
+}
+
+func (ovhcloud) RefreshBucket(context.Context, string, string) (py.Dict, error) {
+	return py.Dict{}, nil
+}
+
+// RefreshRegistry has always failed: it looked for a machine type named after the
+// registry, and read an attribute which doesn't exist. Running a stack without its
+// registry would delete it.
+func (ovhcloud) RefreshRegistry(context.Context, string, string) (py.Dict, error) {
+	return nil, errors.New("the refresh of a registry isn't supported by the ovh provider")
+}
+
+func (d ovhcloud) CreateInstance(ctx context.Context, name string, environment py.Dict, region, zone, instanceType, image string, generateDNS any, rootDNSZone string) (py.Dict, error) {
+	run, err := machineStack(name, environment, func(p *pulumi.Context) error {
+		os, err := newOpenstack(ctx, region)
+		if err != nil {
+			return err
+		}
+		network, err := os.network(ctx, "Ext-Net")
+		if err != nil {
+			return err
+		}
+		script, err := userData(ctx)
+		if err != nil {
+			return err
+		}
+		var i ovhInstance
+		if err := openstackPlugin.register(p, "openstack:compute/instance:Instance", name, pulumi.Map{
+			"region": pulumi.String(region), "availabilityZone": pulumi.String(zone), "flavorName": pulumi.String(instanceType), "imageId": pulumi.String(image), "name": pulumi.String(name),
+			"networks": pulumi.Array{pulumi.Map{"name": input(network["name"]), "uuid": input(network["id"])}},
+			"userData": script,
+		}, &i, ovhInstanceSecrets); err != nil {
+			return err
+		}
+		if generateDNS == "true" { // a boolean isn't accepted here, unlike the other drivers
+			if err := machineRecords(ctx, p, name, environment, i.AccessIP, rootDNSZone); err != nil {
+				return err
+			}
+		}
+		p.Export("public_ip", i.AccessIP)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	run.config = cloudflareSetting()
+	return ipOf(run.up(ctx))
+}
+
+func (ovhcloud) GetServerState(server py.Dict) string {
+	return map[string]string{"SHUTOFF": "stopped", "HARD_REBOOT": "rebooting", "ACTIVE": "running"}[py.AsStr(server["status"])]
+}
+
+func (ovhcloud) GetVirtualMachine(ctx context.Context, region, _, name string) (py.Dict, error) {
+	os, err := newOpenstack(ctx, region)
+	if err != nil {
+		return nil, err
+	}
+	return os.server(ctx, name)
+}
+
+func (ovhcloud) UpdateVirtualMachineStatus(ctx context.Context, region, _ string, id any, action string) error {
+	os, err := newOpenstack(ctx, region)
+	if err != nil {
+		return err
+	}
+	logger.Infof(ctx, "[OvhDriver][update_virtual_machine_status] Updating instance %s status with action %s", py.Str(id), action)
+	switch action {
+	case "poweroff":
+		return os.action(ctx, py.Str(id), py.Dict{"os-stop": nil})
+	case "reboot":
+		return os.action(ctx, py.Str(id), py.Dict{"reboot": py.Dict{"type": "HARD"}})
+	case "poweron":
+		return os.action(ctx, py.Str(id), py.Dict{"os-start": nil})
+	}
+	return nil
+}
+
+func (d ovhcloud) CreateBucket(ctx context.Context, email, name, region, _ string) (py.Dict, error) {
+	out, err := userStack(name, email, func(p *pulumi.Context) error {
+		var user pulumi.CustomResourceState
+		if err := ovhPlugin.register(p, "ovh:CloudProject/user:User", name, pulumi.Map{
+			"serviceName": pulumi.String(os.Getenv("OVH_SERVICENAME")), "description": pulumi.String(name), "roleName": pulumi.String("objectstore_operator"),
+		}, &user, pulumi.AdditionalSecretOutputs([]string{"password"})); err != nil {
+			return err
+		}
+		p.Export("user_id", user.ID())
+		return nil
+	}).up(ctx)
+	if err != nil {
+		return nil, err
+	}
+	user, err := output(out, "user_id")
+	if err != nil {
+		return nil, err
+	}
+	owner, err := strconv.ParseInt(py.Str(user), 10, 64)
+	if err != nil {
+		return nil, fmt.Errorf("invalid id of the user of the bucket: %w", err)
+	}
+	c, err := d.client()
+	if err != nil {
+		return nil, err
+	}
+	var bucket struct {
+		VirtualHost string `json:"virtualHost"`
+	}
+	if err := c.PostWithContext(ctx, projectPath("region", withoutDigits(region), "storage"), py.Dict{"name": name, "ownerId": owner}, &bucket); err != nil {
+		return nil, err
+	}
+	credentials, err := d.renewS3(ctx, c, py.Str(user))
+	if err != nil {
+		return nil, err
+	}
+	return py.Dict{"endpoint": bucket.VirtualHost, "user_id": user, "access_key": credentials["access_key"], "secret_key": credentials["secret_key"], "status": "active"}, nil
+}
+
+type s3Credentials struct {
+	Access string `json:"access"`
+	Secret string `json:"secret"`
+}
+
+func (ovhcloud) deleteS3(ctx context.Context, c *ovh.Client, user string) error {
+	var all []s3Credentials
+	path := projectPath("user", user, "s3Credentials")
+	if err := c.GetWithContext(ctx, path, &all); err != nil {
+		return err
+	}
+	for _, k := range all {
+		if err := c.DeleteWithContext(ctx, path+"/"+url.PathEscape(k.Access), nil); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// renewS3 replaces all the keys of the user of a bucket.
+func (d ovhcloud) renewS3(ctx context.Context, c *ovh.Client, user string) (py.Dict, error) {
+	if err := d.deleteS3(ctx, c, user); err != nil {
+		return nil, err
+	}
+	var k s3Credentials
+	err := c.PostWithContext(ctx, projectPath("user", user, "s3Credentials"), nil, &k)
+	return py.Dict{"access_key": k.Access, "secret_key": k.Secret}, err
+}
+
+func (d ovhcloud) UpdateBucketCredentials(ctx context.Context, b *models.Bucket) (py.Dict, error) {
+	c, err := d.client()
+	if err != nil {
+		return nil, err
+	}
+	return d.renewS3(ctx, c, py.Str(b.BucketUserID))
+}
+
+func (d ovhcloud) DeleteBucket(ctx context.Context, b *models.Bucket, email string) error {
+	name, user := util.Rehash(py.Val(b.Name), b.Hash), py.Str(b.BucketUserID)
+	if err := DestroyStack(ctx, name, email); err != nil {
+		return err
+	}
+	c, err := d.client()
+	if err != nil {
+		return err
+	}
+	region := strings.ToUpper(withoutDigits(py.Val(b.Region)))
+	if err := c.DeleteWithContext(ctx, projectPath("region", region, "storage", name), nil); err != nil {
+		return err
+	}
+	if err := d.deleteS3(ctx, c, user); err != nil {
+		return err
+	}
+	return c.DeleteWithContext(ctx, projectPath("user", user), nil)
+}
+
+// CreateRegistry has failed since the version 1 of the provider, which has renamed the
+// resource. It's refused rather than creating a billed resource by an untested way. The
+// empty stack is still created, as the removal of the registry looks for it.
+func (ovhcloud) CreateRegistry(ctx context.Context, email, name, _, _ string) (py.Dict, error) {
+	return nil, userStack(name, email, nil).with(ctx, func(context.Context, auto.Stack) error {
+		return errors.New("the creation of a registry isn't supported by the version 1 of the ovh provider")
+	})
+}
+
+func (d ovhcloud) UpdateRegistryCredentials(ctx context.Context, r *models.Registry) (py.Dict, error) {
+	name := util.Rehash(py.Val(r.Name), r.Hash)
+	c, err := d.client()
+	if err != nil {
+		return nil, err
+	}
+	var registries, users []struct{ ID, Name string }
+	if err := c.GetWithContext(ctx, projectPath("containerRegistry"), &registries); err != nil {
+		return nil, err
+	}
+	id := ""
+	for _, r := range registries {
+		if r.Name == name {
+			id = r.ID
+			break
+		}
+	}
+	if id == "" {
+		return nil, fmt.Errorf("the registry %s doesn't exist", name)
+	}
+	path := projectPath("containerRegistry", id, "users")
+	if err := c.GetWithContext(ctx, path, &users); err != nil {
+		return nil, err
+	}
+	for _, u := range users {
+		if err := c.DeleteWithContext(ctx, path+"/"+url.PathEscape(u.ID), nil); err != nil {
+			return nil, err
+		}
+	}
+	var created struct{ User, Password string }
+	if err := c.PostWithContext(ctx, path, py.Dict{"email": name + "@gmail.com", "login": "cloud"}, &created); err != nil {
+		return nil, err
+	}
+	return py.Dict{"access_key": created.User, "secret_key": created.Password}, nil
+}
+
+func (ovhcloud) DeleteRegistry(ctx context.Context, r *models.Registry, email string) error {
+	return DestroyStack(ctx, util.Rehash(py.Val(r.Name), r.Hash), email)
+}
+
+func (ovhcloud) CloudInitScript() string { return "cloud-init.yml" }
+
+// records changes the records of a zone inside a stack without any resource.
+func (d ovhcloud) records(ctx context.Context, stack string, change func(ctx context.Context, c *ovh.Client) error) error {
+	_, err := stackRun{stack: stack, project: "dns-records", program: func(*pulumi.Context) error {
+		c, err := d.client()
+		if err != nil {
+			return err
+		}
+		return change(ctx, c)
+	}}.up(ctx)
+	return err
+}
+
+func recordPath(zone string) string { return "/domain/zone/" + url.PathEscape(zone) + "/record" }
+
+func (d ovhcloud) CreateCustomDNSRecord(ctx context.Context, name, zone, recordType string, ttl, data any) (any, error) {
+	if err := d.records(ctx, "ovh-create"+name+"-"+zone, func(ctx context.Context, c *ovh.Client) error {
+		return c.PostWithContext(ctx, recordPath(zone), py.Dict{"fieldType": recordType, "subDomain": name, "ttl": ttl, "target": data}, nil)
+	}); err != nil {
+		return nil, err
+	}
+	return customRecord(name, zone, recordType, ttl, data), nil
+}
+
+func (d ovhcloud) DeleteDNSRecords(ctx context.Context, id any, name, zone string) (any, error) {
+	if err := d.records(ctx, "ovh-delete"+py.Str(id)+"-"+name, func(ctx context.Context, c *ovh.Client) error {
+		return c.DeleteWithContext(ctx, recordPath(zone)+"/"+url.PathEscape(py.Str(id)), nil)
+	}); err != nil {
+		return nil, err
+	}
+	return deletedRecord(id, name, zone), nil
+}
+
+func (d ovhcloud) ListDNSRecords(ctx context.Context) ([]any, error) {
+	zones, err := ProviderDNSZones("ovh")
+	if err != nil {
+		return nil, err
+	}
+	c, err := d.client()
+	if err != nil {
+		return nil, err
+	}
+	out := []any{}
+	for _, z := range zones {
+		var ids []int64
+		path := recordPath(py.Str(z))
+		if err := c.GetWithContext(ctx, path, &ids); err != nil {
+			return nil, err
+		}
+		for _, id := range ids {
+			var r struct {
+				SubDomain, FieldType, Target *string
+				TTL                          *int64
+			}
+			if err := c.GetWithContext(ctx, path+"/"+strconv.FormatInt(id, 10), &r); err != nil {
+				return nil, err
+			}
+			out = append(out, py.Dict{"id": id, "zone": z, "record": py.Deref(r.SubDomain), "type": py.Deref(r.FieldType), "ttl": py.Deref(r.TTL), "data": py.Deref(r.Target)})
+		}
+	}
+	return out, nil
+}

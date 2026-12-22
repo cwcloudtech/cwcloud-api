@@ -1,0 +1,34 @@
+// Command consumer runs the functions of the FaaS engine.
+package main
+
+import (
+	"context"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"cwcloud-api/internal/adapters/pubsub"
+	"cwcloud-api/internal/cid"
+	"cwcloud-api/internal/faas"
+	"cwcloud-api/internal/logger"
+	"cwcloud-api/internal/notify"
+	"cwcloud-api/internal/obs"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(cid.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	faas.WaitStartup(ctx.Done())
+	flush, err := obs.Setup(ctx)
+	if err != nil {
+		logger.Errorf(ctx, "[consumer] %v", err)
+		notify.Flush(5 * time.Second)
+		os.Exit(1)
+	}
+	pubsub.Run(ctx, faas.ConsumerGroup, faas.ConsumerChannel, faas.Consume)
+	c, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_ = flush(c)
+	notify.Flush(5 * time.Second)
+}

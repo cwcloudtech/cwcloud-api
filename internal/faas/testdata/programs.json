@@ -1,0 +1,1082 @@
+[
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [
+"x"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [
+"x"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [
+"x"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return a",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return a\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"&lt;v&gt;&amp;&#34;&#39;\"\n\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"v\"\n\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"\"\n\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [
+"x"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"&lt;v&gt;&amp;&#34;&#39;\"\n\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [
+"x"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"v\"\n\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [
+"x"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"\"\n\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"&lt;v&gt;&amp;&#34;&#39;\"\n\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"v\"\n\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\n    return \"{{ env['K'] }}{{ env.MISSING }}\"\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"\"\n\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"x-unauthenticated: unauthenticated\"\n\n\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"k&lt;: h&amp;\"\n\n\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"X-User-Token: t&#34;\"\n\n\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [
+"x"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"x-unauthenticated: unauthenticated\"\n\n\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [
+"x"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"k&lt;: h&amp;\"\n\n\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [
+"x"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"X-User-Token: t&#34;\"\n\n\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"x-unauthenticated: unauthenticated\"\n\n\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"k&lt;: h&amp;\"\n\n\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle(a):\r\n    return \"{{ user_auth_key }}: {{ user_auth_value }}\"\r\n\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle(a):\n    return \"X-User-Token: t&#34;\"\n\n\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"<b>&{{ x }}\"\"\"\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"<b>&{{ x }}\"\"\"\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"{{ x }}\"\"\"\n\nr = handle()\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [
+"x"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"<b>&{{ x }}\"\"\"\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [
+"x"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"<b>&{{ x }}\"\"\"\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [
+"x"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"{{ x }}\"\"\"\n\nr = handle(\"x\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"<b>&{{ x }}\"\"\"\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"<b>&{{ x }}\"\"\"\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "python",
+"code": "def handle():\n    return \"\"\"{% if env['K'] %}<b>&{% endif %}{# gone #}{% raw %}{{ x }}{% endraw %}\"\"\"",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "import os\nimport requests\nimport json\nimport yaml\n\nfrom datetime import datetime\nfrom utils import *\n\ndef handle():\n    return \"\"\"{{ x }}\"\"\"\n\nr = handle(\"x\",\"y z\")\nprint(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "function handle(a) { return `${a}` + {\"K\": \"\\u003cv\\u003e\\u0026\\\"\\u0027\"} }\n\n\n\nr = handle()\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "function handle(a) { return `${a}` + {\"AUTH_HEADER_KEY\": \"k\\u003c\", \"AUTH_HEADER_VALUE\": \"h\\u0026\", \"K\": \"v\"} }\n\n\n\nr = handle()\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "function handle(a) { return `${a}` + {\"K\": \"\"} }\n\n\n\nr = handle()\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [
+"x"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "function handle(a) { return `${a}` + {\"K\": \"\\u003cv\\u003e\\u0026\\\"\\u0027\"} }\n\n\n\nr = handle(\"x\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [
+"x"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "function handle(a) { return `${a}` + {\"AUTH_HEADER_KEY\": \"k\\u003c\", \"AUTH_HEADER_VALUE\": \"h\\u0026\", \"K\": \"v\"} }\n\n\n\nr = handle(\"x\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [
+"x"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "function handle(a) { return `${a}` + {\"K\": \"\"} }\n\n\n\nr = handle(\"x\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "function handle(a) { return `${a}` + {\"K\": \"\\u003cv\\u003e\\u0026\\\"\\u0027\"} }\n\n\n\nr = handle(\"x\",\"y z\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "function handle(a) { return `${a}` + {\"AUTH_HEADER_KEY\": \"k\\u003c\", \"AUTH_HEADER_VALUE\": \"h\\u0026\", \"K\": \"v\"} }\n\n\n\nr = handle(\"x\",\"y z\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "function handle(a) { return `${a}` + {{ env | tojson }} }\n\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "function handle(a) { return `${a}` + {\"K\": \"\"} }\n\n\n\nr = handle(\"x\",\"y z\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "const handle = (a) => \"&lt;v&gt;&amp;&#34;&#39;\" // é\n\nr = handle()\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "const handle = (a) => \"v\" // é\n\nr = handle()\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "const handle = (a) => \"\" // é\n\nr = handle()\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [
+"x"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "const handle = (a) => \"&lt;v&gt;&amp;&#34;&#39;\" // é\n\nr = handle(\"x\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [
+"x"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "const handle = (a) => \"v\" // é\n\nr = handle(\"x\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [
+"x"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "const handle = (a) => \"\" // é\n\nr = handle(\"x\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "const handle = (a) => \"&lt;v&gt;&amp;&#34;&#39;\" // é\n\nr = handle(\"x\",\"y z\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "const handle = (a) => \"v\" // é\n\nr = handle(\"x\",\"y z\")\nconsole.log(r)"
+},
+{
+"language": "javascript",
+"code": "const handle = (a) => \"{{ env['K'] }}\" // é",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "const handle = (a) => \"\" // é\n\nr = handle(\"x\",\"y z\")\nconsole.log(r)"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"&lt;v&gt;&amp;&#34;&#39;\"\n}\n\n\nfunc main() {\n\tr := handle()\n    fmt.Println(r)\n}"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"v\"\n}\n\n\nfunc main() {\n\tr := handle()\n    fmt.Println(r)\n}"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"\"\n}\n\n\nfunc main() {\n\tr := handle()\n    fmt.Println(r)\n}"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [
+"x"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"&lt;v&gt;&amp;&#34;&#39;\"\n}\n\n\nfunc main() {\n\tr := handle(\"x\")\n    fmt.Println(r)\n}"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [
+"x"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"v\"\n}\n\n\nfunc main() {\n\tr := handle(\"x\")\n    fmt.Println(r)\n}"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [
+"x"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"\"\n}\n\n\nfunc main() {\n\tr := handle(\"x\")\n    fmt.Println(r)\n}"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"&lt;v&gt;&amp;&#34;&#39;\"\n}\n\n\nfunc main() {\n\tr := handle(\"x\",\"y z\")\n    fmt.Println(r)\n}"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"v\"\n}\n\n\nfunc main() {\n\tr := handle(\"x\",\"y z\")\n    fmt.Println(r)\n}"
+},
+{
+"language": "go",
+"code": "func handle(a string) string {\n\treturn \"{{ env['K'] }}\"\n}\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "package main\n\nimport (\n\t\"fmt\"\n)\n\nfunc handle(a string) string {\n\treturn \"\"\n}\n\n\nfunc main() {\n\tr := handle(\"x\",\"y z\")\n    fmt.Println(r)\n}"
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1 <v>&\"' unauthenticated\"\n}\n\n\nr=$(handle)\necho \"${r}\""
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1 v h&amp;\"\n}\n\n\nr=$(handle)\necho \"${r}\""
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1  t&#34;\"\n}\n\n\nr=$(handle)\necho \"${r}\""
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [
+"x"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1 <v>&\"' unauthenticated\"\n}\n\n\nr=$(handle \"x\")\necho \"${r}\""
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [
+"x"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1 v h&amp;\"\n}\n\n\nr=$(handle \"x\")\necho \"${r}\""
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [
+"x"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1  t&#34;\"\n}\n\n\nr=$(handle \"x\")\necho \"${r}\""
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "<v>&\"'"
+},
+"auth": null,
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1 <v>&\"' unauthenticated\"\n}\n\n\nr=$(handle \"x\" \"y z\")\necho \"${r}\""
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": "v",
+"AUTH_HEADER_KEY": "k<",
+"AUTH_HEADER_VALUE": "h&"
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-Auth-Token",
+"header_value": "t"
+},
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1 v h&amp;\"\n}\n\n\nr=$(handle \"x\" \"y z\")\necho \"${r}\""
+},
+{
+"language": "bash",
+"code": "handle() {\n  echo \"$1 {{ env.K|safe }} {{ user_auth_value }}\"\n}\n",
+"args": [
+"x",
+"y z"
+],
+"env": {
+"K": ""
+},
+"auth": {
+"is_authenticated": true,
+"header_key": "X-User-Token",
+"header_value": "t\""
+},
+"want": "#!/usr/bin/env bash\n\nhandle() {\n  echo \"$1  t&#34;\"\n}\n\n\nr=$(handle \"x\" \"y z\")\necho \"${r}\""
+}
+]

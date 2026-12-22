@@ -1,0 +1,644 @@
+[
+{
+"ipapi": [
+200,
+{
+"ip": "8.8.8.8",
+"city": "Paris",
+"region": "IDF",
+"region_code": "IDF",
+"country_name": "France",
+"country_code": "FR",
+"country_code_iso3": "FRA",
+"timezone": "Europe/Paris",
+"currency": "EUR",
+"asn": "AS1",
+"org": "O",
+"network": "8.8.8.0/24",
+"version": "IPv4",
+"utc_offset": "+0100"
+}
+],
+"ipinfo": [
+200,
+{
+"ip": "8.8.8.8",
+"hostname": "dns",
+"loc": "1,2",
+"city": "Lyon",
+"region": "ARA",
+"country": "FR",
+"timezone": "UTC"
+}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "Paris",
+"region": "IDF",
+"country": "France",
+"region_code": "IDF",
+"country_iso": "FR",
+"lookup": "FRA",
+"timezone": "Europe/Paris",
+"utc_offset": "FR",
+"currency": "EUR",
+"asn": "AS1",
+"org": "O",
+"ip": "8.8.8.8",
+"network": "8.8.8.0/24",
+"version": "IPv4",
+"hostname": "dns",
+"loc": "1,2"
+}
+},
+{
+"ipapi": [
+200,
+{
+"ip": "8.8.8.8",
+"city": "Paris",
+"region": "IDF",
+"region_code": "IDF",
+"country_name": "France",
+"country_code": "FR",
+"country_code_iso3": "FRA",
+"timezone": "Europe/Paris",
+"currency": "EUR",
+"asn": "AS1",
+"org": "O",
+"network": "8.8.8.0/24",
+"version": "IPv4",
+"utc_offset": "+0100"
+}
+],
+"ipinfo": [
+200,
+{}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "Paris",
+"region": "IDF",
+"country": "France",
+"region_code": "IDF",
+"country_iso": "FR",
+"lookup": "FRA",
+"timezone": "Europe/Paris",
+"utc_offset": "FR",
+"currency": "EUR",
+"asn": "AS1",
+"org": "O",
+"ip": "8.8.8.8",
+"network": "8.8.8.0/24",
+"version": "IPv4",
+"hostname": "unknown",
+"loc": "unknown"
+}
+},
+{
+"ipapi": [
+200,
+{
+"ip": "8.8.8.8",
+"city": "Paris",
+"region": "IDF",
+"region_code": "IDF",
+"country_name": "France",
+"country_code": "FR",
+"country_code_iso3": "FRA",
+"timezone": "Europe/Paris",
+"currency": "EUR",
+"asn": "AS1",
+"org": "O",
+"network": "8.8.8.0/24",
+"version": "IPv4",
+"utc_offset": "+0100"
+}
+],
+"ipinfo": [
+404,
+{
+"x": 1
+}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "Paris",
+"region": "IDF",
+"country": "France",
+"region_code": "IDF",
+"country_iso": "FR",
+"lookup": "FRA",
+"timezone": "Europe/Paris",
+"utc_offset": "FR",
+"currency": "EUR",
+"asn": "AS1",
+"org": "O",
+"ip": "8.8.8.8",
+"network": "8.8.8.0/24",
+"version": "IPv4"
+}
+},
+{
+"ipapi": [
+200,
+{
+"ip": "8.8.8.8",
+"city": "Paris",
+"region": "IDF",
+"region_code": "IDF",
+"country_name": "France",
+"country_code": "FR",
+"country_code_iso3": "FRA",
+"timezone": "Europe/Paris",
+"currency": "EUR",
+"asn": "AS1",
+"org": "O",
+"network": "8.8.8.0/24",
+"version": "IPv4",
+"utc_offset": "+0100"
+}
+],
+"ipinfo": [
+503,
+null
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "Paris",
+"region": "IDF",
+"country": "France",
+"region_code": "IDF",
+"country_iso": "FR",
+"lookup": "FRA",
+"timezone": "Europe/Paris",
+"utc_offset": "FR",
+"currency": "EUR",
+"asn": "AS1",
+"org": "O",
+"ip": "8.8.8.8",
+"network": "8.8.8.0/24",
+"version": "IPv4"
+}
+},
+{
+"ipapi": [
+200,
+{
+"city": "",
+"region": null
+}
+],
+"ipinfo": [
+200,
+{
+"ip": "8.8.8.8",
+"hostname": "dns",
+"loc": "1,2",
+"city": "Lyon",
+"region": "ARA",
+"country": "FR",
+"timezone": "UTC"
+}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "Lyon",
+"region": "ARA",
+"country": "FR",
+"region_code": "ARA",
+"country_iso": "FR",
+"lookup": "FR",
+"timezone": "UTC",
+"utc_offset": "unknown",
+"currency": "unknown",
+"asn": "unknown",
+"org": "unknown",
+"ip": "8.8.4.4",
+"network": "unknown",
+"version": "unknown",
+"hostname": "dns",
+"loc": "1,2"
+}
+},
+{
+"ipapi": [
+200,
+{
+"city": "",
+"region": null
+}
+],
+"ipinfo": [
+200,
+{}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "unknown",
+"region": "unknown",
+"country": "unknown",
+"region_code": "unknown",
+"country_iso": "unknown",
+"lookup": "unknown",
+"timezone": "unknown",
+"utc_offset": "unknown",
+"currency": "unknown",
+"asn": "unknown",
+"org": "unknown",
+"ip": "8.8.4.4",
+"network": "unknown",
+"version": "unknown",
+"hostname": "unknown",
+"loc": "unknown"
+}
+},
+{
+"ipapi": [
+200,
+{
+"city": "",
+"region": null
+}
+],
+"ipinfo": [
+404,
+{
+"x": 1
+}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "",
+"region": null,
+"country": "unknown",
+"region_code": "unknown",
+"country_iso": "unknown",
+"lookup": "unknown",
+"timezone": "unknown",
+"utc_offset": "unknown",
+"currency": "unknown",
+"asn": "unknown",
+"org": "unknown",
+"ip": "8.8.4.4",
+"network": "unknown",
+"version": "unknown"
+}
+},
+{
+"ipapi": [
+200,
+{
+"city": "",
+"region": null
+}
+],
+"ipinfo": [
+503,
+null
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "",
+"region": null,
+"country": "unknown",
+"region_code": "unknown",
+"country_iso": "unknown",
+"lookup": "unknown",
+"timezone": "unknown",
+"utc_offset": "unknown",
+"currency": "unknown",
+"asn": "unknown",
+"org": "unknown",
+"ip": "8.8.4.4",
+"network": "unknown",
+"version": "unknown"
+}
+},
+{
+"ipapi": [
+200,
+{}
+],
+"ipinfo": [
+200,
+{
+"ip": "8.8.8.8",
+"hostname": "dns",
+"loc": "1,2",
+"city": "Lyon",
+"region": "ARA",
+"country": "FR",
+"timezone": "UTC"
+}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "Lyon",
+"region": "ARA",
+"country": "FR",
+"region_code": "ARA",
+"country_iso": "FR",
+"lookup": "FR",
+"timezone": "UTC",
+"utc_offset": "unknown",
+"currency": "unknown",
+"asn": "unknown",
+"org": "unknown",
+"ip": "8.8.4.4",
+"network": "unknown",
+"version": "unknown",
+"hostname": "dns",
+"loc": "1,2"
+}
+},
+{
+"ipapi": [
+200,
+{}
+],
+"ipinfo": [
+200,
+{}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "unknown",
+"region": "unknown",
+"country": "unknown",
+"region_code": "unknown",
+"country_iso": "unknown",
+"lookup": "unknown",
+"timezone": "unknown",
+"utc_offset": "unknown",
+"currency": "unknown",
+"asn": "unknown",
+"org": "unknown",
+"ip": "8.8.4.4",
+"network": "unknown",
+"version": "unknown",
+"hostname": "unknown",
+"loc": "unknown"
+}
+},
+{
+"ipapi": [
+200,
+{}
+],
+"ipinfo": [
+404,
+{
+"x": 1
+}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "unknown",
+"region": "unknown",
+"country": "unknown",
+"region_code": "unknown",
+"country_iso": "unknown",
+"lookup": "unknown",
+"timezone": "unknown",
+"utc_offset": "unknown",
+"currency": "unknown",
+"asn": "unknown",
+"org": "unknown",
+"ip": "8.8.4.4",
+"network": "unknown",
+"version": "unknown"
+}
+},
+{
+"ipapi": [
+200,
+{}
+],
+"ipinfo": [
+503,
+null
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"city": "unknown",
+"region": "unknown",
+"country": "unknown",
+"region_code": "unknown",
+"country_iso": "unknown",
+"lookup": "unknown",
+"timezone": "unknown",
+"utc_offset": "unknown",
+"currency": "unknown",
+"asn": "unknown",
+"org": "unknown",
+"ip": "8.8.4.4",
+"network": "unknown",
+"version": "unknown"
+}
+},
+{
+"ipapi": [
+429,
+{
+"reason": "RateLimited"
+}
+],
+"ipinfo": [
+200,
+{
+"ip": "8.8.8.8",
+"hostname": "dns",
+"loc": "1,2",
+"city": "Lyon",
+"region": "ARA",
+"country": "FR",
+"timezone": "UTC"
+}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"ip": "8.8.4.4",
+"reason": "RateLimited",
+"hostname": "dns",
+"loc": "1,2",
+"city": "Lyon",
+"region": "ARA",
+"region_code": "ARA",
+"country": "FR",
+"country_iso": "FR",
+"lookup": "FR",
+"timezone": "UTC"
+}
+},
+{
+"ipapi": [
+429,
+{
+"reason": "RateLimited"
+}
+],
+"ipinfo": [
+200,
+{}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"ip": "8.8.4.4",
+"reason": "RateLimited",
+"hostname": "unknown",
+"loc": "unknown",
+"city": "unknown",
+"region": "unknown",
+"region_code": "unknown",
+"country": "unknown",
+"country_iso": "unknown",
+"lookup": "unknown",
+"timezone": "unknown"
+}
+},
+{
+"ipapi": [
+429,
+{
+"reason": "RateLimited"
+}
+],
+"ipinfo": [
+404,
+{
+"x": 1
+}
+],
+"out": {
+"status": "ko",
+"status_code": 429,
+"ip": "8.8.4.4",
+"reason": "RateLimited"
+}
+},
+{
+"ipapi": [
+429,
+{
+"reason": "RateLimited"
+}
+],
+"ipinfo": [
+503,
+null
+],
+"out": {
+"status": "ko",
+"status_code": 429,
+"ip": "8.8.4.4",
+"reason": "RateLimited"
+}
+},
+{
+"ipapi": [
+500,
+{}
+],
+"ipinfo": [
+200,
+{
+"ip": "8.8.8.8",
+"hostname": "dns",
+"loc": "1,2",
+"city": "Lyon",
+"region": "ARA",
+"country": "FR",
+"timezone": "UTC"
+}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"ip": "8.8.4.4",
+"reason": "unknown",
+"hostname": "dns",
+"loc": "1,2",
+"city": "Lyon",
+"region": "ARA",
+"region_code": "ARA",
+"country": "FR",
+"country_iso": "FR",
+"lookup": "FR",
+"timezone": "UTC"
+}
+},
+{
+"ipapi": [
+500,
+{}
+],
+"ipinfo": [
+200,
+{}
+],
+"out": {
+"status": "ok",
+"status_code": 200,
+"ip": "8.8.4.4",
+"reason": "unknown",
+"hostname": "unknown",
+"loc": "unknown",
+"city": "unknown",
+"region": "unknown",
+"region_code": "unknown",
+"country": "unknown",
+"country_iso": "unknown",
+"lookup": "unknown",
+"timezone": "unknown"
+}
+},
+{
+"ipapi": [
+500,
+{}
+],
+"ipinfo": [
+404,
+{
+"x": 1
+}
+],
+"out": {
+"status": "ko",
+"status_code": 500,
+"ip": "8.8.4.4",
+"reason": "unknown"
+}
+},
+{
+"ipapi": [
+500,
+{}
+],
+"ipinfo": [
+503,
+null
+],
+"out": {
+"status": "ko",
+"status_code": 500,
+"ip": "8.8.4.4",
+"reason": "unknown"
+}
+}
+]

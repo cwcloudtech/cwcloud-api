@@ -2,9 +2,12 @@
 .gitlab-ci.yml
 **/__pycache__
 **/*.pyc
-**/.pytest_cache
-**/.ruff_cache
 **/.venv
 **/venv
+**/node_modules
 ai-gen
 img
+.env
+.env.*
+!.env.dist
+cloud_environments_local.yml

@@ -1,0 +1,1250 @@
+[
+{
+"ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+"out": {
+"device": "computer",
+"os": "windows",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+"out": {
+"device": "computer",
+"os": "windows",
+"browser": "edge",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.2; ARM; Trident/6.0; Touch)",
+"out": {
+"device": "tablet",
+"os": "windows",
+"browser": "ie",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/4.0 (compatible; MSIE 5.5; Windows ME)",
+"out": {
+"device": "computer",
+"os": "windows",
+"browser": "ie",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/4.0 (compatible; MSIE 4.01; Windows 98)",
+"out": {
+"device": "unknown",
+"os": "windows",
+"browser": "ie",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+"out": {
+"device": "computer",
+"os": "macos",
+"browser": "safari",
+"details": {
+"brand": "apple",
+"type": "macos"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0",
+"out": {
+"device": "computer",
+"os": "macos",
+"browser": "firefox",
+"details": {
+"brand": "apple",
+"type": "macos"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+"out": {
+"device": "computer",
+"os": "linux",
+"browser": "firefox",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+"out": {
+"device": "computer",
+"os": "linux",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+"out": {
+"device": "computer",
+"os": "unknown",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+"out": {
+"device": "mobile",
+"os": "ios",
+"browser": "safari",
+"details": {
+"brand": "apple",
+"type": "iphone"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
+"out": {
+"device": "mobile",
+"os": "ios",
+"browser": "mobile",
+"details": {
+"brand": "apple",
+"type": "iphone"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (iPad; CPU OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1",
+"out": {
+"device": "tablet",
+"os": "macos",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+"out": {
+"device": "mobile",
+"os": "linux",
+"browser": "chrome mobile",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36",
+"out": {
+"device": "mobile",
+"os": "linux",
+"browser": "samsung",
+"details": {
+"brand": "samsung",
+"type": "android"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Linux; Android 12; SM-T970) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+"out": {
+"device": "tablet",
+"os": "linux",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "firefox mobile",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Linux; Android 10; HONOR 20) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/99.0.4844.88 Mobile Safari/537.36",
+"out": {
+"device": "mobile",
+"os": "linux",
+"browser": "chrome mobile",
+"details": {
+"brand": "huwei",
+"type": "android"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Linux; Android 10; HUAWEI ELS-NX9) AppleWebKit/537.36 (KHTML, like Gecko) HuaweiBrowser/12.0 Mobile Safari/537.36",
+"out": {
+"device": "mobile",
+"os": "linux",
+"browser": "android",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/2.1 Chrome/56.0.2924.0 TV Safari/537.36",
+"out": {
+"device": "smarttv",
+"os": "linux",
+"browser": "samsung",
+"details": {
+"brand": "samsung",
+"type": "smarttv"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+"out": {
+"device": "bot",
+"os": "unknown",
+"browser": "googlebot",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+"out": {
+"device": "mobile",
+"os": "linux",
+"browser": "googlebot",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+"out": {
+"device": "bot",
+"os": "unknown",
+"browser": "bingbot",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Windows Phone 10.0; Android 6.0.1; Microsoft; Lumia 950) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/52.0.2743.116 Mobile Safari/537.36 Edge/15.15063",
+"out": {
+"device": "mobile",
+"os": "windows",
+"browser": "edge mobile",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Opera/9.80 (J2ME/MIDP; Opera Mini/9.80 (S60; SymbOS; Opera Mobi/23.348; U; en) Presto/2.5.25 Version/10.54",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "opera mini",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Opera/9.80 (Windows NT 6.1; WOW64) Presto/2.12.388 Version/12.18",
+"out": {
+"device": "computer",
+"os": "windows",
+"browser": "opera",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Linux; U; Android 4.4.3; en-us; KFTHWI Build/KTU84M) AppleWebKit/537.36 (KHTML, like Gecko) Silk/47.1.79 like Chrome/47.0.2526.80 Safari/537.36",
+"out": {
+"device": "tablet",
+"os": "linux",
+"browser": "amazon silk",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Mobile; rv:26.0) Gecko/26.0 Firefox/26.0",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "firefox mobile",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Tablet; rv:26.0) Gecko/26.0 Firefox/26.0",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "firefox mobile",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (BlackBerry; U; BlackBerry 9900; en) AppleWebKit/534.11+ (KHTML, like Gecko) Version/7.1.0.346 Mobile Safari/534.11+",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "blackberry webkit",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Symbian/3; Series60/5.2 NokiaN8-00/012.002; Profile/MIDP-2.1) AppleWebKit/533.4 (KHTML, like Gecko) NokiaBrowser/7.3.0 Mobile Safari/533.4",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "nokia browser",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (PlayStation; PlayStation 5/2.26) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Safari/605.1.15",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "curl/8.7.1",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "curl",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "python-requests/2.32.3",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "python requests",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "PostmanRuntime/7.43.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "postmanruntime",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Go-http-client/2.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "go-http-client",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "kube-probe/1.31",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "okhttp/4.12.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "okhttp",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Dart/3.5 (dart:io)",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+"out": {
+"device": "bot",
+"os": "unknown",
+"browser": "facebookbot",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:102.0) Gecko/20100101 Thunderbird/102.0",
+"out": {
+"device": "computer",
+"os": "windows",
+"browser": "thunderbird",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "none",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "x",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (X11; SunOS i86pc; rv:52.0) Gecko/20100101 Firefox/52.0",
+"out": {
+"device": "computer",
+"os": "unknown",
+"browser": "firefox",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (X11; FreeBSD amd64; rv:120.0) Gecko/20100101 Firefox/120.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "firefox",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "UCWEB/2.0 (MIDP-2.0; U; Adr 4.4.4; en-US; SM-G313HU) U2/1.0.0 UCBrowser/10.7.0.636 U2/1.0.0 Mobile",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "uc browser",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Safari/604.1 Gecko/20100101 Mozilla/5.0 U2/1.0.0 Safari/605.1.15",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "AppleWebKit/533.4 Presto/2.5.25 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 (X11; FreeBSD amd64; rv:120.0) Version/17.1",
+"out": {
+"device": "computer",
+"os": "windows",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) Firefox/133.0 Chrome/99.0.4844.88 Mobile Version/17.1",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "chrome mobile",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Presto/2.12.388 (Macintosh; Intel Mac OS X 10.15; rv:133.0) like Version/17.1",
+"out": {
+"device": "computer",
+"os": "macos",
+"browser": "unknown",
+"details": {
+"brand": "apple",
+"type": "macos"
+}
+}
+},
+{
+"ua": "Mozilla/5.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Safari/537.36 Mobile",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Firefox/52.0 (Linux; Android 10; HUAWEI ELS-NX9)",
+"out": {
+"device": "tablet",
+"os": "linux",
+"browser": "android",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Gecko/20100101 UCBrowser/10.7.0.636",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "uc browser",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "AppleWebKit/537.36",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(BlackBerry; U; BlackBerry 9900; en) Mozilla/5.0 Firefox/133.0 Mozilla/5.0 Mozilla/5.0",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "blackberry",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+"out": {
+"device": "mobile",
+"os": "ios",
+"browser": "safari",
+"details": {
+"brand": "apple",
+"type": "iphone"
+}
+}
+},
+{
+"ua": "(KHTML, like Gecko) (KHTML, like Gecko)",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Safari/537.36 Mobile/15E148 (Windows NT 6.1; WOW64)",
+"out": {
+"device": "computer",
+"os": "windows",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(KHTML, like Gecko) Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/605.1.15 Mobile/15E148 Mozilla/5.0",
+"out": {
+"device": "mobile",
+"os": "ios",
+"browser": "safari",
+"details": {
+"brand": "apple",
+"type": "iphone"
+}
+}
+},
+{
+"ua": "Safari/537.36 (Linux; Android 10; HONOR 20) (SMART-TV; Linux; Tizen 6.0)",
+"out": {
+"device": "smarttv",
+"os": "linux",
+"browser": "android",
+"details": {
+"brand": "huwei",
+"type": "smarttv"
+}
+}
+},
+{
+"ua": "Chrome/130.0.0.0 (Linux; Android 14; SM-S928B)",
+"out": {
+"device": "tablet",
+"os": "linux",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(KHTML, like Gecko)",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(Tablet; rv:26.0) (Mobile; rv:26.0) Mozilla/5.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "AppleWebKit/605.1.15 kube-probe/1.31 Safari/537.36 (compatible; MSIE 5.5; Windows ME) Mobile",
+"out": {
+"device": "computer",
+"os": "windows",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Chrome/115.0.0.0 Mozilla/5.0 python-requests/2.32.3",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "AppleWebKit/605.1.15 Mozilla/5.0 Mobile",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "apple mail",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.2; ARM; Trident/6.0; Touch) Safari/604.1 Safari/537.36 none Mozilla/5.0",
+"out": {
+"device": "tablet",
+"os": "windows",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Chrome/131.0.0.0 Version/12.18 UCWEB/2.0 AppleWebKit/537.36",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mobile Safari/537.36 AppleWebKit/537.36",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Safari/537.36 kube-probe/1.31 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/534.11+",
+"out": {
+"device": "mobile",
+"os": "ios",
+"browser": "safari",
+"details": {
+"brand": "apple",
+"type": "iphone"
+}
+}
+},
+{
+"ua": "(X11; Linux x86_64; rv:133.0) Mozilla/5.0",
+"out": {
+"device": "computer",
+"os": "linux",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(KHTML, like Gecko) (Android 14; Mobile; rv:133.0)",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "android",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Firefox/133.0 (J2ME/MIDP; Opera Mini/9.80 (S60; SymbOS; Opera Mobi/23.348; U; en) Mobile/15E148 (X11; FreeBSD amd64; rv:120.0) (KHTML, like Gecko)",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "opera mini",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(Mobile; rv:26.0)",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Gecko/20100101 UCBrowser/10.7.0.636 (KHTML, like Gecko) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "uc browser",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+"out": {
+"device": "mobile",
+"os": "ios",
+"browser": "safari",
+"details": {
+"brand": "apple",
+"type": "iphone"
+}
+}
+},
+{
+"ua": "Safari/537.36 Firefox/26.0 (Linux; Android 10; HONOR 20)",
+"out": {
+"device": "tablet",
+"os": "linux",
+"browser": "android",
+"details": {
+"brand": "huwei",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mozilla/5.0 Chrome/131.0.0.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Presto/2.12.388 Version/18.1 Mobile Version/13.0 Mozilla/5.0 Chrome/115.0.0.0",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "mobile",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "UCBrowser/10.7.0.636 (Macintosh; Intel Mac OS X 10_15_7)",
+"out": {
+"device": "computer",
+"os": "macos",
+"browser": "uc browser",
+"details": {
+"brand": "apple",
+"type": "macos"
+}
+}
+},
+{
+"ua": "Safari/537.36 (dart:io) Safari/605.1.15 Mobile Mozilla/5.0 AppleWebKit/537.36",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "safari",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Edg/131.0.0.0 (Macintosh; Intel Mac OS X 10_15_7) Mozilla/5.0 Version/10.54 Mobile AppleWebKit/537.36",
+"out": {
+"device": "computer",
+"os": "macos",
+"browser": "edge",
+"details": {
+"brand": "apple",
+"type": "macos"
+}
+}
+},
+{
+"ua": "Gecko/20100101 Firefox/26.0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "firefox",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mobile/15E148 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/533.4",
+"out": {
+"device": "tablet",
+"os": "linux",
+"browser": "android",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Chrome/130.0.0.0 (compatible; MSIE 10.0; Windows NT 6.2; ARM; Trident/6.0; Touch) Safari/534.11+ AppleWebKit/537.36",
+"out": {
+"device": "tablet",
+"os": "windows",
+"browser": "chrome",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": " ",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "null",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "NULL",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "None",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "false",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "0",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Other",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "smart-tv",
+"out": {
+"device": "smarttv",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "smarttv"
+}
+}
+},
+{
+"ua": "SMART-TV",
+"out": {
+"device": "smarttv",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "smarttv"
+}
+}
+},
+{
+"ua": "iphone",
+"out": {
+"device": "unknown",
+"os": "ios",
+"browser": "unknown",
+"details": {
+"brand": "apple",
+"type": "iphone"
+}
+}
+},
+{
+"ua": "Samsung",
+"out": {
+"device": "mobile",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "samsung",
+"type": "android"
+}
+}
+},
+{
+"ua": "honor",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "huwei",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "linux",
+"out": {
+"device": "unknown",
+"os": "linux",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "Mac OS",
+"out": {
+"device": "unknown",
+"os": "macos",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "windows",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "é",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+},
+{
+"ua": "(",
+"out": {
+"device": "unknown",
+"os": "unknown",
+"browser": "unknown",
+"details": {
+"brand": "unknown",
+"type": "unknown"
+}
+}
+}
+]

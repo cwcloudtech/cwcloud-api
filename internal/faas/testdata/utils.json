@@ -1,0 +1,437 @@
+{
+"known": [
+{
+"in": null,
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": "",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": " ",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "null",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "NULL",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "none",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "None",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "false",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "python",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "Python",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "PYTHON",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "go",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "go"
+},
+{
+"in": "Go",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "go"
+},
+{
+"in": "javascript",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "js"
+},
+{
+"in": "JavaScript",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "js"
+},
+{
+"in": "js",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "bash",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "sh"
+},
+{
+"in": "BASH",
+"language": true,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "sh"
+},
+{
+"in": "sh",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "python ",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": 0,
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": 1,
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": 2.5,
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": true,
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": false,
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": [],
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": [
+"python"
+],
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": {},
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": null
+},
+{
+"in": "http",
+"language": false,
+"callback": true,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "HTTP",
+"language": false,
+"callback": true,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "websocket",
+"language": false,
+"callback": true,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "WebSocket",
+"language": false,
+"callback": true,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "mqtt",
+"language": false,
+"callback": true,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "MQTT",
+"language": false,
+"callback": true,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "https",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "complete",
+"language": false,
+"callback": false,
+"state": true,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "COMPLETE",
+"language": false,
+"callback": false,
+"state": true,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "in_progress",
+"language": false,
+"callback": false,
+"state": true,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "IN_PROGRESS",
+"language": false,
+"callback": false,
+"state": true,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "in progress",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "error",
+"language": false,
+"callback": false,
+"state": true,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "Error",
+"language": false,
+"callback": false,
+"state": true,
+"kind": false,
+"ext": "py"
+},
+{
+"in": "cron",
+"language": false,
+"callback": false,
+"state": false,
+"kind": true,
+"ext": "py"
+},
+{
+"in": "CRON",
+"language": false,
+"callback": false,
+"state": false,
+"kind": true,
+"ext": "py"
+},
+{
+"in": "schedule",
+"language": false,
+"callback": false,
+"state": false,
+"kind": true,
+"ext": "py"
+},
+{
+"in": "Schedule",
+"language": false,
+"callback": false,
+"state": false,
+"kind": true,
+"ext": "py"
+},
+{
+"in": "scheduled",
+"language": false,
+"callback": false,
+"state": false,
+"kind": false,
+"ext": "py"
+}
+],
+"restructure": [
+{
+"in": "{}",
+"out": {}
+},
+{
+"in": "{\"callback_url\": \"u\"}",
+"out": {
+"callback_url": "u"
+}
+},
+{
+"in": "{\"callback_authorization_header\": \"t\"}",
+"out": {
+"callback_authorization_header": "t"
+}
+},
+{
+"in": "{\"callback_url\": \"u\", \"callback_authorization_header\": \"t\", \"x\": 1}",
+"out": {
+"x": 1,
+"callbacks": [
+{
+"endpoint": "u",
+"token": "t",
+"type": "http"
+}
+]
+}
+},
+{
+"in": "{\"callback_url\": null, \"callback_authorization_header\": null, \"callbacks\": [1]}",
+"out": {
+"callbacks": [
+{
+"endpoint": null,
+"token": null,
+"type": "http"
+}
+]
+}
+},
+{
+"in": "{\"callback_url\": \"\", \"callback_authorization_header\": \"\", \"callbacks\": null}",
+"out": {
+"callbacks": [
+{
+"endpoint": "",
+"token": "",
+"type": "http"
+}
+]
+}
+}
+]
+}

@@ -1,0 +1,147 @@
+package infra
+
+import (
+	"context"
+	"fmt"
+
+	"cwcloud-api/internal/logger"
+	"cwcloud-api/internal/models"
+	"cwcloud-api/internal/provider"
+	"cwcloud-api/internal/py"
+)
+
+// CreateBucket creates the registered bucket on its provider.
+func CreateBucket(ctx context.Context, b *models.Bucket, email, hashedName string) error {
+	d, err := provider.Driver(py.Val(b.Provider))
+	if err != nil {
+		return err
+	}
+	r, err := d.CreateBucket(ctx, email, hashedName, py.Val(b.Region), py.Val(b.Type))
+	if err != nil {
+		return err
+	}
+	logger.Debugf(ctx, "[create_bucket] the bucket %s has been created", hashedName)
+	return set[models.Bucket](ctx, b.ID, py.Dict{
+		"endpoint": text(r["endpoint"]), "bucket_user_id": text(r["user_id"]), "access_key": text(r["access_key"]),
+		"secret_key": text(r["secret_key"]), "status": "active",
+	})
+}
+
+// RefreshBucket reads the type of the bucket on its provider.
+func RefreshBucket(ctx context.Context, b *models.Bucket, email string) error {
+	d, err := provider.Driver(py.Val(b.Provider))
+	if err != nil {
+		return err
+	}
+	r, err := d.RefreshBucket(ctx, email, py.Str(b.Name)+"-"+py.Str(b.Hash))
+	if err != nil {
+		return err
+	}
+	if t, ok := r["type"]; ok {
+		return set[models.Bucket](ctx, b.ID, py.Dict{"type": text(t)})
+	}
+	return nil
+}
+
+// RenewBucketCredentials replaces the keys of the bucket.
+func RenewBucketCredentials(ctx context.Context, b *models.Bucket) error {
+	d, err := provider.Driver(py.Val(b.Provider))
+	if err != nil {
+		return err
+	}
+	r, err := d.UpdateBucketCredentials(ctx, b)
+	if err != nil {
+		return err
+	}
+	access, ok1 := r["access_key"]
+	secret, ok2 := r["secret_key"]
+	if !ok1 || !ok2 {
+		// never replace the working keys by nothing
+		return fmt.Errorf("the driver didn't return the keys of the bucket #%d", b.ID)
+	}
+	return set[models.Bucket](ctx, b.ID, py.Dict{"access_key": text(access), "secret_key": text(secret)})
+}
+
+// DeleteBucket removes the bucket from its provider, in the background.
+func DeleteBucket(ctx context.Context, b *models.Bucket, email string) {
+	Go(ctx, "delete_bucket", func(ctx context.Context) error {
+		retry(ctx, "delete_bucket", fmt.Sprintf("provider = %s, bucket = %s, user_email = %s", py.Str(b.Provider), py.Str(b.Name), email), func() error {
+			d, err := provider.Driver(py.Val(b.Provider))
+			if err != nil {
+				return err
+			}
+			return d.DeleteBucket(ctx, b, email)
+		})
+		return nil
+	})
+}
+
+// CreateRegistry creates the registered registry on its provider.
+func CreateRegistry(ctx context.Context, r *models.Registry, email, hashedName string) error {
+	d, err := provider.Driver(py.Val(r.Provider))
+	if err != nil {
+		return err
+	}
+	res, err := d.CreateRegistry(ctx, email, hashedName, py.Val(r.Region), py.Val(r.Type))
+	if err != nil {
+		return err
+	}
+	logger.Debugf(ctx, "[create_registry] the registry %s has been created", hashedName)
+	values := py.Dict{"endpoint": text(res["endpoint"]), "access_key": text(res["access_key"]), "status": text(res["status"])}
+	// some providers only have one credential
+	if k, ok := res["secret_key"]; ok {
+		values["secret_key"] = text(k)
+	}
+	return set[models.Registry](ctx, r.ID, values)
+}
+
+// RefreshRegistry reads the type of the registry on its provider.
+func RefreshRegistry(ctx context.Context, r *models.Registry, email string) error {
+	d, err := provider.Driver(py.Val(r.Provider))
+	if err != nil {
+		return err
+	}
+	res, err := d.RefreshRegistry(ctx, email, py.Str(r.Name)+"-"+py.Str(r.Hash))
+	if err != nil {
+		return err
+	}
+	if t, ok := res["type"]; ok {
+		return set[models.Registry](ctx, r.ID, py.Dict{"type": text(t)})
+	}
+	return nil
+}
+
+// RenewRegistryCredentials replaces the keys of the registry.
+func RenewRegistryCredentials(ctx context.Context, r *models.Registry) error {
+	d, err := provider.Driver(py.Val(r.Provider))
+	if err != nil {
+		return err
+	}
+	res, err := d.UpdateRegistryCredentials(ctx, r)
+	if err != nil {
+		return err
+	}
+	access, ok := res["access_key"]
+	if !ok {
+		return fmt.Errorf("the driver didn't return the key of the registry #%d", r.ID)
+	}
+	values := py.Dict{"access_key": text(access)}
+	if k, ok := res["secret_key"]; ok {
+		values["secret_key"] = text(k)
+	}
+	return set[models.Registry](ctx, r.ID, values)
+}
+
+// DeleteRegistry removes the registry from its provider, in the background.
+func DeleteRegistry(ctx context.Context, r *models.Registry, email string) {
+	Go(ctx, "delete_registry", func(ctx context.Context) error {
+		retry(ctx, "delete_registry", fmt.Sprintf("provider = %s, registry = %s, user_email = %s", py.Str(r.Provider), py.Str(r.Name), email), func() error {
+			d, err := provider.Driver(py.Val(r.Provider))
+			if err != nil {
+				return err
+			}
+			return d.DeleteRegistry(ctx, r, email)
+		})
+		return nil
+	})
+}

@@ -1,0 +1,170 @@
+{
+"key": [
+{
+"user": 1,
+"key": "",
+"out": "MV8="
+},
+{
+"user": 1,
+"key": "a",
+"out": "MV9h"
+},
+{
+"user": 1,
+"key": "a_b",
+"out": "MV9hX2I="
+},
+{
+"user": 1,
+"key": "é",
+"out": "MV/DqQ=="
+},
+{
+"user": 1,
+"key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+"out": "MV9ra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2traw=="
+},
+{
+"user": 11,
+"key": "",
+"out": "MTFf"
+},
+{
+"user": 11,
+"key": "a",
+"out": "MTFfYQ=="
+},
+{
+"user": 11,
+"key": "a_b",
+"out": "MTFfYV9i"
+},
+{
+"user": 11,
+"key": "é",
+"out": "MTFfw6k="
+},
+{
+"user": 11,
+"key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+"out": "MTFfa2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2s="
+},
+{
+"user": 111,
+"key": "",
+"out": "MTExXw=="
+},
+{
+"user": 111,
+"key": "a",
+"out": "MTExX2E="
+},
+{
+"user": 111,
+"key": "a_b",
+"out": "MTExX2FfYg=="
+},
+{
+"user": 111,
+"key": "é",
+"out": "MTExX8Op"
+},
+{
+"user": 111,
+"key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+"out": "MTExX2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tr"
+},
+{
+"user": 999999,
+"key": "",
+"out": "OTk5OTk5Xw=="
+},
+{
+"user": 999999,
+"key": "a",
+"out": "OTk5OTk5X2E="
+},
+{
+"user": 999999,
+"key": "a_b",
+"out": "OTk5OTk5X2FfYg=="
+},
+{
+"user": 999999,
+"key": "é",
+"out": "OTk5OTk5X8Op"
+},
+{
+"user": 999999,
+"key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+"out": "OTk5OTk5X2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tr"
+}
+],
+"hours": [
+{
+"ttl": -2,
+"out": null
+},
+{
+"ttl": -1,
+"out": null
+},
+{
+"ttl": 0,
+"out": null
+},
+{
+"ttl": 1,
+"out": 0.0
+},
+{
+"ttl": 17,
+"out": 0.0
+},
+{
+"ttl": 18,
+"out": 0.01
+},
+{
+"ttl": 19,
+"out": 0.01
+},
+{
+"ttl": 54,
+"out": 0.01
+},
+{
+"ttl": 90,
+"out": 0.03
+},
+{
+"ttl": 126,
+"out": 0.04
+},
+{
+"ttl": 3599,
+"out": 1.0
+},
+{
+"ttl": 3600,
+"out": 1.0
+},
+{
+"ttl": 3618,
+"out": 1.0
+},
+{
+"ttl": 5400,
+"out": 1.5
+},
+{
+"ttl": 86400,
+"out": 24.0
+},
+{
+"ttl": 123456,
+"out": 34.29
+}
+]
+}

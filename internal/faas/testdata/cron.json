@@ -1,0 +1,1438 @@
+[
+{
+"expr": "59/15 * * * *",
+"valid": true,
+"error": true
+},
+{
+"expr": "0 0 1,15w * *",
+"valid": false
+},
+{
+"expr": "0 0 31 2 *",
+"valid": true,
+"next": []
+},
+{
+"expr": "*/15 9-17 * * 1-5",
+"valid": true,
+"next": [
+"2026-12-22T17:00",
+"2026-12-22T17:15",
+"2026-12-22T17:30",
+"2026-12-22T17:45"
+]
+},
+{
+"expr": "0 12 31 * *",
+"valid": true,
+"next": [
+"2026-12-31T12:00",
+"2027-01-31T12:00",
+"2027-03-31T12:00",
+"2027-05-31T12:00"
+]
+},
+{
+"expr": "0 0 * * 5#3",
+"valid": true,
+"error": true
+},
+{
+"expr": "0 0 * * 5,6#3",
+"valid": false
+},
+{
+"expr": "5,6#3 * * * *",
+"valid": false
+},
+{
+"expr": "0 0 last * *",
+"valid": false
+},
+{
+"expr": "30 6 * * mon-fri",
+"valid": true,
+"next": [
+"2026-12-23T06:30",
+"2026-12-24T06:30",
+"2026-12-25T06:30",
+"2026-12-28T06:30"
+]
+},
+{
+"expr": "0 0 * * 0",
+"valid": true,
+"next": [
+"2026-12-28T00:00",
+"2027-01-04T00:00",
+"2027-01-11T00:00",
+"2027-01-18T00:00"
+]
+},
+{
+"expr": "0 0 29 2 *",
+"valid": true,
+"next": [
+"2028-02-29T00:00",
+"2032-02-29T00:00",
+"2036-02-29T00:00",
+"2040-02-29T00:00"
+]
+},
+{
+"expr": " 5 4 * * 1 ",
+"valid": true,
+"next": [
+"2026-12-29T04:05",
+"2027-01-05T04:05",
+"2027-01-12T04:05",
+"2027-01-19T04:05"
+]
+},
+{
+"expr": "",
+"valid": false
+},
+{
+"expr": "0 0 1",
+"valid": false
+},
+{
+"expr": "* * * * * 5 2030",
+"valid": true
+},
+{
+"expr": "* * * * * *",
+"valid": true
+},
+{
+"expr": "@foo",
+"valid": false
+},
+{
+"expr": "@DAILY",
+"valid": true
+},
+{
+"expr": "@hourly",
+"valid": true
+},
+{
+"expr": "-1 * 16-0,* *,1-0/3 0/0,sat,0",
+"valid": false
+},
+{
+"expr": "31-14 14 */40 * *",
+"valid": true,
+"error": true
+},
+{
+"expr": "45-59/8 * r/3,17-32/0,*/15 dec,2-0 Mon",
+"valid": false
+},
+{
+"expr": "*/7 12,*,-1 28 */10 */7,0,2-3",
+"valid": false
+},
+{
+"expr": "*/10 16,*/10,*/1 26,*,26 feb 4-1,4-tue/5,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "* l5,9,15-3 */15 * 3-0/0",
+"valid": false
+},
+{
+"expr": "*,10-45 7,16-7 */70 12 l",
+"valid": false
+},
+{
+"expr": "* * 14-9 13 3-l",
+"valid": false
+},
+{
+"expr": "*,49-39/0 *,* 14,*,* *,*/10 0-fri/2,*,*",
+"valid": false
+},
+{
+"expr": "59-60/8 17-2,* * *,5-feb,* 7-1,*,*",
+"valid": false
+},
+{
+"expr": "21-39/6 7 h 8 0-1",
+"valid": false
+},
+{
+"expr": "50-12/6 * 6 */15 thu/7,*,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 9-19 */15,* -1 *",
+"valid": false
+},
+{
+"expr": "57-55,*/10,* *,*,*/7 -1 4 *",
+"valid": false
+},
+{
+"expr": "* 9-10/8,19,* 13-9 jan-JAN */3",
+"valid": true,
+"error": true
+},
+{
+"expr": "50 21 32-28 * 2-sun/5,3-tue/0,-1-Mon",
+"valid": false
+},
+{
+"expr": "34,29-60/5 * 30-19 10 *",
+"valid": false
+},
+{
+"expr": "*/15 7 * 8 *",
+"valid": true,
+"next": [
+"2027-08-01T07:00",
+"2027-08-01T07:15",
+"2027-08-01T07:30",
+"2027-08-01T07:45"
+]
+},
+{
+"expr": "14,*/40 20/3,*,* 12,26,* dec-8/1 6-sat/3",
+"valid": true,
+"error": true
+},
+{
+"expr": "50-31,*/10,*/3 1--1,*,* 15w 12-13/6,7/5,*/70 last,*/40",
+"valid": false
+},
+{
+"expr": "42/4,* *,*,*/1 20 * *",
+"valid": true,
+"next": [
+"2027-01-20T00:00",
+"2027-01-20T00:01",
+"2027-01-20T00:02",
+"2027-01-20T00:03"
+]
+},
+{
+"expr": "* 21-5,*/15,6-12/4 1/0 *,11,* fri",
+"valid": false
+},
+{
+"expr": "*,*,22-34 21-15 */40,* 13 *,6/4,3-6",
+"valid": false
+},
+{
+"expr": "R(1-5),37-44/1 mon#1,20 */3 13-1,13/8 *",
+"valid": false
+},
+{
+"expr": "*/0 *,23,*/10 1 feb-12,apr,* *",
+"valid": false
+},
+{
+"expr": "58 */40 * *,sep,*/0 wed-wed/0",
+"valid": false
+},
+{
+"expr": "*/15,-1/4,* 18-18/2 15/2,*,* */15,* mon-fri",
+"valid": false
+},
+{
+"expr": "11/0,-1-13 */40 */7,*,4 *,*/3 *",
+"valid": false
+},
+{
+"expr": "*/70 *,10-18 l 6-5 *,0-sun/6",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 9,* 5 4-3 7",
+"valid": true,
+"error": true
+},
+{
+"expr": "16 * 19/5,*/40,2 */5,11-12,5-3 0-Mon/8",
+"valid": true,
+"error": true
+},
+{
+"expr": "* * *,29,29-1 *,*,* *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*,* * 28-10,*/5 jun,oct,*/3 8,w3",
+"valid": false
+},
+{
+"expr": "*/40 * * * *,*,*/10",
+"valid": true,
+"error": true
+},
+{
+"expr": "33,*,-1/5 *,r/3,*/10 30-30,5-17 apr-12/5,h,*/0 l-3,thu,1",
+"valid": false
+},
+{
+"expr": "39/1,l5 * 17 4-13/6 7",
+"valid": false
+},
+{
+"expr": "* 7 18,24-32 */1 7-6,*/0,*",
+"valid": false
+},
+{
+"expr": "41 *,*,23-17/8 32 */70,*,* */3,2,0",
+"valid": false
+},
+{
+"expr": "*/1,59-54/6 */10 13-26,*/3 *,l5 4-thu/6",
+"valid": false
+},
+{
+"expr": "*/0 15-22 * mon#1 *",
+"valid": false
+},
+{
+"expr": "*/2 24,* 2,* *,2/8 4-Mon/0,8-Mon",
+"valid": false
+},
+{
+"expr": "31 15 */5 9 -1,Mon-fri",
+"valid": false
+},
+{
+"expr": "* *,3/8 * */3 *",
+"valid": true,
+"next": [
+"2027-01-01T00:00",
+"2027-01-01T00:01",
+"2027-01-01T00:02",
+"2027-01-01T00:03"
+]
+},
+{
+"expr": "57,38,* *,*/7 */0 mar 7-fri,wed,*",
+"valid": false
+},
+{
+"expr": "*/2,* 7 2-6/1,*,* jun,*,* wed-fri/4",
+"valid": true,
+"next": [
+"2026-12-23T07:00",
+"2026-12-23T07:01",
+"2026-12-23T07:02",
+"2026-12-23T07:03"
+]
+},
+{
+"expr": "24-7,*,* 1 * * *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/2 11/3 9 2-11/2,7,9 */15,*,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "3 *,*,8-0/8 9/2 2-6,9 *,*,tue",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/10 5-24/7 *,9 l-3,15w,*/40 */15",
+"valid": false
+},
+{
+"expr": "17,*/70,*/2 20-22,3-4 18-26,21/7,0-20 mar 5-5",
+"valid": false
+},
+{
+"expr": "26 * */5 nov,*,11 sun-3",
+"valid": true,
+"next": [
+"2027-01-31T00:26",
+"2027-01-31T01:26",
+"2027-01-31T02:26",
+"2027-01-31T03:26"
+]
+},
+{
+"expr": "*/5 * 26 nov-12,*/15 *,*/7,sat-0/1",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/15 9-4,8-14/3,12 14-22,*,* 3/0,1,12-9 */0",
+"valid": false
+},
+{
+"expr": "3 24 *,25 r *,*/70",
+"valid": false
+},
+{
+"expr": "R(1-5) -1,*/3,22 */7 may/2 *,*/3,*",
+"valid": false
+},
+{
+"expr": "*,*/3 mon#1 * jul,mar-7,* *",
+"valid": false
+},
+{
+"expr": "* */3,4 30,5-7/6,*/3 * *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*,19,1--1 19,8-1,10-4/1 21-8/3 dec,*,9/4 6-3",
+"valid": false
+},
+{
+"expr": "42 13,13-8,* * */1 *,5-sun/6",
+"valid": true,
+"error": true
+},
+{
+"expr": "*,* *,16,* 0 * */70",
+"valid": false
+},
+{
+"expr": "54-30/8 3-l *,*/40 jun,*/1,8 *,4-5",
+"valid": false
+},
+{
+"expr": "?,7 3,*,*/40 19 sep-0/8,* tue/2",
+"valid": false
+},
+{
+"expr": "*,*,52 19-1/1 0-13 2 6/2",
+"valid": false
+},
+{
+"expr": "41 * 2-17 jun-may/8 *",
+"valid": true,
+"error": true
+},
+{
+"expr": "2-20 1-18/8 *,8/2 8,aug-oct,nov-aug *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*,*,60-11/8 * * */15,oct/2,* *,7/0,*/2",
+"valid": false
+},
+{
+"expr": "54,37-21/6,* 19-21,15/7,24 17 sep-may,*,8-aug 2",
+"valid": false
+},
+{
+"expr": "*,* * 10-1,*,32 * *",
+"valid": false
+},
+{
+"expr": "* R(1-5) * 12-5 */40,L",
+"valid": false
+},
+{
+"expr": "38/3,15 */70,* 29-1 */3 *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/10 */70,*,17 */7 apr 4-wed,*,2",
+"valid": true,
+"error": true
+},
+{
+"expr": "56/3 13 * * *",
+"valid": true,
+"next": [
+"2026-12-23T13:56",
+"2026-12-23T13:59",
+"2026-12-24T13:56",
+"2026-12-24T13:59"
+]
+},
+{
+"expr": "35 *,* 29,*,*/1 -1 *",
+"valid": false
+},
+{
+"expr": "*,32 6-5 * aug-jan/4 *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/5 * * * 8/3",
+"valid": false
+},
+{
+"expr": "48-20 */70 13-14/7,30-20/1 * -1-6/5,*/15",
+"valid": false
+},
+{
+"expr": "23,* 17 * * fri-2",
+"valid": true,
+"next": [
+"2026-12-25T17:00",
+"2026-12-25T17:01",
+"2026-12-25T17:02",
+"2026-12-25T17:03"
+]
+},
+{
+"expr": "*,*/40 24-4/5 16 5#2 fri-5",
+"valid": false
+},
+{
+"expr": "* *,* 26-2,10-19/3,*/1 1/1 *",
+"valid": true,
+"error": true
+},
+{
+"expr": "9-14/4,32,55 14-16/2,11 9-0,* * */1,wed-3",
+"valid": false
+},
+{
+"expr": "12,* 21,?,* 29,16-12/7 10 1",
+"valid": false
+},
+{
+"expr": "*/2 * * may/4 ",
+"valid": false
+},
+{
+"expr": "* * */70,* 8-may *",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 18 */0 4-4/1 7",
+"valid": false
+},
+{
+"expr": "50/7 *,24 *,32 12-13/1 tue-sun,3-l",
+"valid": false
+},
+{
+"expr": "w3 */1,19,*/3 *,*/0,* * *",
+"valid": false
+},
+{
+"expr": "47-33 13 10,17 nov-jan/5,*,*/40 7",
+"valid": true,
+"error": true
+},
+{
+"expr": "* * *,*/0 10,8/4 thu-sun",
+"valid": false
+},
+{
+"expr": "*,59,* */2 *,*/15 *,* 7,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "* -1 21-4/1 *,* 6",
+"valid": false
+},
+{
+"expr": "*/0,* 12 * *,* 8",
+"valid": false
+},
+{
+"expr": "l-3,21/5 14,*/15,6-7/3 0/5,25/5,*/1 */70 -1-4/5,*/15,sat",
+"valid": false
+},
+{
+"expr": "49 * *,*,4-0/5 2-0 *",
+"valid": false
+},
+{
+"expr": "*,44-17/3 * *,last,*/40 */10 5-fri,Mon-0,*",
+"valid": false
+},
+{
+"expr": "*/3,*,17-22 */40,*/5 * may-4 8-1",
+"valid": false
+},
+{
+"expr": "41,9,*/10 */10,5#2 * * 7",
+"valid": false
+},
+{
+"expr": "* *,*/7,*/5 25/0 */40,*/1,* tue",
+"valid": false
+},
+{
+"expr": "*/3 * */70 *,3 6,8/5",
+"valid": false
+},
+{
+"expr": "*,* 11-3/1,6-22/1,* 8/4,*/1 */7,*/1,oct */7,7/8",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 14-9 *,22,22-14 11,*,* */2",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 17-4 -1,15-24/5,5 0 thu-0",
+"valid": false
+},
+{
+"expr": "*,38 14/7,24,6 26 JAN *",
+"valid": false
+},
+{
+"expr": "* * 27-14/2 oct *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/7 */2,* 0/6 */10,mar *",
+"valid": false
+},
+{
+"expr": "*/0 7-4 */0,0,16 0-nov 6,wed",
+"valid": false
+},
+{
+"expr": "56,27-33 * 6,*/70 */40,?,3 *",
+"valid": false
+},
+{
+"expr": "40,* */15 25 dec-5 -1",
+"valid": false
+},
+{
+"expr": "*/2 * */15 */3 r/3,0-6,*",
+"valid": false
+},
+{
+"expr": "5/0 2-1 */2 */10,3-sep/3,* 5#2",
+"valid": false
+},
+{
+"expr": "r *,*,* *,8 jul-mar/8 *,*/5,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "44-49,18-50 *,* * 1-8,apr *",
+"valid": true,
+"next": [
+"2027-01-01T00:18",
+"2027-01-01T00:19",
+"2027-01-01T00:20",
+"2027-01-01T00:21"
+]
+},
+{
+"expr": "*,*,17/0 -1-14/3 * * *",
+"valid": false
+},
+{
+"expr": "8 21,*/1,15 1/2,*,11-3/8 * sat",
+"valid": true,
+"error": true
+},
+{
+"expr": "34,* 18-4 17 * */15",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/40,-1-44/2,34 *,*,* 1#7,* *,3,* *,4",
+"valid": false
+},
+{
+"expr": "53-45 */3,6/7 x * 5",
+"valid": false
+},
+{
+"expr": "*,l5,22/3 3/5,* 16-25/1,25 */2,13-13/5 4",
+"valid": false
+},
+{
+"expr": "31-24,l5 * 11 dec,*,*/15 1-1/0,*",
+"valid": false
+},
+{
+"expr": "* * 22,* * *",
+"valid": true,
+"next": [
+"2026-12-22T16:48",
+"2026-12-22T16:49",
+"2026-12-22T16:50",
+"2026-12-22T16:51"
+]
+},
+{
+"expr": "* *,*,* */3 * 8-4,8,*",
+"valid": false
+},
+{
+"expr": "*/40,*/0 0 24-6/2,0-17/8 *,r/3,* 6/6",
+"valid": false
+},
+{
+"expr": "* 22,8,2-22/2 3-l */3 *,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "*,* 20,1-1 21-12/7,* 7-dec/7 *,*/15,sun",
+"valid": true,
+"error": true
+},
+{
+"expr": "x 10 * 12 -1",
+"valid": false
+},
+{
+"expr": "* 13 2-3 * 4/5",
+"valid": true,
+"error": true
+},
+{
+"expr": "5/0,60-35 2/1,* * */40,11 */2,1-2,6",
+"valid": false
+},
+{
+"expr": "* 14 *,30,0-24 11-7,1-9,*/10 */1",
+"valid": false
+},
+{
+"expr": "51/8 */3,15-9,19-23 13-31 aug/6,9 6",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/1,47-60 */2 last */3 *,*",
+"valid": false
+},
+{
+"expr": "* 18-3 */10 * mon#1,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/3,*/70,*/40 10,-1-1/4,* * 10-5 *,mon#1",
+"valid": false
+},
+{
+"expr": "49 23,*/0,* 5-4,* * *,*,Mon",
+"valid": false
+},
+{
+"expr": "26 */70 *,* apr-dec */7",
+"valid": true,
+"error": true
+},
+{
+"expr": "1#7 */0 27 * */2,3",
+"valid": false
+},
+{
+"expr": "* * 5 * 0/0,2/3",
+"valid": false
+},
+{
+"expr": "14 22,6-0 0 *,0 *,*/2,6/7",
+"valid": false
+},
+{
+"expr": "45-6 w3,-1,24-9/6 *,*/70,* feb,*/3 *,*",
+"valid": false
+},
+{
+"expr": "55--1,*,32-30/6 6 * *,*,* tue-Mon",
+"valid": false
+},
+{
+"expr": "57-2,59 9 31-21,* * */15,mon/0,*",
+"valid": false
+},
+{
+"expr": "*,56--1/3 *,* */40 */15 R(1-5)",
+"valid": false
+},
+{
+"expr": "31,* -1,20,7-24 14-13 may-3 4-sun",
+"valid": false
+},
+{
+"expr": "*,* * 19,* *,* sat,3,-1",
+"valid": false
+},
+{
+"expr": "60-11,49-41,* * 32,9 4,*,* thu--1",
+"valid": false
+},
+{
+"expr": "1 * * may sun",
+"valid": true,
+"next": [
+"2027-05-02T00:01",
+"2027-05-02T01:01",
+"2027-05-02T02:01",
+"2027-05-02T03:01"
+]
+},
+{
+"expr": "27-54 11-6,8/2 */15,*,* *,jun-12/7 -1-Mon,6-1",
+"valid": false
+},
+{
+"expr": "58-36 *,1-19/1 16-6/2 6 6-2,2",
+"valid": true,
+"error": true
+},
+{
+"expr": "l-3 * 7-30/2 * tue",
+"valid": false
+},
+{
+"expr": "-1/2 */15,15,15 * * 2",
+"valid": false
+},
+{
+"expr": "3-l h *,16,30-23 0/6 */0,5",
+"valid": false
+},
+{
+"expr": "l,3-55,*/0 */3,*/40,*/7 *,10,3-32/6 *,1-dec/0,* 7",
+"valid": false
+},
+{
+"expr": "*,* *,*/3,0/7 */15,* apr,nov,* tue",
+"valid": true,
+"next": [
+"2026-12-22T16:48",
+"2026-12-22T16:49",
+"2026-12-22T16:50",
+"2026-12-22T16:51"
+]
+},
+{
+"expr": "11-9/4,x 2 12-2/6,* w3,* R(1-5),Mon,-1-3/1",
+"valid": false
+},
+{
+"expr": "l,-1,11 *,17-22,* */5 */2,may-jun/5 *",
+"valid": false
+},
+{
+"expr": "*,* 10-1 20-11 * 1,0,",
+"valid": false
+},
+{
+"expr": "* *,* 8-19,1 r/3 h",
+"valid": false
+},
+{
+"expr": "*/70 * 23 5-mar *",
+"valid": true,
+"error": true
+},
+{
+"expr": "27/6,* */10 *,6-1/3 */1 3",
+"valid": true,
+"error": true
+},
+{
+"expr": "47-24,54 * * L 3/5",
+"valid": false
+},
+{
+"expr": "-1,27-22,* */3 15,* jul 1",
+"valid": false
+},
+{
+"expr": "*,22-7 * */3 * thu,*,mon",
+"valid": true,
+"error": true
+},
+{
+"expr": "35-36 */3,*/10 *,*/2,5 *,*/70,9-dec *",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 13,*/5,* 2,*,26 jun *",
+"valid": true,
+"next": [
+"2027-06-01T00:00",
+"2027-06-01T00:01",
+"2027-06-01T00:02",
+"2027-06-01T00:03"
+]
+},
+{
+"expr": "*/1,54 *,9 *,*/7 1 */5",
+"valid": true,
+"next": [
+"2027-01-02T00:00",
+"2027-01-02T00:01",
+"2027-01-02T00:02",
+"2027-01-02T00:03"
+]
+},
+{
+"expr": "15 10/4 15-18/8 dec *",
+"valid": true,
+"error": true
+},
+{
+"expr": "39-13 13-20 */0,* *,* 1-1/7,*/15",
+"valid": false
+},
+{
+"expr": "53/6 */3,16-5 25-18,*/7,* * */70,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "49-13/7 8-19/4,*,*/2 */7 mon#1,4,* */1",
+"valid": false
+},
+{
+"expr": "*/3,* */15 * *,* *",
+"valid": true,
+"next": [
+"2026-12-23T00:00",
+"2026-12-23T00:01",
+"2026-12-23T00:02",
+"2026-12-23T00:03"
+]
+},
+{
+"expr": "*,44 *,4-5,*/15 12/5 * thu-3",
+"valid": true,
+"next": [
+"2027-04-22T00:00",
+"2027-04-22T00:01",
+"2027-04-22T00:02",
+"2027-04-22T00:03"
+]
+},
+{
+"expr": "* R(1-5) 29-2,x,* *,* *",
+"valid": false
+},
+{
+"expr": "60,51-60 *,18-12/7 */1 */40,* *",
+"valid": false
+},
+{
+"expr": "*,6 -1,* *,0/3 */2 8,8/2,*",
+"valid": false
+},
+{
+"expr": "* 2 */40,*/10,21 3-mar,JAN 2",
+"valid": true,
+"error": true
+},
+{
+"expr": "24,47 1#7,13,* 7 l5 2-0,4-7,*",
+"valid": false
+},
+{
+"expr": "46,39,53/1 21-24/2 *,*,11-9/5 7-jul/7 sun",
+"valid": false
+},
+{
+"expr": "* 6-21,*/40,* *,*,* * fri-tue",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 18-15 * JAN *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/2,*,36-41 * * */7 *,*,*",
+"valid": true,
+"next": [
+"2027-01-01T00:00",
+"2027-01-01T00:01",
+"2027-01-01T00:02",
+"2027-01-01T00:03"
+]
+},
+{
+"expr": "r,-1,* 3,x ?,23-16/2 */40 3",
+"valid": false
+},
+{
+"expr": "47,31-3 L * 8-10 */5,l5",
+"valid": false
+},
+{
+"expr": "-1-47/6 * 21-7/6 * wed",
+"valid": false
+},
+{
+"expr": "53 *,*,3 5-0 11-10/0,* *",
+"valid": false
+},
+{
+"expr": "25-22 l-3 27-12,0-11 may/4 7",
+"valid": false
+},
+{
+"expr": "*/15 24,5 */5 * 4",
+"valid": false
+},
+{
+"expr": "* 8-5 *,* * */0",
+"valid": false
+},
+{
+"expr": "l,*/7,*/2 */15,*,* * ? mon",
+"valid": false
+},
+{
+"expr": "* 4,r/3 *,*/3,13-11 */40 mon",
+"valid": false
+},
+{
+"expr": "55 */3 5/0 */7 thu-7",
+"valid": false
+},
+{
+"expr": "* -1-4,*/7,*/70 10,12-5 3-feb/8 sat,wed,7",
+"valid": false
+},
+{
+"expr": "31-25/0 *,10 4-26 */40 8-sun/3,thu-0",
+"valid": false
+},
+{
+"expr": "* *,7-13,24-21/4 32 * *,thu-5,*/0",
+"valid": false
+},
+{
+"expr": "23 *,*/0 32-15/3 * */3",
+"valid": false
+},
+{
+"expr": "* 1 22-15,*/15 *,jan/5 7",
+"valid": true,
+"error": true
+},
+{
+"expr": "-1/4 14-14/1,*/7 4-0/2,3-32/6,* *,*,2 *",
+"valid": false
+},
+{
+"expr": "23,4,60-41/4 12/8,14 */2,* * *",
+"valid": false
+},
+{
+"expr": "2-56 * */1,*/70 *,mar 1#7",
+"valid": false
+},
+{
+"expr": "20,* 4 19-32 4/8 6-sat,4--1/8",
+"valid": false
+},
+{
+"expr": "* 7-8/8,*/40,*/2 13-12 */15,13,* *",
+"valid": false
+},
+{
+"expr": "* 3 */2 12 *",
+"valid": true,
+"next": [
+"2026-12-23T03:00",
+"2026-12-23T03:01",
+"2026-12-23T03:02",
+"2026-12-23T03:03"
+]
+},
+{
+"expr": "34 7,* * * thu/2",
+"valid": true,
+"next": [
+"2026-12-24T00:34",
+"2026-12-24T01:34",
+"2026-12-24T02:34",
+"2026-12-24T03:34"
+]
+},
+{
+"expr": "25-60/5,14 5,9,R(1-5) * apr-1/0 *,1",
+"valid": false
+},
+{
+"expr": "54 13-5/5 */40 9-4 fri/1,2",
+"valid": true,
+"error": true
+},
+{
+"expr": "*,* 16/0 * * *",
+"valid": false
+},
+{
+"expr": "*/70 *,* */2 * fri/1",
+"valid": true,
+"error": true
+},
+{
+"expr": "* * 3 apr-11/1,4/2,7-oct Mon/6",
+"valid": true,
+"error": true
+},
+{
+"expr": "* */15 5 * sat-mon/2",
+"valid": true,
+"error": true
+},
+{
+"expr": "30/5 *,4-15,8-19 * * *",
+"valid": true,
+"next": [
+"2026-12-22T16:50",
+"2026-12-22T16:55",
+"2026-12-22T17:30",
+"2026-12-22T17:35"
+]
+},
+{
+"expr": "13-49/8 *,*/15,* 17 *,11,* */15",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 24 * mar-2,* */1,*/70",
+"valid": false
+},
+{
+"expr": "* 19/5 25-8 7-1 2",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/40 22-11/6 */15 * *,Mon",
+"valid": true,
+"error": true
+},
+{
+"expr": "26-49,*,*/3 22-16 28/7,15-25 12-jun Mon-sun/2",
+"valid": true,
+"error": true
+},
+{
+"expr": "22,35-26 *,*,* 0-7 4,*,*/40 *",
+"valid": false
+},
+{
+"expr": "*/2,*/5,*/40 -1-17/0 * *,2-1/7 4",
+"valid": false
+},
+{
+"expr": "*,38,34-60/5 * 32,*,13-5 0,*/10 r/3",
+"valid": false
+},
+{
+"expr": "*/7 24 * jul wed",
+"valid": false
+},
+{
+"expr": "*/40 9,4-15 * * 7-sat,*/70,3-l",
+"valid": false
+},
+{
+"expr": "-1-43 *,*,* 31,31,* dec-9/8 thu",
+"valid": false
+},
+{
+"expr": "43-55/6,*/5,* */3,*,* * */5 */70",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/15 * 7-2 3 *",
+"valid": true,
+"error": true
+},
+{
+"expr": "15w,*/2,-1/4 * 2 5 4-8/7,7-5/3",
+"valid": false
+},
+{
+"expr": "27 *,*/15,19 2-7 */40 5-6/4,8,*",
+"valid": false
+},
+{
+"expr": "34,L * 16-32,* *,1/3 *",
+"valid": false
+},
+{
+"expr": "60 9-18/6,11,* */10 JAN fri",
+"valid": false
+},
+{
+"expr": "55-48  11-7/3 11,*/5 *",
+"valid": false
+},
+{
+"expr": "-1/8,mon#1 17--1,* 3-l *,*/5 Mon",
+"valid": false
+},
+{
+"expr": "35-32 */1,*,* */2 sep *",
+"valid": true,
+"error": true
+},
+{
+"expr": "59/3 14-6/3 * *,*/15 Mon",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/7 * */10,* 0,JAN,5 7/7,0-thu,sat",
+"valid": false
+},
+{
+"expr": "* 11-9/0,R(1-5) * */70 Mon--1/6",
+"valid": false
+},
+{
+"expr": "*/2 * * */7 4-2,*",
+"valid": true,
+"error": true
+},
+{
+"expr": "34-2/3 */40 11-4 */1,* *,tue-0,wed-2/6",
+"valid": true,
+"error": true
+},
+{
+"expr": "*/7,L,55 15/2,0-22,*/70 *,*,10 10-9/0,*,* 3",
+"valid": false
+},
+{
+"expr": "*,*,18-59 21-16/3 17 * *,sat,3",
+"valid": true,
+"error": true
+},
+{
+"expr": "11,3-4 24/2 2-2 */40 *,*/2,0-sat",
+"valid": false
+},
+{
+"expr": "*,37-1/8,* */15,*/1 19,11 */15 fri-fri",
+"valid": true,
+"error": true
+},
+{
+"expr": "24-45 1-9/5 * * 6-tue",
+"valid": true,
+"error": true
+},
+{
+"expr": "*,* * */7 feb-0,12,9-10 thu",
+"valid": false
+},
+{
+"expr": "15-13 12-24,17 */70 2 */1,r/3",
+"valid": false
+},
+{
+"expr": "15-57,* */10,*,-1-16/2 2/1,*,23 sep *",
+"valid": false
+},
+{
+"expr": "*/0,*,41-34/7 21,* *,* jul-nov 5/7",
+"valid": false
+},
+{
+"expr": "*,34-11/4,* * *,*,*/70 */40 7-thu,thu/0",
+"valid": false
+},
+{
+"expr": "45-31/5,7,* * 13,*,* may-mar R(1-5)",
+"valid": true,
+"error": true
+},
+{
+"expr": "29 *,-1 25 jan-nov/0 *,2",
+"valid": false
+},
+{
+"expr": "39-42 *,14/4 * 2-10 last,*/0,fri",
+"valid": false
+},
+{
+"expr": "24-14,*,*/2 l5 32,*,0 *,* */0,1-sat/1,sun-fri/1",
+"valid": false
+},
+{
+"expr": "r/3,47/2 *,*/15 */5,3 *,12-nov/6 *,*",
+"valid": false
+},
+{
+"expr": "*/15 5-6 29-18/6,15-10 sep *",
+"valid": true,
+"error": true
+},
+{
+"expr": "*,* */0,*,*/1 *,2-7 * tue-Mon/7",
+"valid": false
+},
+{
+"expr": "*/40 *,-1 */15 ? 5-3/6,mon-4,2-3/1",
+"valid": false
+},
+{
+"expr": "*,39,* 4 */70,* */0 *",
+"valid": false
+},
+{
+"expr": "*/0,20,* 16 25-27/5 dec/1 4/5",
+"valid": false
+},
+{
+"expr": "*,60,* */5 * */0 *,2/2,15w",
+"valid": false
+},
+{
+"expr": "25 * 28-2 * *",
+"valid": true,
+"error": true
+},
+{
+"expr": "39,* */15 20-7/0 */5,* *,*,tue-3",
+"valid": false
+},
+{
+"expr": "*/40,*,28 * 26-17/3 */40 */40",
+"valid": true,
+"error": true
+},
+{
+"expr": "* 9,*,10 *,*,* 11 *",
+"valid": true,
+"next": [
+"2027-11-01T00:00",
+"2027-11-01T00:01",
+"2027-11-01T00:02",
+"2027-11-01T00:03"
+]
+},
+{
+"expr": "*,*/0 */40,* *,0 5 6-5",
+"valid": false
+},
+{
+"expr": "*,*/3,*/15 */1,9,* */0 *,5#2 *",
+"valid": false
+},
+{
+"expr": " 23-8/4 12-22/5,*/15,*/0 * 7,*,*/15",
+"valid": false
+},
+{
+"expr": "* 21,x 4,*,*/7 jul-1/5,may-13/0,*/3 fri-1/7",
+"valid": false
+},
+{
+"expr": "* 19-5 *,,* 3,9-jul,*/10 *",
+"valid": false
+},
+{
+"expr": "10 */2 18-9,27-0/4 */3 8-3,3--1,*",
+"valid": false
+},
+{
+"expr": "55/0,l l,2-21,* *,20,29 */1,apr 8-6",
+"valid": false
+},
+{
+"expr": "* *,*/0 6-2 *,mar,*/15 3,*,Mon",
+"valid": false
+},
+{
+"expr": "46,*,25 */3,24-12,* 2-3/5,h 5 -1",
+"valid": false
+},
+{
+"expr": "60,36,*/5 *,*/40 15 0-13 *",
+"valid": false
+},
+{
+"expr": "30 */40,3-8/5,24-9 * 2-jul/6,jun,12 */70,-1",
+"valid": false
+},
+{
+"expr": "*/5,34 * 25-15 * *,*,2--1/6",
+"valid": false
+},
+{
+"expr": "* 7-10/0 * * sun",
+"valid": false
+},
+{
+"expr": "*,38,28-47 x 19-27 dec,*,* mon-mon,0,fri",
+"valid": false
+},
+{
+"expr": "50--1 * */70,*/15 */40 wed-tue",
+"valid": false
+},
+{
+"expr": "29 -1-3/3 ? */7 0-2",
+"valid": false
+},
+{
+"expr": "60-39/0,*,11-42 6-20/0 11-24/0,*/70 1-1/5 */70",
+"valid": false
+},
+{
+"expr": "25 9 8-4/6,*,12/8 */1,jul,6-may/8 */40",
+"valid": true,
+"error": true
+},
+{
+"expr": "* *,4,* */7 11,*/7,*/1 mon,*",
+"valid": true,
+"next": [
+"2026-12-22T16:48",
+"2026-12-22T16:49",
+"2026-12-22T16:50",
+"2026-12-22T16:51"
+]
+},
+{
+"expr": "*,*,* */7,* 26-32 jan *",
+"valid": false
+},
+{
+"expr": "5,* * 15 4-oct,*/70,jun-1/0 */1,2",
+"valid": false
+},
+{
+"expr": "2-2 9 10-2 */7 5",
+"valid": true,
+"error": true
+},
+{
+"expr": "* */10,22,* 19-27 6-mar l-3",
+"valid": false
+}
+]

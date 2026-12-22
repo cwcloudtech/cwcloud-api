@@ -16,8 +16,9 @@ write_files:
           cd /root/{{ gitlab_project_name }}
           git config --global user.email "{{ git_email }}"
           git config --global user.name "{{ git_username }}"
-          log=$(cat /var/log/cloud-init-output.log | grep -i 'error\|failed')
-          curl -v -H 'Content-Type: application/json' -d "{ \"error\" :\"$(echo $log)\" }"  -X POST {{API_URL}}/v1/control/instance/$instance_id
+          # the errors on a single line of printable characters, the last ones when it's long, escaped as a JSON string
+          log=$(LC_ALL=C tr -c '\n\40-\176' ' ' < /var/log/cloud-init-output.log | grep -i 'error\|failed' | tr -s '\n ' ' ' | tail -c 16000 | sed 's/[\\"]/\\&/g')
+          curl -v -H 'Content-Type: application/json' -d "{ \"error\" :\"${log}\" }"  -X POST {{API_URL}}/v1/control/instance/$instance_id
         }
 
         handle_instance_success() {

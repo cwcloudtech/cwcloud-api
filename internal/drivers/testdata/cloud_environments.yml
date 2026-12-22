@@ -1,0 +1,20 @@
+adapters: {emails: log, payments: log, pubsub: log, cache: log}
+firewall_tags: [fw-a, fw-b]
+dns_hosted_zone_id: ZHOSTED
+providers:
+  - {name: scaleway, driver: ScalewayDriver, instance_configs: []}
+  - name: aws
+    driver: AwsDriver
+    instance_configs:
+      - region: eu-west-1
+        zones: [{name: a, sg: sg-1, subnet: subnet-1, instance_types: []}]
+dns_zones:
+  - {name: a.scw.io, driver: ScalewayDriver}
+  - {name: a.cf.io, driver: CloudflareDriver, zone_id: cfzone}
+  - {name: a.nozone.io, driver: CloudflareDriver}
+  - {name: a.ovh.io, driver: OvhStrategy}
+  - {name: b.ovh.io, driver: OvhDriver}
+  - {name: a.aws.io, driver: AwsDriver}
+  - {name: gzone, driver: GcpDriver}
+  - {name: a.gcp.io, driver: GcpDriver}
+  - {name: a.void.io, driver: VoidDriver}

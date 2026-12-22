@@ -1,0 +1,1384 @@
+{
+"spam": [
+{
+"in": "",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "   ",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "\n\t",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "null",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "NULL",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "None",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "none",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "false",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "False",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "TRUE",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "0",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "1",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "12345678",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "1234567",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "abcdefg",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "abcdefgh",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "abcdefghijkl",
+"ok": false,
+"code": "lang_not_allowed",
+"lang": "nl",
+"p": 0.825176702899143
+},
+{
+"in": "abcdefghijklm",
+"ok": false,
+"code": "gibberish",
+"lang": "nl",
+"p": 0.825176702899143
+},
+{
+"in": "bcdfghjklmnp",
+"ok": false,
+"code": "gibberish",
+"lang": "sq",
+"p": 0.28842158689478276
+},
+{
+"in": "bcdfghjklmnpq",
+"ok": false,
+"code": "gibberish",
+"lang": "sq",
+"p": 0.28842158689478276
+},
+{
+"in": "aaaaaaaa",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "aaaaaaaaaaaa",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "aaaaaaaaaaaaa",
+"ok": false,
+"code": "gibberish",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "a ba ba ba ba b",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "aaaa bbbb cccc",
+"ok": false,
+"code": "lang_not_allowed",
+"lang": "fi",
+"p": 0.685443790909509
+},
+{
+"in": "hello wo",
+"ok": true,
+"code": "ok_it",
+"lang": "it",
+"p": 0.7624535686751945
+},
+{
+"in": "hello world",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "hello\tworld from me",
+"ok": true,
+"code": "ok_en",
+"lang": "en",
+"p": 0.9999995950474588
+},
+{
+"in": "  hello world  ",
+"ok": true,
+"code": "ok_en",
+"lang": "en",
+"p": 0.7280929622500324
+},
+{
+"in": "éàüö éàüö",
+"ok": false,
+"code": "lang_not_allowed",
+"lang": "az",
+"p": 0.9138806543352526
+},
+{
+"in": "ÉCOLE ÉTÉ NOËL",
+"ok": false,
+"code": "lang_not_allowed",
+"lang": "ug",
+"p": 0.7976963400555375
+},
+{
+"in": "سلام",
+"ok": false,
+"code": "message_too_short",
+"lang": "ar",
+"p": 0.6759116421702198
+},
+{
+"in": "سلام عليكم ورحمة الله",
+"ok": true,
+"code": "ok_ar",
+"lang": "ar",
+"p": 0.999999914480989
+},
+{
+"in": "hello سلام xkcdqwrtzp",
+"ok": true,
+"code": "ok_ar",
+"lang": "ps",
+"p": 0.4783208780041461
+},
+{
+"in": "日本語日本語日本",
+"ok": false,
+"code": "lang_not_allowed",
+"lang": "zh",
+"p": 0.9648592280600033
+},
+{
+"in": "!!!!!!!!",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "????????????????",
+"ok": false,
+"code": "gibberish",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<p></p>",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<p>null</p>",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "null null null null",
+"ok": false,
+"code": "gibberish",
+"lang": "en",
+"p": 0.6249188337960844
+},
+{
+"in": "undefined undefined",
+"ok": true,
+"code": "ok_en",
+"lang": "en",
+"p": 0.9418442850393258
+},
+{
+"in": "ab cd ef gh ij kl mn op qr st uv wx yz 01 23 45 67 89",
+"ok": false,
+"code": "gibberish",
+"lang": "hr",
+"p": 0.6147100678533762
+},
+{
+"in": "the quick brown fox jumps over the lazy dog",
+"ok": false,
+"code": "gibberish",
+"lang": "en",
+"p": 0.9999999997962568
+},
+{
+"in": "aaaaaaaaaaaaaaaaaaaa b",
+"ok": false,
+"code": "gibberish",
+"lang": "fi",
+"p": 0.685443790909509
+},
+{
+"in": "xxxxxxxxxxxxxxxxxxxxx",
+"ok": false,
+"code": "gibberish",
+"lang": "mt",
+"p": 0.9999999999983944
+},
+{
+"in": "mot mot mot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"ok": false,
+"code": "gibberish",
+"lang": "mt",
+"p": 1.0
+},
+{
+"in": "​​​​​​​​​​",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "²³¹½ ²³¹½ ²³¹½",
+"ok": false,
+"code": "lang_not_allowed",
+"lang": "mn",
+"p": 0.990576322816325
+},
+{
+"in": "Ünïcödé tèxt with àccents évèrywhère",
+"ok": false,
+"code": "gibberish",
+"lang": "fr",
+"p": 0.9999820014113471
+},
+{
+"in": "00000000000000000000",
+"ok": false,
+"code": "gibberish",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "a\u0000b c d e f g h",
+"ok": false,
+"code": "gibberish",
+"lang": "it",
+"p": 0.49363739777976806
+},
+{
+"in": "&lt;b&gt;",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<b>",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "< b >",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "a < b > c",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<3",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<br>",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<BR/>",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "</p>",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<x",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<!-- -->",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "**",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "*",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "_",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "#",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "# ",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "> ",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "- ",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "|",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "||",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "```",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "`",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "[]()",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "[a]()",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "1.",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "\r",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "\r\n\r\n",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "a\\\nb",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "http://x.io",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "a  \nb",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<a href=\"\">x</a>",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<img>",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "<img src=\"x\">",
+"ok": false,
+"code": "gibberish",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "&nbsp;",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "&",
+"ok": false,
+"code": "message_too_short",
+"lang": "en",
+"p": 0.16946150595865334
+},
+{
+"in": "&amp;amp;",
+"ok": false,
+"code": "low_confidence_lang",
+"lang": "en",
+"p": 0.16946150595865334
+}
+],
+"markdown": [
+{
+"in": "",
+"out": ""
+},
+{
+"in": "   ",
+"out": ""
+},
+{
+"in": "\n\t",
+"out": ""
+},
+{
+"in": "null",
+"out": "<p>null</p>"
+},
+{
+"in": "NULL",
+"out": "<p>NULL</p>"
+},
+{
+"in": "None",
+"out": "<p>None</p>"
+},
+{
+"in": "none",
+"out": "<p>none</p>"
+},
+{
+"in": "false",
+"out": "<p>false</p>"
+},
+{
+"in": "False",
+"out": "<p>False</p>"
+},
+{
+"in": "TRUE",
+"out": "<p>TRUE</p>"
+},
+{
+"in": "0",
+"out": "<p>0</p>"
+},
+{
+"in": "1",
+"out": "<p>1</p>"
+},
+{
+"in": "12345678",
+"out": "<p>12345678</p>"
+},
+{
+"in": "1234567",
+"out": "<p>1234567</p>"
+},
+{
+"in": "abcdefg",
+"out": "<p>abcdefg</p>"
+},
+{
+"in": "abcdefgh",
+"out": "<p>abcdefgh</p>"
+},
+{
+"in": "abcdefghijkl",
+"out": "<p>abcdefghijkl</p>"
+},
+{
+"in": "abcdefghijklm",
+"out": "<p>abcdefghijklm</p>"
+},
+{
+"in": "bcdfghjklmnp",
+"out": "<p>bcdfghjklmnp</p>"
+},
+{
+"in": "bcdfghjklmnpq",
+"out": "<p>bcdfghjklmnpq</p>"
+},
+{
+"in": "aaaaaaaa",
+"out": "<p>aaaaaaaa</p>"
+},
+{
+"in": "aaaaaaaaaaaa",
+"out": "<p>aaaaaaaaaaaa</p>"
+},
+{
+"in": "aaaaaaaaaaaaa",
+"out": "<p>aaaaaaaaaaaaa</p>"
+},
+{
+"in": "a ba ba ba ba b",
+"out": "<p>a ba ba ba ba b</p>"
+},
+{
+"in": "aaaa bbbb cccc",
+"out": "<p>aaaa bbbb cccc</p>"
+},
+{
+"in": "hello wo",
+"out": "<p>hello wo</p>"
+},
+{
+"in": "hello world",
+"out": "<p>hello world</p>"
+},
+{
+"in": "hello\tworld from me",
+"out": "<p>hello\tworld from me</p>"
+},
+{
+"in": "  hello world  ",
+"out": "<p>hello world</p>"
+},
+{
+"in": "éàüö éàüö",
+"out": "<p>éàüö éàüö</p>"
+},
+{
+"in": "ÉCOLE ÉTÉ NOËL",
+"out": "<p>ÉCOLE ÉTÉ NOËL</p>"
+},
+{
+"in": "سلام",
+"out": "<p>سلام</p>"
+},
+{
+"in": "سلام عليكم ورحمة الله",
+"out": "<p>سلام عليكم ورحمة الله</p>"
+},
+{
+"in": "hello سلام xkcdqwrtzp",
+"out": "<p>hello سلام xkcdqwrtzp</p>"
+},
+{
+"in": "日本語日本語日本",
+"out": "<p>日本語日本語日本</p>"
+},
+{
+"in": "!!!!!!!!",
+"out": "<p>!!!!!!!!</p>"
+},
+{
+"in": "????????????????",
+"out": "<p>????????????????</p>"
+},
+{
+"in": "<p></p>",
+"out": "<p>&lt;p&gt;&lt;/p&gt;</p>"
+},
+{
+"in": "<p>null</p>",
+"out": "<p>&lt;p&gt;null&lt;/p&gt;</p>"
+},
+{
+"in": "null null null null",
+"out": "<p>null null null null</p>"
+},
+{
+"in": "undefined undefined",
+"out": "<p>undefined undefined</p>"
+},
+{
+"in": "ab cd ef gh ij kl mn op qr st uv wx yz 01 23 45 67 89",
+"out": "<p>ab cd ef gh ij kl mn op qr st uv wx yz 01 23 45 67 89</p>"
+},
+{
+"in": "the quick brown fox jumps over the lazy dog",
+"out": "<p>the quick brown fox jumps over the lazy dog</p>"
+},
+{
+"in": "aaaaaaaaaaaaaaaaaaaa b",
+"out": "<p>aaaaaaaaaaaaaaaaaaaa b</p>"
+},
+{
+"in": "xxxxxxxxxxxxxxxxxxxxx",
+"out": "<p>xxxxxxxxxxxxxxxxxxxxx</p>"
+},
+{
+"in": "mot mot mot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"out": "<p>mot mot mot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</p>"
+},
+{
+"in": "​​​​​​​​​​",
+"out": "<p>​​​​​​​​​​</p>"
+},
+{
+"in": "²³¹½ ²³¹½ ²³¹½",
+"out": "<p>²³¹½ ²³¹½ ²³¹½</p>"
+},
+{
+"in": "Ünïcödé tèxt with àccents évèrywhère",
+"out": "<p>Ünïcödé tèxt with àccents évèrywhère</p>"
+},
+{
+"in": "00000000000000000000",
+"out": "<p>00000000000000000000</p>"
+},
+{
+"in": "a\u0000b c d e f g h",
+"out": "<p>a\u0000b c d e f g h</p>"
+},
+{
+"in": "&lt;b&gt;",
+"out": "<p>&amp;lt;b&amp;gt;</p>"
+},
+{
+"in": "<b>",
+"out": "<p>&lt;b&gt;</p>"
+},
+{
+"in": "< b >",
+"out": "<p>&lt; b &gt;</p>"
+},
+{
+"in": "a < b > c",
+"out": "<p>a &lt; b &gt; c</p>"
+},
+{
+"in": "<3",
+"out": "<p>&lt;3</p>"
+},
+{
+"in": "<br>",
+"out": "<p>&lt;br&gt;</p>"
+},
+{
+"in": "<BR/>",
+"out": "<p>&lt;BR/&gt;</p>"
+},
+{
+"in": "</p>",
+"out": "<p>&lt;/p&gt;</p>"
+},
+{
+"in": "<x",
+"out": "<p>&lt;x</p>"
+},
+{
+"in": "<!-- -->",
+"out": "<p>&lt;!-- --&gt;</p>"
+},
+{
+"in": "**",
+"out": "<p>**</p>"
+},
+{
+"in": "*",
+"out": "<p>*</p>"
+},
+{
+"in": "_",
+"out": "<p>_</p>"
+},
+{
+"in": "#",
+"out": "<p>#</p>"
+},
+{
+"in": "# ",
+"out": "<h1></h1>"
+},
+{
+"in": "> ",
+"out": "<blockquote></blockquote>"
+},
+{
+"in": "- ",
+"out": "<ul><li></li></ul>"
+},
+{
+"in": "|",
+"out": "<p>|</p>"
+},
+{
+"in": "||",
+"out": "<p>||</p>"
+},
+{
+"in": "```",
+"out": "<pre><code></code></pre>"
+},
+{
+"in": "`",
+"out": "<p>`</p>"
+},
+{
+"in": "[]()",
+"out": "<p>[]()</p>"
+},
+{
+"in": "[a]()",
+"out": "<p>[a]()</p>"
+},
+{
+"in": "1.",
+"out": "<p>1.</p>"
+},
+{
+"in": "\r",
+"out": ""
+},
+{
+"in": "\r\n\r\n",
+"out": ""
+},
+{
+"in": "a\\\nb",
+"out": "<p>a\\<br />b</p>"
+},
+{
+"in": "http://x.io",
+"out": "<p>http://x.io</p>"
+},
+{
+"in": "a  \nb",
+"out": "<p>a<br />b</p>"
+},
+{
+"in": "<a href=\"\">x</a>",
+"out": "<p>&lt;a href=&quot;&quot;&gt;x&lt;/a&gt;</p>"
+},
+{
+"in": "<img>",
+"out": "<p>&lt;img&gt;</p>"
+},
+{
+"in": "<img src=\"x\">",
+"out": "<p>&lt;img src=&quot;x&quot;&gt;</p>"
+},
+{
+"in": "&nbsp;",
+"out": "<p>&amp;nbsp;</p>"
+},
+{
+"in": "&",
+"out": "<p>&amp;</p>"
+},
+{
+"in": "&amp;amp;",
+"out": "<p>&amp;amp;amp;</p>"
+}
+],
+"html": [
+{
+"in": "",
+"out": "",
+"mail": ""
+},
+{
+"in": "   ",
+"out": "   ",
+"mail": ""
+},
+{
+"in": "\n\t",
+"out": "\n\t",
+"mail": ""
+},
+{
+"in": "null",
+"out": "null",
+"mail": "<p>null</p>"
+},
+{
+"in": "NULL",
+"out": "NULL",
+"mail": "<p>NULL</p>"
+},
+{
+"in": "None",
+"out": "None",
+"mail": "<p>None</p>"
+},
+{
+"in": "none",
+"out": "none",
+"mail": "<p>none</p>"
+},
+{
+"in": "false",
+"out": "false",
+"mail": "<p>false</p>"
+},
+{
+"in": "False",
+"out": "False",
+"mail": "<p>False</p>"
+},
+{
+"in": "TRUE",
+"out": "TRUE",
+"mail": "<p>TRUE</p>"
+},
+{
+"in": "0",
+"out": "0",
+"mail": "<p>0</p>"
+},
+{
+"in": "1",
+"out": "1",
+"mail": "<p>1</p>"
+},
+{
+"in": "12345678",
+"out": "12345678",
+"mail": "<p>12345678</p>"
+},
+{
+"in": "1234567",
+"out": "1234567",
+"mail": "<p>1234567</p>"
+},
+{
+"in": "abcdefg",
+"out": "abcdefg",
+"mail": "<p>abcdefg</p>"
+},
+{
+"in": "abcdefgh",
+"out": "abcdefgh",
+"mail": "<p>abcdefgh</p>"
+},
+{
+"in": "abcdefghijkl",
+"out": "abcdefghijkl",
+"mail": "<p>abcdefghijkl</p>"
+},
+{
+"in": "abcdefghijklm",
+"out": "abcdefghijklm",
+"mail": "<p>abcdefghijklm</p>"
+},
+{
+"in": "bcdfghjklmnp",
+"out": "bcdfghjklmnp",
+"mail": "<p>bcdfghjklmnp</p>"
+},
+{
+"in": "bcdfghjklmnpq",
+"out": "bcdfghjklmnpq",
+"mail": "<p>bcdfghjklmnpq</p>"
+},
+{
+"in": "aaaaaaaa",
+"out": "aaaaaaaa",
+"mail": "<p>aaaaaaaa</p>"
+},
+{
+"in": "aaaaaaaaaaaa",
+"out": "aaaaaaaaaaaa",
+"mail": "<p>aaaaaaaaaaaa</p>"
+},
+{
+"in": "aaaaaaaaaaaaa",
+"out": "aaaaaaaaaaaaa",
+"mail": "<p>aaaaaaaaaaaaa</p>"
+},
+{
+"in": "a ba ba ba ba b",
+"out": "a ba ba ba ba b",
+"mail": "<p>a ba ba ba ba b</p>"
+},
+{
+"in": "aaaa bbbb cccc",
+"out": "aaaa bbbb cccc",
+"mail": "<p>aaaa bbbb cccc</p>"
+},
+{
+"in": "hello wo",
+"out": "hello wo",
+"mail": "<p>hello wo</p>"
+},
+{
+"in": "hello world",
+"out": "hello world",
+"mail": "<p>hello world</p>"
+},
+{
+"in": "hello\tworld from me",
+"out": "hello\tworld from me",
+"mail": "<p>hello\tworld from me</p>"
+},
+{
+"in": "  hello world  ",
+"out": "  hello world  ",
+"mail": "<p>hello world</p>"
+},
+{
+"in": "éàüö éàüö",
+"out": "éàüö éàüö",
+"mail": "<p>éàüö éàüö</p>"
+},
+{
+"in": "ÉCOLE ÉTÉ NOËL",
+"out": "ÉCOLE ÉTÉ NOËL",
+"mail": "<p>ÉCOLE ÉTÉ NOËL</p>"
+},
+{
+"in": "سلام",
+"out": "سلام",
+"mail": "<p>سلام</p>"
+},
+{
+"in": "سلام عليكم ورحمة الله",
+"out": "سلام عليكم ورحمة الله",
+"mail": "<p>سلام عليكم ورحمة الله</p>"
+},
+{
+"in": "hello سلام xkcdqwrtzp",
+"out": "hello سلام xkcdqwrtzp",
+"mail": "<p>hello سلام xkcdqwrtzp</p>"
+},
+{
+"in": "日本語日本語日本",
+"out": "日本語日本語日本",
+"mail": "<p>日本語日本語日本</p>"
+},
+{
+"in": "!!!!!!!!",
+"out": "!!!!!!!!",
+"mail": "<p>!!!!!!!!</p>"
+},
+{
+"in": "????????????????",
+"out": "????????????????",
+"mail": "<p>????????????????</p>"
+},
+{
+"in": "<p></p>",
+"out": "",
+"mail": "<p></p>"
+},
+{
+"in": "<p>null</p>",
+"out": "null",
+"mail": "<p>null</p>"
+},
+{
+"in": "null null null null",
+"out": "null null null null",
+"mail": "<p>null null null null</p>"
+},
+{
+"in": "undefined undefined",
+"out": "undefined undefined",
+"mail": "<p>undefined undefined</p>"
+},
+{
+"in": "ab cd ef gh ij kl mn op qr st uv wx yz 01 23 45 67 89",
+"out": "ab cd ef gh ij kl mn op qr st uv wx yz 01 23 45 67 89",
+"mail": "<p>ab cd ef gh ij kl mn op qr st uv wx yz 01 23 45 67 89</p>"
+},
+{
+"in": "the quick brown fox jumps over the lazy dog",
+"out": "the quick brown fox jumps over the lazy dog",
+"mail": "<p>the quick brown fox jumps over the lazy dog</p>"
+},
+{
+"in": "aaaaaaaaaaaaaaaaaaaa b",
+"out": "aaaaaaaaaaaaaaaaaaaa b",
+"mail": "<p>aaaaaaaaaaaaaaaaaaaa b</p>"
+},
+{
+"in": "xxxxxxxxxxxxxxxxxxxxx",
+"out": "xxxxxxxxxxxxxxxxxxxxx",
+"mail": "<p>xxxxxxxxxxxxxxxxxxxxx</p>"
+},
+{
+"in": "mot mot mot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"out": "mot mot mot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"mail": "<p>mot mot mot xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</p>"
+},
+{
+"in": "​​​​​​​​​​",
+"out": "​​​​​​​​​​",
+"mail": "<p>​​​​​​​​​​</p>"
+},
+{
+"in": "²³¹½ ²³¹½ ²³¹½",
+"out": "²³¹½ ²³¹½ ²³¹½",
+"mail": "<p>²³¹½ ²³¹½ ²³¹½</p>"
+},
+{
+"in": "Ünïcödé tèxt with àccents évèrywhère",
+"out": "Ünïcödé tèxt with àccents évèrywhère",
+"mail": "<p>Ünïcödé tèxt with àccents évèrywhère</p>"
+},
+{
+"in": "00000000000000000000",
+"out": "00000000000000000000",
+"mail": "<p>00000000000000000000</p>"
+},
+{
+"in": "a\u0000b c d e f g h",
+"out": "a\u0000b c d e f g h",
+"mail": "<p>a\u0000b c d e f g h</p>"
+},
+{
+"in": "&lt;b&gt;",
+"out": "&lt;b&gt;",
+"mail": "<p>&amp;lt;b&amp;gt;</p>"
+},
+{
+"in": "<b>",
+"out": "**",
+"mail": "<b>"
+},
+{
+"in": "< b >",
+"out": "< b >",
+"mail": "< b >"
+},
+{
+"in": "a < b > c",
+"out": "a < b > c",
+"mail": "a < b > c"
+},
+{
+"in": "<3",
+"out": "<3",
+"mail": "<p>&lt;3</p>"
+},
+{
+"in": "<br>",
+"out": "",
+"mail": "<br>"
+},
+{
+"in": "<BR/>",
+"out": "",
+"mail": "<BR/>"
+},
+{
+"in": "</p>",
+"out": "",
+"mail": "</p>"
+},
+{
+"in": "<x",
+"out": "<x",
+"mail": "<p>&lt;x</p>"
+},
+{
+"in": "<!-- -->",
+"out": "<!-- -->",
+"mail": "<p>&lt;!-- --&gt;</p>"
+},
+{
+"in": "**",
+"out": "**",
+"mail": "<p>**</p>"
+},
+{
+"in": "*",
+"out": "*",
+"mail": "<p>*</p>"
+},
+{
+"in": "_",
+"out": "_",
+"mail": "<p>_</p>"
+},
+{
+"in": "#",
+"out": "#",
+"mail": "<p>#</p>"
+},
+{
+"in": "# ",
+"out": "# ",
+"mail": "<h1></h1>"
+},
+{
+"in": "> ",
+"out": "> ",
+"mail": "<blockquote></blockquote>"
+},
+{
+"in": "- ",
+"out": "- ",
+"mail": "<ul><li></li></ul>"
+},
+{
+"in": "|",
+"out": "|",
+"mail": "<p>|</p>"
+},
+{
+"in": "||",
+"out": "||",
+"mail": "<p>||</p>"
+},
+{
+"in": "```",
+"out": "```",
+"mail": "<pre><code></code></pre>"
+},
+{
+"in": "`",
+"out": "`",
+"mail": "<p>`</p>"
+},
+{
+"in": "[]()",
+"out": "[]()",
+"mail": "<p>[]()</p>"
+},
+{
+"in": "[a]()",
+"out": "[a]()",
+"mail": "<p>[a]()</p>"
+},
+{
+"in": "1.",
+"out": "1.",
+"mail": "<p>1.</p>"
+},
+{
+"in": "\r",
+"out": "\r",
+"mail": ""
+},
+{
+"in": "\r\n\r\n",
+"out": "\r\n\r\n",
+"mail": ""
+},
+{
+"in": "a\\\nb",
+"out": "a\\\nb",
+"mail": "<p>a\\<br />b</p>"
+},
+{
+"in": "http://x.io",
+"out": "http://x.io",
+"mail": "<p>http://x.io</p>"
+},
+{
+"in": "a  \nb",
+"out": "a  \nb",
+"mail": "<p>a<br />b</p>"
+},
+{
+"in": "<a href=\"\">x</a>",
+"out": "[x]",
+"mail": "<a href=\"\">x</a>"
+},
+{
+"in": "<img>",
+"out": "",
+"mail": "<img>"
+},
+{
+"in": "<img src=\"x\">",
+"out": "!<x>",
+"mail": "<img src=\"x\">"
+},
+{
+"in": "&nbsp;",
+"out": "&nbsp;",
+"mail": "<p>&amp;nbsp;</p>"
+},
+{
+"in": "&",
+"out": "&",
+"mail": "<p>&amp;</p>"
+},
+{
+"in": "&amp;amp;",
+"out": "&amp;amp;",
+"mail": "<p>&amp;amp;amp;</p>"
+}
+]
+}

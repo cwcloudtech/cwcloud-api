@@ -1,0 +1,725 @@
+[
+ {
+  "email": {
+   "to": "a@example.com",
+   "subject": "s",
+   "content": "<b>x</b>"
+  },
+  "brevo_answer": {
+   "status": "ok",
+   "adapter": "brevo",
+   "message": "code = 201, body = {\"messageId\": \"1\"}"
+  },
+  "brevo": {
+   "sender": {
+    "email": "cloud@changeit.com"
+   },
+   "to": [
+    {
+     "email": "a@example.com"
+    }
+   ],
+   "subject": "s",
+   "htmlContent": "<b>x</b>"
+  },
+  "sendgrid_answer": {
+   "status": "ok",
+   "adapter": "sendgrid",
+   "message": "code = 202, body = b''"
+  },
+  "sendgrid": {
+   "from": {
+    "email": "cloud@changeit.com"
+   },
+   "subject": "s",
+   "personalizations": [
+    {
+     "to": [
+      {
+       "email": "a@example.com"
+      }
+     ]
+    }
+   ],
+   "content": [
+    {
+     "type": "text/html",
+     "value": "<b>x</b>"
+    }
+   ]
+  },
+  "smtp_answer": {
+   "status": "ok",
+   "adapter": "smtp",
+   "message": "refused = {}"
+  },
+  "smtp": {
+   "from": "cloud@changeit.com",
+   "to": [
+    "a@example.com"
+   ],
+   "subject": "s",
+   "headers": {
+    "From": [
+     [
+      "",
+      "cloud@changeit.com"
+     ]
+    ],
+    "To": [
+     [
+      "",
+      "a@example.com"
+     ]
+    ],
+    "Cc": [],
+    "Reply-To": []
+   },
+   "bcc": null,
+   "html": "<b>x</b>",
+   "type": "text/html",
+   "files": []
+  }
+ },
+ {
+  "email": {
+   "from": "me@example.com",
+   "from_name": "Né \"Q\" <x>",
+   "to": [
+    "A@example.com",
+    "a@EXAMPLE.com",
+    "b@example.com"
+   ],
+   "cc": "b@example.com; c@example.com",
+   "bcc": [
+    "c@example.com",
+    "d@example.com"
+   ],
+   "replyto": "r@example.com",
+   "subject": "Sujet très long éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé fin",
+   "content": "<p>é</p>\n.dot\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+   "attachment": {
+    "file_name": "a é.txt",
+    "mime_type": "text/plain",
+    "content": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA=="
+   },
+   "attachments": [
+    {
+     "file_name": "b.pdf",
+     "mime_type": "application/pdf",
+     "b64": "AAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAEC"
+    },
+    {
+     "file_name": "no content",
+     "mime_type": "text/plain"
+    },
+    {
+     "file_name": "c",
+     "mime_type": "noslash",
+     "b64": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA=="
+    },
+    {
+     "file_name": "",
+     "mime_type": "text/plain",
+     "b64": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA=="
+    },
+    {
+     "file_name": "d.txt",
+     "b64": "eA=="
+    }
+   ]
+  },
+  "brevo_answer": {
+   "status": "ok",
+   "adapter": "brevo",
+   "message": "code = 201, body = {\"messageId\": \"1\"}"
+  },
+  "brevo": {
+   "sender": {
+    "email": "me@example.com",
+    "name": "Né \"Q\" <x>"
+   },
+   "to": [
+    {
+     "email": "A@example.com"
+    },
+    {
+     "email": "b@example.com"
+    }
+   ],
+   "subject": "Sujet très long éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé fin",
+   "htmlContent": "<p>é</p>\n.dot\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+   "cc": [
+    {
+     "email": "c@example.com"
+    }
+   ],
+   "bcc": [
+    {
+     "email": "d@example.com"
+    }
+   ],
+   "replyTo": {
+    "email": "r@example.com"
+   },
+   "attachment": [
+    {
+     "content": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA==",
+     "name": "a é.txt"
+    },
+    {
+     "content": "AAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAEC",
+     "name": "b.pdf"
+    },
+    {
+     "content": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA==",
+     "name": "c"
+    },
+    {
+     "content": "eA==",
+     "name": "d.txt"
+    }
+   ]
+  },
+  "sendgrid_answer": {
+   "status": "ok",
+   "adapter": "sendgrid",
+   "message": "code = 202, body = b''"
+  },
+  "sendgrid": {
+   "from": {
+    "name": "Né \"Q\" <x>",
+    "email": "me@example.com"
+   },
+   "subject": "Sujet très long éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé fin",
+   "personalizations": [
+    {
+     "to": [
+      {
+       "email": "A@example.com"
+      },
+      {
+       "email": "b@example.com"
+      }
+     ],
+     "cc": [
+      {
+       "email": "c@example.com"
+      }
+     ],
+     "bcc": [
+      {
+       "email": "d@example.com"
+      }
+     ]
+    }
+   ],
+   "content": [
+    {
+     "type": "text/html",
+     "value": "<p>é</p>\n.dot\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+    }
+   ],
+   "attachments": [
+    {
+     "content": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA==",
+     "type": "noslash",
+     "filename": "c",
+     "disposition": "attachment",
+     "content_id": "c"
+    },
+    {
+     "content": "AAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAEC",
+     "type": "application/pdf",
+     "filename": "b.pdf",
+     "disposition": "attachment",
+     "content_id": "b.pdf"
+    },
+    {
+     "content": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA==",
+     "type": "text/plain",
+     "filename": "a é.txt",
+     "disposition": "attachment",
+     "content_id": "a é.txt"
+    }
+   ],
+   "reply_to": {
+    "email": "r@example.com"
+   }
+  },
+  "smtp_answer": {
+   "status": "ok",
+   "adapter": "smtp",
+   "message": "refused = {}"
+  },
+  "smtp": {
+   "from": "me@example.com",
+   "to": [
+    "A@example.com",
+    "b@example.com",
+    "c@example.com",
+    "d@example.com"
+   ],
+   "subject": "Sujet très long éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé fin",
+   "headers": {
+    "From": [
+     [
+      "Né \"Q\" <x>",
+      "me@example.com"
+     ]
+    ],
+    "To": [
+     [
+      "",
+      "A@example.com"
+     ],
+     [
+      "",
+      "b@example.com"
+     ]
+    ],
+    "Cc": [
+     [
+      "",
+      "c@example.com"
+     ]
+    ],
+    "Reply-To": [
+     [
+      "",
+      "r@example.com"
+     ]
+    ]
+   },
+   "bcc": null,
+   "html": "<p>é</p>\n.dot\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "type": "text/html",
+   "files": [
+    {
+     "name": "a é.txt",
+     "type": "text/plain",
+     "data": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA=="
+    },
+    {
+     "name": "b.pdf",
+     "type": "application/pdf",
+     "data": "AAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAECAAEC"
+    },
+    {
+     "name": "c",
+     "type": "noslash/octet-stream",
+     "data": "aMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIGjDqWxsbyB3w7ZybGQgaMOpbGxvIHfDtnJsZCBow6lsbG8gd8O2cmxkIA=="
+    }
+   ]
+  }
+ },
+ {
+  "email": {
+   "from": "",
+   "to": "",
+   "subject": "s",
+   "content": "x"
+  },
+  "brevo_answer": {
+   "status": "ok",
+   "adapter": "brevo",
+   "message": "code = 201, body = {\"messageId\": \"1\"}"
+  },
+  "brevo": {
+   "sender": {
+    "email": "cloud@changeit.com"
+   },
+   "to": [
+    {
+     "email": "cloud@changeit.com"
+    }
+   ],
+   "subject": "s",
+   "htmlContent": "x"
+  },
+  "sendgrid_answer": {
+   "status": "ok",
+   "adapter": "sendgrid",
+   "message": "code = 202, body = b''"
+  },
+  "sendgrid": {
+   "from": {
+    "email": "cloud@changeit.com"
+   },
+   "subject": "s",
+   "personalizations": [
+    {
+     "to": [
+      {
+       "email": "cloud@changeit.com"
+      }
+     ]
+    }
+   ],
+   "content": [
+    {
+     "type": "text/html",
+     "value": "x"
+    }
+   ]
+  },
+  "smtp_answer": {
+   "status": "ok",
+   "adapter": "smtp",
+   "message": "refused = {}"
+  },
+  "smtp": {
+   "from": "cloud@changeit.com",
+   "to": [
+    "cloud@changeit.com"
+   ],
+   "subject": "s",
+   "headers": {
+    "From": [
+     [
+      "",
+      "cloud@changeit.com"
+     ]
+    ],
+    "To": [
+     [
+      "",
+      "cloud@changeit.com"
+     ]
+    ],
+    "Cc": [],
+    "Reply-To": []
+   },
+   "bcc": null,
+   "html": "x",
+   "type": "text/html",
+   "files": []
+  }
+ },
+ {
+  "email": {
+   "to": [],
+   "cc": [],
+   "bcc": "",
+   "subject": "",
+   "content": ""
+  },
+  "brevo_answer": {
+   "status": "ok",
+   "adapter": "brevo",
+   "message": "code = 201, body = {\"messageId\": \"1\"}"
+  },
+  "brevo": {
+   "sender": {
+    "email": "cloud@changeit.com"
+   },
+   "to": [
+    {
+     "email": "cloud@changeit.com"
+    }
+   ],
+   "subject": "",
+   "htmlContent": ""
+  },
+  "sendgrid_answer": {
+   "status": "ok",
+   "adapter": "sendgrid",
+   "message": "code = 202, body = b''"
+  },
+  "sendgrid": {
+   "from": {
+    "email": "cloud@changeit.com"
+   },
+   "subject": "",
+   "personalizations": [
+    {
+     "to": [
+      {
+       "email": "cloud@changeit.com"
+      }
+     ]
+    }
+   ],
+   "content": [
+    {
+     "type": "text/html",
+     "value": ""
+    }
+   ]
+  },
+  "smtp_answer": {
+   "status": "ok",
+   "adapter": "smtp",
+   "message": "refused = {}"
+  },
+  "smtp": {
+   "from": "cloud@changeit.com",
+   "to": [
+    "cloud@changeit.com"
+   ],
+   "subject": "",
+   "headers": {
+    "From": [
+     [
+      "",
+      "cloud@changeit.com"
+     ]
+    ],
+    "To": [
+     [
+      "",
+      "cloud@changeit.com"
+     ]
+    ],
+    "Cc": [],
+    "Reply-To": []
+   },
+   "bcc": null,
+   "html": "",
+   "type": "text/html",
+   "files": []
+  }
+ },
+ {
+  "email": {
+   "to": "refused@example.com",
+   "subject": "s",
+   "content": "x"
+  },
+  "brevo_answer": {
+   "status": "ko",
+   "adapter": "brevo",
+   "i18n_code": "third_part_email_error",
+   "http_code": 500,
+   "error": "code = 400, body = {\"message\": \"refused\"}"
+  },
+  "brevo": {
+   "sender": {
+    "email": "cloud@changeit.com"
+   },
+   "to": [
+    {
+     "email": "refused@example.com"
+    }
+   ],
+   "subject": "s",
+   "htmlContent": "x"
+  },
+  "sendgrid_answer": {
+   "status": "ok",
+   "adapter": "sendgrid",
+   "message": "code = 202, body = b''"
+  },
+  "sendgrid": {
+   "from": {
+    "email": "cloud@changeit.com"
+   },
+   "subject": "s",
+   "personalizations": [
+    {
+     "to": [
+      {
+       "email": "refused@example.com"
+      }
+     ]
+    }
+   ],
+   "content": [
+    {
+     "type": "text/html",
+     "value": "x"
+    }
+   ]
+  },
+  "smtp_answer": {
+   "status": "ko",
+   "adapter": "smtp",
+   "i18n_code": "third_part_email_error",
+   "http_code": 500,
+   "error": "{'refused@example.com': (550, b'5.1.1 no such user')}"
+  },
+  "smtp": null
+ },
+ {
+  "email": {
+   "to": [
+    "a@example.com",
+    "refused@example.com"
+   ],
+   "subject": "s",
+   "content": "x"
+  },
+  "brevo_answer": {
+   "status": "ko",
+   "adapter": "brevo",
+   "i18n_code": "third_part_email_error",
+   "http_code": 500,
+   "error": "code = 400, body = {\"message\": \"refused\"}"
+  },
+  "brevo": {
+   "sender": {
+    "email": "cloud@changeit.com"
+   },
+   "to": [
+    {
+     "email": "a@example.com"
+    },
+    {
+     "email": "refused@example.com"
+    }
+   ],
+   "subject": "s",
+   "htmlContent": "x"
+  },
+  "sendgrid_answer": {
+   "status": "ok",
+   "adapter": "sendgrid",
+   "message": "code = 202, body = b''"
+  },
+  "sendgrid": {
+   "from": {
+    "email": "cloud@changeit.com"
+   },
+   "subject": "s",
+   "personalizations": [
+    {
+     "to": [
+      {
+       "email": "a@example.com"
+      },
+      {
+       "email": "refused@example.com"
+      }
+     ]
+    }
+   ],
+   "content": [
+    {
+     "type": "text/html",
+     "value": "x"
+    }
+   ]
+  },
+  "smtp_answer": {
+   "status": "ok",
+   "adapter": "smtp",
+   "message": "refused = {'refused@example.com': (550, b'5.1.1 no such user')}"
+  },
+  "smtp": {
+   "from": "cloud@changeit.com",
+   "to": [
+    "a@example.com"
+   ],
+   "subject": "s",
+   "headers": {
+    "From": [
+     [
+      "",
+      "cloud@changeit.com"
+     ]
+    ],
+    "To": [
+     [
+      "",
+      "a@example.com"
+     ],
+     [
+      "",
+      "refused@example.com"
+     ]
+    ],
+    "Cc": [],
+    "Reply-To": []
+   },
+   "bcc": null,
+   "html": "x",
+   "type": "text/html",
+   "files": []
+  }
+ },
+ {
+  "email": {
+   "from": "Joe <joe@example.com>",
+   "to": "Ann <ann@example.com>",
+   "subject": "Re: ok",
+   "content": "line\r\nline2"
+  },
+  "brevo_answer": {
+   "status": "ok",
+   "adapter": "brevo",
+   "message": "code = 201, body = {\"messageId\": \"1\"}"
+  },
+  "brevo": {
+   "sender": {
+    "email": "Joe <joe@example.com>"
+   },
+   "to": [
+    {
+     "email": "Ann <ann@example.com>"
+    }
+   ],
+   "subject": "Re: ok",
+   "htmlContent": "line\r\nline2"
+  },
+  "sendgrid_answer": {
+   "status": "ok",
+   "adapter": "sendgrid",
+   "message": "code = 202, body = b''"
+  },
+  "sendgrid": {
+   "from": {
+    "name": "Joe",
+    "email": "joe@example.com"
+   },
+   "subject": "Re: ok",
+   "personalizations": [
+    {
+     "to": [
+      {
+       "name": "Ann",
+       "email": "ann@example.com"
+      }
+     ]
+    }
+   ],
+   "content": [
+    {
+     "type": "text/html",
+     "value": "line\r\nline2"
+    }
+   ]
+  },
+  "smtp_answer": {
+   "status": "ok",
+   "adapter": "smtp",
+   "message": "refused = {}"
+  },
+  "smtp": {
+   "from": "joe@example.com",
+   "to": [
+    "ann@example.com"
+   ],
+   "subject": "Re: ok",
+   "headers": {
+    "From": [
+     [
+      "Joe",
+      "joe@example.com"
+     ]
+    ],
+    "To": [
+     [
+      "Ann",
+      "ann@example.com"
+     ]
+    ],
+    "Cc": [],
+    "Reply-To": []
+   },
+   "bcc": null,
+   "html": "line\nline2",
+   "type": "text/html",
+   "files": []
+  }
+ }
+]

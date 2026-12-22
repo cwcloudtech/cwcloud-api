@@ -1,0 +1,270 @@
+{
+"recipients": [
+[
+{},
+1
+],
+[
+{
+"to": null
+},
+1
+],
+[
+{
+"to": ""
+},
+1
+],
+[
+{
+"to": []
+},
+1
+],
+[
+{
+"to": " ; , "
+},
+1
+],
+[
+{
+"to": "a@x.io"
+},
+1
+],
+[
+{
+"to": "A@x.io, a@X.IO;b@x.io"
+},
+2
+],
+[
+{
+"to": [
+"a@x.io ",
+"a@x.io"
+],
+"cc": "a@x.io",
+"bcc": "b@x.io;c@x.io"
+},
+3
+],
+[
+{
+"cc": "c@x.io"
+},
+2
+],
+[
+{
+"to": "a@x.io",
+"cc": null,
+"bcc": ""
+},
+1
+],
+[
+{
+"to": [
+"a@x.io;b@x.io"
+]
+},
+1
+],
+[
+{
+"to": "null"
+},
+1
+],
+[
+{
+"to": 0
+},
+1
+],
+[
+{
+"to": true
+},
+1
+],
+[
+{
+"bcc": [
+"a",
+"a",
+"b"
+]
+},
+3
+]
+],
+"sent": [
+[
+null,
+false
+],
+[
+{},
+false
+],
+[
+{
+"status": null
+},
+false
+],
+[
+{
+"status": "ok"
+},
+true
+],
+[
+{
+"status": "OK"
+},
+true
+],
+[
+{
+"status": "Ok",
+"disabled": true
+},
+false
+],
+[
+{
+"status": "ok",
+"disabled": false
+},
+true
+],
+[
+{
+"status": "ok",
+"disabled": "true"
+},
+true
+],
+[
+{
+"status": "ok",
+"disabled": null
+},
+true
+],
+[
+{
+"status": "ok",
+"disabled": 1
+},
+true
+],
+[
+{
+"status": "ko"
+},
+false
+],
+[
+{
+"status": true
+},
+true
+],
+[
+{
+"status": false
+},
+false
+],
+[
+{
+"status": 1
+},
+true
+],
+[
+{
+"status": 0
+},
+false
+],
+[
+{
+"status": "true"
+},
+true
+],
+[
+{
+"status": "TRUE"
+},
+true
+],
+[
+{
+"status": "yes"
+},
+true
+],
+[
+{
+"status": "YES"
+},
+true
+],
+[
+{
+"status": "on"
+},
+true
+],
+[
+{
+"status": "enabled"
+},
+true
+],
+[
+{
+"status": "1"
+},
+true
+],
+[
+{
+"status": "0"
+},
+true
+],
+[
+{
+"status": ""
+},
+false
+],
+[
+{
+"status": "null"
+},
+false
+],
+[
+{
+"status": "failed"
+},
+true
+],
+[
+{
+"status": 200
+},
+true
+]
+]
+}

@@ -9,6 +9,23 @@ You'll find more documentation on https://www.cwcloud.tech, for both editions: e
 * Main mirror: https://gitlab.cwcloud.tech/oss/cwcloud/cwcloud-api.git
 * Github mirror: https://github.com/cwcloudtech/cwcloud-api.git
 
+## Stack
+
+The API, the FaaS consumer and the scheduler are written in Go ([chi](https://github.com/go-chi/chi)):
+
+| Directory | Content |
+| --- | --- |
+| `cmd/` | the `api`, `consumer` and `scheduler` programs, and `jinjanate` which renders the jinja2 templates of the environments |
+| `internal/api/` | the routes and handlers, by domain |
+| `internal/openapi/openapi.json` | the contract: it validates the requests, gives the default values and is served on `/` |
+| `internal/drivers/` | the cloud providers (Pulumi), behind the `Driver` interface |
+| `internal/adapters/` | the caches, pubsubs and emails: to add one, implement the interface of the package and register it |
+| `internal/jinja/` | the jinja2 engine, for the templates stored in the database |
+| `runtime/` | what the functions need: `utils.py`, always imported by the python ones, and the scripts running each language |
+| `src/migrations/` | the Flyway migrations |
+
+The python functions can import the standard library, `requests` and `PyYAML` (see `runtime/python/requirements.txt`).
+
 ## Getting started with docker
 
 ### Prepare configurations
@@ -82,7 +99,7 @@ docker compose -f docker-compose-build.yml up --build --abort-on-container-exit 
 
 ## Linter
 
-For our project, we're using `ruff` the fastest python linter. Here's how to run it locally:
+For our project, we're using `gofmt` and `go vet`. Here's how to run it locally:
 
 ```shell
 docker compose -f docker-compose-build.yml up --build --abort-on-container-exit comwork_cloud_linter
@@ -90,10 +107,10 @@ docker compose -f docker-compose-build.yml up --build --abort-on-container-exit 
 
 ## Security Scan
 
-For our project, we're using `bandit`, a tool designed to find common security issues in Python code. Here's how to run it locally:
+For our project, we're using `gosec`, a tool designed to find common security issues in Go code. Here's how to run it locally:
 
 ```shell
-docker compose -f docker-compose-build.yml up --build --abort-on-container-exit comwork_cloud_bandit
+docker compose -f docker-compose-build.yml up --build --abort-on-container-exit comwork_cloud_gosec
 ```
 
 We're also using `trivy` in our CICD pipelines which is scanning the CVE inside the installed packages on docker containers.

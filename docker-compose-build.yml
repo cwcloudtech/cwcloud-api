@@ -50,8 +50,8 @@ services:
       target: linter
       cache_from: *cwcloud_cache
 
-  comwork_cloud_bandit:
-    image: ${CI_REGISTRY}/cwcloud-bandit:${VERSION}
+  comwork_cloud_gosec:
+    image: ${CI_REGISTRY}/cwcloud-gosec:${VERSION}
     build:
       context: .
       dockerfile: ./Dockerfile

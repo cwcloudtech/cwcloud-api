@@ -1,0 +1,1589 @@
+[
+ {
+  "args": [
+   "scw-i0",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "fr-par",
+   "1",
+   "DEV1-S",
+   "img-1",
+   "false",
+   "a.cf.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy",
+   "scaleway:accessKey": "SCWDUMMY",
+   "scaleway:projectId": "scw-proj",
+   "scaleway:secretKey": "scw-dummy-secret"
+  },
+  "driver": "ScalewayDriver",
+  "method": "create_instance",
+  "name": "scw.create.0",
+  "project": "wordpress",
+  "resources": {
+   "scaleway:index/instanceIp:InstanceIp publicIp": {
+    "name": "publicIp",
+    "object": {
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceIp:InstanceIp",
+    "version": "1.65.0"
+   },
+   "scaleway:index/instanceServer:InstanceServer scw-i0": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-i0",
+    "object": {
+     "image": "img-1",
+     "ipId": "publicIp-id",
+     "name": "scw-i0",
+     "type": "DEV1-S",
+     "userData": {
+      "cloud-init": "#cloud-config\nruncmd:\n  - echo \"é\"\n"
+     },
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceServer:InstanceServer",
+    "version": "1.65.0"
+   }
+  },
+  "stack": "scw-i0"
+ },
+ {
+  "args": [
+   "scw-scw",
+   {
+    "name": "x",
+    "path": "known",
+    "subdomains": ""
+   },
+   "fr-par",
+   "1",
+   "DEV1-S",
+   "img-1",
+   "true",
+   "a.scw.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy",
+   "scaleway:accessKey": "SCWDUMMY",
+   "scaleway:projectId": "scw-proj",
+   "scaleway:secretKey": "scw-dummy-secret"
+  },
+  "driver": "ScalewayDriver",
+  "method": "create_instance",
+  "name": "scw.create.dns-scw",
+  "project": "known",
+  "resources": {
+   "scaleway:index/domainRecord:DomainRecord scw-scw": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-scw",
+    "object": {
+     "data": "51.15.0.1",
+     "dnsZone": "known.a.scw.io",
+     "name": "scw-scw",
+     "ttl": 3600.0,
+     "type": "A"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/domainRecord:DomainRecord",
+    "version": "1.65.0"
+   },
+   "scaleway:index/instanceIp:InstanceIp publicIp": {
+    "name": "publicIp",
+    "object": {
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceIp:InstanceIp",
+    "version": "1.65.0"
+   },
+   "scaleway:index/instanceServer:InstanceServer scw-scw": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-scw",
+    "object": {
+     "image": "img-1",
+     "ipId": "publicIp-id",
+     "name": "scw-scw",
+     "type": "DEV1-S",
+     "userData": {
+      "cloud-init": "#cloud-config\nruncmd:\n  - echo \"é\"\n"
+     },
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceServer:InstanceServer",
+    "version": "1.65.0"
+   }
+  },
+  "stack": "scw-scw"
+ },
+ {
+  "args": [
+   "scw-cf",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "fr-par",
+   "1",
+   "DEV1-S",
+   "img-1",
+   "true",
+   "a.cf.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy",
+   "scaleway:accessKey": "SCWDUMMY",
+   "scaleway:projectId": "scw-proj",
+   "scaleway:secretKey": "scw-dummy-secret"
+  },
+  "driver": "ScalewayDriver",
+  "method": "create_instance",
+  "name": "scw.create.dns-cf",
+  "project": "wordpress",
+  "resources": {
+   "cloudflare:index/record:Record a.scw-cf.wordpress": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "a.scw-cf.wordpress",
+    "object": {
+     "name": "a.scw-cf.wordpress",
+     "ttl": 3600.0,
+     "type": "A",
+     "value": "51.15.0.1",
+     "zoneId": "cfzone"
+    },
+    "type": "cloudflare:index/record:Record",
+    "version": "5.49.1"
+   },
+   "cloudflare:index/record:Record b.scw-cf.wordpress": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "b.scw-cf.wordpress",
+    "object": {
+     "name": "b.scw-cf.wordpress",
+     "ttl": 3600.0,
+     "type": "A",
+     "value": "51.15.0.1",
+     "zoneId": "cfzone"
+    },
+    "type": "cloudflare:index/record:Record",
+    "version": "5.49.1"
+   },
+   "cloudflare:index/record:Record scw-cf.wordpress": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-cf.wordpress",
+    "object": {
+     "name": "scw-cf.wordpress",
+     "ttl": 3600.0,
+     "type": "A",
+     "value": "51.15.0.1",
+     "zoneId": "cfzone"
+    },
+    "type": "cloudflare:index/record:Record",
+    "version": "5.49.1"
+   },
+   "scaleway:index/instanceIp:InstanceIp publicIp": {
+    "name": "publicIp",
+    "object": {
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceIp:InstanceIp",
+    "version": "1.65.0"
+   },
+   "scaleway:index/instanceServer:InstanceServer scw-cf": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-cf",
+    "object": {
+     "image": "img-1",
+     "ipId": "publicIp-id",
+     "name": "scw-cf",
+     "type": "DEV1-S",
+     "userData": {
+      "cloud-init": "#cloud-config\nruncmd:\n  - echo \"é\"\n"
+     },
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceServer:InstanceServer",
+    "version": "1.65.0"
+   }
+  },
+  "stack": "scw-cf"
+ },
+ {
+  "args": [
+   "scw-ovh",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "fr-par",
+   "1",
+   "DEV1-S",
+   "img-1",
+   "true",
+   "a.ovh.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy",
+   "scaleway:accessKey": "SCWDUMMY",
+   "scaleway:projectId": "scw-proj",
+   "scaleway:secretKey": "scw-dummy-secret"
+  },
+  "driver": "ScalewayDriver",
+  "method": "create_instance",
+  "name": "scw.create.dns-ovh",
+  "project": "wordpress",
+  "resources": {
+   "ovh:Domain/zoneRecord:ZoneRecord a.scw-ovh.wordpress": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "a.scw-ovh.wordpress",
+    "object": {
+     "fieldtype": "A",
+     "subdomain": "a.scw-ovh.wordpress",
+     "target": "51.15.0.1",
+     "ttl": 3600.0,
+     "zone": "a.ovh.io"
+    },
+    "pluginDownloadURL": "github://api.github.com/ovh/pulumi-ovh",
+    "type": "ovh:Domain/zoneRecord:ZoneRecord",
+    "version": "1.6.0"
+   },
+   "ovh:Domain/zoneRecord:ZoneRecord b.scw-ovh.wordpress": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "b.scw-ovh.wordpress",
+    "object": {
+     "fieldtype": "A",
+     "subdomain": "b.scw-ovh.wordpress",
+     "target": "51.15.0.1",
+     "ttl": 3600.0,
+     "zone": "a.ovh.io"
+    },
+    "pluginDownloadURL": "github://api.github.com/ovh/pulumi-ovh",
+    "type": "ovh:Domain/zoneRecord:ZoneRecord",
+    "version": "1.6.0"
+   },
+   "ovh:Domain/zoneRecord:ZoneRecord scw-ovh.wordpress": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-ovh.wordpress",
+    "object": {
+     "fieldtype": "A",
+     "subdomain": "scw-ovh.wordpress",
+     "target": "51.15.0.1",
+     "ttl": 3600.0,
+     "zone": "a.ovh.io"
+    },
+    "pluginDownloadURL": "github://api.github.com/ovh/pulumi-ovh",
+    "type": "ovh:Domain/zoneRecord:ZoneRecord",
+    "version": "1.6.0"
+   },
+   "scaleway:index/instanceIp:InstanceIp publicIp": {
+    "name": "publicIp",
+    "object": {
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceIp:InstanceIp",
+    "version": "1.65.0"
+   },
+   "scaleway:index/instanceServer:InstanceServer scw-ovh": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-ovh",
+    "object": {
+     "image": "img-1",
+     "ipId": "publicIp-id",
+     "name": "scw-ovh",
+     "type": "DEV1-S",
+     "userData": {
+      "cloud-init": "#cloud-config\nruncmd:\n  - echo \"é\"\n"
+     },
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceServer:InstanceServer",
+    "version": "1.65.0"
+   }
+  },
+  "stack": "scw-ovh"
+ },
+ {
+  "args": [
+   "scw-aws",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": [
+     "l1"
+    ]
+   },
+   "fr-par",
+   "1",
+   "DEV1-S",
+   "img-1",
+   "true",
+   "a.aws.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy",
+   "scaleway:accessKey": "SCWDUMMY",
+   "scaleway:projectId": "scw-proj",
+   "scaleway:secretKey": "scw-dummy-secret"
+  },
+  "driver": "ScalewayDriver",
+  "method": "create_instance",
+  "name": "scw.create.dns-aws",
+  "project": "wordpress",
+  "resources": {
+   "aws:route53/record:Record l1.scw-aws.wordpress": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "l1.scw-aws.wordpress",
+    "object": {
+     "name": "l1.scw-aws.wordpress",
+     "records": [
+      "51.15.0.1"
+     ],
+     "ttl": 300.0,
+     "type": "A",
+     "zoneId": "ZHOSTED"
+    },
+    "type": "aws:route53/record:Record",
+    "version": "6.83.4"
+   },
+   "aws:route53/record:Record scw-aws.wordpress": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-aws.wordpress",
+    "object": {
+     "name": "scw-aws.wordpress",
+     "records": [
+      "51.15.0.1"
+     ],
+     "ttl": 300.0,
+     "type": "A",
+     "zoneId": "ZHOSTED"
+    },
+    "type": "aws:route53/record:Record",
+    "version": "6.83.4"
+   },
+   "scaleway:index/instanceIp:InstanceIp publicIp": {
+    "name": "publicIp",
+    "object": {
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceIp:InstanceIp",
+    "version": "1.65.0"
+   },
+   "scaleway:index/instanceServer:InstanceServer scw-aws": {
+    "dependencies": [
+     "scaleway:index/instanceIp:InstanceIp::publicIp"
+    ],
+    "name": "scw-aws",
+    "object": {
+     "image": "img-1",
+     "ipId": "publicIp-id",
+     "name": "scw-aws",
+     "type": "DEV1-S",
+     "userData": {
+      "cloud-init": "#cloud-config\nruncmd:\n  - echo \"é\"\n"
+     },
+     "zone": "fr-par-1"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/instanceServer:InstanceServer",
+    "version": "1.65.0"
+   }
+  },
+  "stack": "scw-aws"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "scw-b-pri-h",
+   "fr-par",
+   "private"
+  ],
+  "config": {
+   "scaleway:accessKey": "SCWDUMMY",
+   "scaleway:projectId": "scw-proj",
+   "scaleway:secretKey": "scw-dummy-secret"
+  },
+  "driver": "ScalewayDriver",
+  "method": "create_bucket",
+  "name": "scw.bucket.private",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "scaleway:index/objectBucket:ObjectBucket scw-b-pri-h": {
+    "name": "scw-b-pri-h",
+    "object": {
+     "acl": "private",
+     "name": "scw-b-pri-h",
+     "region": "fr-par"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/objectBucket:ObjectBucket",
+    "version": "1.65.0"
+   }
+  },
+  "stack": "scw-b-pri-h"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "scw-r-pub-h",
+   "fr-par",
+   "public"
+  ],
+  "config": {
+   "scaleway:accessKey": "SCWDUMMY",
+   "scaleway:projectId": "scw-proj",
+   "scaleway:secretKey": "scw-dummy-secret"
+  },
+  "driver": "ScalewayDriver",
+  "method": "create_registry",
+  "name": "scw.reg.public",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "scaleway:index/registryNamespace:RegistryNamespace scw-r-pub-h": {
+    "name": "scw-r-pub-h",
+    "object": {
+     "isPublic": true,
+     "name": "scw-r-pub-h",
+     "region": "fr-par"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/registryNamespace:RegistryNamespace",
+    "version": "1.65.0"
+   }
+  },
+  "stack": "scw-r-pub-h"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "scw-r-pri-h",
+   "fr-par",
+   "private"
+  ],
+  "config": {
+   "scaleway:accessKey": "SCWDUMMY",
+   "scaleway:projectId": "scw-proj",
+   "scaleway:secretKey": "scw-dummy-secret"
+  },
+  "driver": "ScalewayDriver",
+  "method": "create_registry",
+  "name": "scw.reg.private",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "scaleway:index/registryNamespace:RegistryNamespace scw-r-pri-h": {
+    "name": "scw-r-pri-h",
+    "object": {
+     "isPublic": false,
+     "name": "scw-r-pri-h",
+     "region": "fr-par"
+    },
+    "pluginDownloadURL": "github://api.github.com/pulumiverse",
+    "type": "scaleway:index/registryNamespace:RegistryNamespace",
+    "version": "1.65.0"
+   }
+  },
+  "stack": "scw-r-pri-h"
+ },
+ {
+  "args": [
+   "aws-i0",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "eu-west-1",
+   "a",
+   "t2.micro",
+   "ami-1",
+   "false",
+   "a.cf.io"
+  ],
+  "config": {
+   "aws:accessKey": "AKIADUMMY",
+   "aws:region": "eu-west-1",
+   "aws:secretKey": "awsdummy",
+   "cloudflare:api_token": "cf-dummy"
+  },
+  "driver": "AwsDriver",
+  "method": "create_instance",
+  "name": "aws.create.0",
+  "project": "wordpress",
+  "resources": {
+   "aws:ec2/eip:Eip aws-i0": {
+    "name": "aws-i0",
+    "object": {
+     "tags": {
+      "Name": "ip-aws-i0"
+     }
+    },
+    "type": "aws:ec2/eip:Eip",
+    "version": "6.83.4"
+   },
+   "aws:ec2/eipAssociation:EipAssociation associating-aws-i0": {
+    "dependencies": [
+     "aws:ec2/eip:Eip::aws-i0",
+     "aws:ec2/instance:Instance::aws-i0"
+    ],
+    "name": "associating-aws-i0",
+    "object": {
+     "allocationId": "aws-i0-id",
+     "instanceId": "aws-i0-id"
+    },
+    "type": "aws:ec2/eipAssociation:EipAssociation",
+    "version": "6.83.4"
+   },
+   "aws:ec2/instance:Instance aws-i0": {
+    "name": "aws-i0",
+    "object": {
+     "ami": "ami-1",
+     "associatePublicIpAddress": true,
+     "availabilityZone": "eu-west-1a",
+     "instanceType": "t2.micro",
+     "subnetId": "subnet-1",
+     "tags": {
+      "Name": "aws-i0"
+     },
+     "userData": "#cloud-config\nruncmd:\n  - echo \"é\"\n",
+     "vpcSecurityGroupIds": [
+      "sg-1"
+     ]
+    },
+    "provider": "pulumi:providers:aws::instance-provider::instance-provider-id",
+    "type": "aws:ec2/instance:Instance",
+    "version": "6.83.4"
+   },
+   "pulumi:providers:aws instance-provider": {
+    "additionalSecretOutputs": [
+     "accessKey",
+     "secretKey",
+     "token"
+    ],
+    "name": "instance-provider",
+    "object": {
+     "accessKey": {
+      "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+      "value": "AKIADUMMY"
+     },
+     "region": "eu-west-1",
+     "secretKey": {
+      "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+      "value": "awsdummy"
+     },
+     "skipCredentialsValidation": "false",
+     "skipRegionValidation": "true"
+    },
+    "type": "pulumi:providers:aws",
+    "version": "6.83.4"
+   }
+  },
+  "stack": "aws-i0"
+ },
+ {
+  "args": [
+   "aws-aws",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": [
+     "l1"
+    ]
+   },
+   "eu-west-1",
+   "a",
+   "t2.micro",
+   "ami-1",
+   "true",
+   "a.aws.io"
+  ],
+  "config": {
+   "aws:accessKey": "AKIADUMMY",
+   "aws:region": "eu-west-1",
+   "aws:secretKey": "awsdummy",
+   "cloudflare:api_token": "cf-dummy"
+  },
+  "driver": "AwsDriver",
+  "method": "create_instance",
+  "name": "aws.create.dns-aws",
+  "project": "wordpress",
+  "resources": {
+   "aws:ec2/eip:Eip aws-aws": {
+    "name": "aws-aws",
+    "object": {
+     "tags": {
+      "Name": "ip-aws-aws"
+     }
+    },
+    "type": "aws:ec2/eip:Eip",
+    "version": "6.83.4"
+   },
+   "aws:ec2/eipAssociation:EipAssociation associating-aws-aws": {
+    "dependencies": [
+     "aws:ec2/eip:Eip::aws-aws",
+     "aws:ec2/instance:Instance::aws-aws"
+    ],
+    "name": "associating-aws-aws",
+    "object": {
+     "allocationId": "aws-aws-id",
+     "instanceId": "aws-aws-id"
+    },
+    "type": "aws:ec2/eipAssociation:EipAssociation",
+    "version": "6.83.4"
+   },
+   "aws:ec2/instance:Instance aws-aws": {
+    "name": "aws-aws",
+    "object": {
+     "ami": "ami-1",
+     "associatePublicIpAddress": true,
+     "availabilityZone": "eu-west-1a",
+     "instanceType": "t2.micro",
+     "subnetId": "subnet-1",
+     "tags": {
+      "Name": "aws-aws"
+     },
+     "userData": "#cloud-config\nruncmd:\n  - echo \"é\"\n",
+     "vpcSecurityGroupIds": [
+      "sg-1"
+     ]
+    },
+    "provider": "pulumi:providers:aws::instance-provider::instance-provider-id",
+    "type": "aws:ec2/instance:Instance",
+    "version": "6.83.4"
+   },
+   "aws:route53/record:Record aws-aws.wordpress": {
+    "dependencies": [
+     "aws:ec2/eip:Eip::aws-aws"
+    ],
+    "name": "aws-aws.wordpress",
+    "object": {
+     "name": "aws-aws.wordpress",
+     "records": [
+      "3.3.3.3"
+     ],
+     "ttl": 300.0,
+     "type": "A",
+     "zoneId": "ZHOSTED"
+    },
+    "type": "aws:route53/record:Record",
+    "version": "6.83.4"
+   },
+   "aws:route53/record:Record l1.aws-aws.wordpress": {
+    "dependencies": [
+     "aws:ec2/eip:Eip::aws-aws"
+    ],
+    "name": "l1.aws-aws.wordpress",
+    "object": {
+     "name": "l1.aws-aws.wordpress",
+     "records": [
+      "3.3.3.3"
+     ],
+     "ttl": 300.0,
+     "type": "A",
+     "zoneId": "ZHOSTED"
+    },
+    "type": "aws:route53/record:Record",
+    "version": "6.83.4"
+   },
+   "pulumi:providers:aws instance-provider": {
+    "additionalSecretOutputs": [
+     "accessKey",
+     "secretKey",
+     "token"
+    ],
+    "name": "instance-provider",
+    "object": {
+     "accessKey": {
+      "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+      "value": "AKIADUMMY"
+     },
+     "region": "eu-west-1",
+     "secretKey": {
+      "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+      "value": "awsdummy"
+     },
+     "skipCredentialsValidation": "false",
+     "skipRegionValidation": "true"
+    },
+    "type": "pulumi:providers:aws",
+    "version": "6.83.4"
+   }
+  },
+  "stack": "aws-aws"
+ },
+ {
+  "args": [
+   "www",
+   "a.aws.io",
+   "A",
+   60,
+   "1.2.3.4"
+  ],
+  "config": {
+   "aws:accessKey": "AKIADUMMY",
+   "aws:region": "us-east-1",
+   "aws:secretKey": "awsdummy"
+  },
+  "driver": "AwsDriver",
+  "method": "create_custom_dns_record",
+  "name": "aws.dns.create",
+  "project": "aws-dns",
+  "resources": {
+   "aws:route53/record:Record www.a.aws.io": {
+    "name": "www.a.aws.io",
+    "object": {
+     "name": "www",
+     "records": [
+      "1.2.3.4"
+     ],
+     "ttl": 60.0,
+     "type": "A",
+     "zoneId": "Z1"
+    },
+    "type": "aws:route53/record:Record",
+    "version": "6.83.4"
+   }
+  },
+  "stack": "www.a.aws.io"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "aws-bkt",
+   "eu-west-1",
+   "private"
+  ],
+  "config": {
+   "aws:accessKey": "AKIADUMMY",
+   "aws:region": "eu-west-1",
+   "aws:secretKey": "awsdummy"
+  },
+  "driver": "AwsDriver",
+  "method": "create_bucket",
+  "name": "aws.bucket.private",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "aws:s3/bucket:Bucket aws-bkt": {
+    "name": "aws-bkt",
+    "object": {
+     "acl": "private",
+     "hostedZoneId": "eu-west-1",
+     "tags": {
+      "Name": "aws-bkt"
+     }
+    },
+    "type": "aws:s3/bucket:Bucket",
+    "version": "6.83.4"
+   }
+  },
+  "stack": "aws-bkt"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "aws-pub",
+   "eu-west-3",
+   "public-read"
+  ],
+  "config": {
+   "aws:accessKey": "AKIADUMMY",
+   "aws:region": "eu-west-3",
+   "aws:secretKey": "awsdummy"
+  },
+  "driver": "AwsDriver",
+  "method": "create_bucket",
+  "name": "aws.bucket.public",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "aws:s3/bucket:Bucket aws-pub": {
+    "name": "aws-pub",
+    "object": {
+     "hostedZoneId": "eu-west-3",
+     "tags": {
+      "Name": "aws-pub"
+     }
+    },
+    "type": "aws:s3/bucket:Bucket",
+    "version": "6.83.4"
+   }
+  },
+  "stack": "aws-pub"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "aws-reg",
+   "eu-west-1",
+   "private"
+  ],
+  "config": {
+   "aws:accessKey": "AKIADUMMY",
+   "aws:region": "eu-west-1",
+   "aws:secretKey": "awsdummy"
+  },
+  "driver": "AwsDriver",
+  "method": "create_registry",
+  "name": "aws.reg.create",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "aws:ecr/repository:Repository aws-reg": {
+    "name": "aws-reg",
+    "object": {
+     "tags": {
+      "Name": "aws-reg"
+     }
+    },
+    "provider": "pulumi:providers:aws::registry-provider::registry-provider-id",
+    "type": "aws:ecr/repository:Repository",
+    "version": "6.83.4"
+   },
+   "pulumi:providers:aws registry-provider": {
+    "additionalSecretOutputs": [
+     "accessKey",
+     "secretKey",
+     "token"
+    ],
+    "name": "registry-provider",
+    "object": {
+     "accessKey": {
+      "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+      "value": "AKIADUMMY"
+     },
+     "region": "eu-west-1",
+     "secretKey": {
+      "4dabf18193072939515e22adb298388d": "1b47061264138c4ac30d75fd1eb44270",
+      "value": "awsdummy"
+     },
+     "skipCredentialsValidation": "false",
+     "skipRegionValidation": "true"
+    },
+    "type": "pulumi:providers:aws",
+    "version": "6.83.4"
+   }
+  },
+  "stack": "aws-reg"
+ },
+ {
+  "args": [
+   "gcp-i0",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "europe-west1",
+   "b",
+   "e2-micro",
+   "my-image",
+   "false",
+   "a.cf.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy",
+   "gcp:credentials": "<credentials>",
+   "gcp:project": "proj",
+   "gcp:region": "europe-west1"
+  },
+  "driver": "GcpDriver",
+  "method": "create_instance",
+  "name": "gcp.create.0",
+  "project": "wordpress",
+  "resources": {
+   "gcp:compute/address:Address external-ip": {
+    "additionalSecretOutputs": [
+     "effectiveLabels",
+     "pulumiLabels"
+    ],
+    "name": "external-ip",
+    "object": {
+     "addressType": "EXTERNAL",
+     "region": "europe-west1"
+    },
+    "type": "gcp:compute/address:Address",
+    "version": "8.41.1"
+   },
+   "gcp:compute/firewall:Firewall cwc-firewall": {
+    "name": "cwc-firewall",
+    "object": {
+     "allows": [
+      {
+       "ports": [
+        "22",
+        "80",
+        "443"
+       ],
+       "protocol": "tcp"
+      }
+     ],
+     "network": "default",
+     "project": "proj",
+     "sourceTags": [
+      "fw-a",
+      "fw-b"
+     ]
+    },
+    "type": "gcp:compute/firewall:Firewall",
+    "version": "8.41.1"
+   },
+   "gcp:compute/instance:Instance gcp-i0": {
+    "additionalSecretOutputs": [
+     "effectiveLabels",
+     "pulumiLabels"
+    ],
+    "dependencies": [
+     "gcp:compute/address:Address::external-ip",
+     "gcp:compute/firewall:Firewall::cwc-firewall"
+    ],
+    "name": "gcp-i0",
+    "object": {
+     "bootDisk": {
+      "initializeParams": {
+       "image": "projects/proj/global/images/my-image",
+       "size": 50.0,
+       "type": "pd-standard"
+      }
+     },
+     "machineType": "e2-micro",
+     "metadataStartupScript": "#cloud-config\nruncmd:\n  - echo \"é\"\n",
+     "name": "gcp-i0",
+     "networkInterfaces": [
+      {
+       "accessConfigs": [
+        {
+         "natIp": "34.1.1.1"
+        }
+       ],
+       "network": "default"
+      }
+     ],
+     "project": "proj",
+     "serviceAccount": {
+      "scopes": [
+       "https://www.googleapis.com/auth/cloud-platform"
+      ]
+     },
+     "tags": [
+      "fw-a",
+      "fw-b"
+     ],
+     "zone": "europe-west1-b"
+    },
+    "type": "gcp:compute/instance:Instance",
+    "version": "8.41.1"
+   }
+  },
+  "stack": "gcp-i0"
+ },
+ {
+  "args": [
+   "gcp-cf",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "europe-west1",
+   "b",
+   "e2-micro",
+   "my-image",
+   "true",
+   "a.cf.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy",
+   "gcp:credentials": "<credentials>",
+   "gcp:project": "proj",
+   "gcp:region": "europe-west1"
+  },
+  "driver": "GcpDriver",
+  "method": "create_instance",
+  "name": "gcp.create.dns-cf",
+  "project": "wordpress",
+  "resources": {
+   "cloudflare:index/record:Record a.gcp-cf.wordpress": {
+    "dependencies": [
+     "gcp:compute/instance:Instance::gcp-cf"
+    ],
+    "name": "a.gcp-cf.wordpress",
+    "object": {
+     "name": "a.gcp-cf.wordpress",
+     "ttl": 3600.0,
+     "type": "A",
+     "value": "34.1.1.1",
+     "zoneId": "cfzone"
+    },
+    "type": "cloudflare:index/record:Record",
+    "version": "5.49.1"
+   },
+   "cloudflare:index/record:Record b.gcp-cf.wordpress": {
+    "dependencies": [
+     "gcp:compute/instance:Instance::gcp-cf"
+    ],
+    "name": "b.gcp-cf.wordpress",
+    "object": {
+     "name": "b.gcp-cf.wordpress",
+     "ttl": 3600.0,
+     "type": "A",
+     "value": "34.1.1.1",
+     "zoneId": "cfzone"
+    },
+    "type": "cloudflare:index/record:Record",
+    "version": "5.49.1"
+   },
+   "cloudflare:index/record:Record gcp-cf.wordpress": {
+    "dependencies": [
+     "gcp:compute/instance:Instance::gcp-cf"
+    ],
+    "name": "gcp-cf.wordpress",
+    "object": {
+     "name": "gcp-cf.wordpress",
+     "ttl": 3600.0,
+     "type": "A",
+     "value": "34.1.1.1",
+     "zoneId": "cfzone"
+    },
+    "type": "cloudflare:index/record:Record",
+    "version": "5.49.1"
+   },
+   "gcp:compute/address:Address external-ip": {
+    "additionalSecretOutputs": [
+     "effectiveLabels",
+     "pulumiLabels"
+    ],
+    "name": "external-ip",
+    "object": {
+     "addressType": "EXTERNAL",
+     "region": "europe-west1"
+    },
+    "type": "gcp:compute/address:Address",
+    "version": "8.41.1"
+   },
+   "gcp:compute/firewall:Firewall cwc-firewall": {
+    "name": "cwc-firewall",
+    "object": {
+     "allows": [
+      {
+       "ports": [
+        "22",
+        "80",
+        "443"
+       ],
+       "protocol": "tcp"
+      }
+     ],
+     "network": "default",
+     "project": "proj",
+     "sourceTags": [
+      "fw-a",
+      "fw-b"
+     ]
+    },
+    "type": "gcp:compute/firewall:Firewall",
+    "version": "8.41.1"
+   },
+   "gcp:compute/instance:Instance gcp-cf": {
+    "additionalSecretOutputs": [
+     "effectiveLabels",
+     "pulumiLabels"
+    ],
+    "dependencies": [
+     "gcp:compute/address:Address::external-ip",
+     "gcp:compute/firewall:Firewall::cwc-firewall"
+    ],
+    "name": "gcp-cf",
+    "object": {
+     "bootDisk": {
+      "initializeParams": {
+       "image": "projects/proj/global/images/my-image",
+       "size": 50.0,
+       "type": "pd-standard"
+      }
+     },
+     "machineType": "e2-micro",
+     "metadataStartupScript": "#cloud-config\nruncmd:\n  - echo \"é\"\n",
+     "name": "gcp-cf",
+     "networkInterfaces": [
+      {
+       "accessConfigs": [
+        {
+         "natIp": "34.1.1.1"
+        }
+       ],
+       "network": "default"
+      }
+     ],
+     "project": "proj",
+     "serviceAccount": {
+      "scopes": [
+       "https://www.googleapis.com/auth/cloud-platform"
+      ]
+     },
+     "tags": [
+      "fw-a",
+      "fw-b"
+     ],
+     "zone": "europe-west1-b"
+    },
+    "type": "gcp:compute/instance:Instance",
+    "version": "8.41.1"
+   }
+  },
+  "stack": "gcp-cf"
+ },
+ {
+  "args": [
+   "gcp-pi",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "europe-west1",
+   "b",
+   "e2-micro",
+   "projects/debian-cloud/global/images/d12",
+   "false",
+   "a.cf.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy",
+   "gcp:credentials": "<credentials>",
+   "gcp:project": "proj",
+   "gcp:region": "europe-west1"
+  },
+  "driver": "GcpDriver",
+  "method": "create_instance",
+  "name": "gcp.create.projimage",
+  "project": "wordpress",
+  "resources": {
+   "gcp:compute/address:Address external-ip": {
+    "additionalSecretOutputs": [
+     "effectiveLabels",
+     "pulumiLabels"
+    ],
+    "name": "external-ip",
+    "object": {
+     "addressType": "EXTERNAL",
+     "region": "europe-west1"
+    },
+    "type": "gcp:compute/address:Address",
+    "version": "8.41.1"
+   },
+   "gcp:compute/firewall:Firewall cwc-firewall": {
+    "name": "cwc-firewall",
+    "object": {
+     "allows": [
+      {
+       "ports": [
+        "22",
+        "80",
+        "443"
+       ],
+       "protocol": "tcp"
+      }
+     ],
+     "network": "default",
+     "project": "proj",
+     "sourceTags": [
+      "fw-a",
+      "fw-b"
+     ]
+    },
+    "type": "gcp:compute/firewall:Firewall",
+    "version": "8.41.1"
+   },
+   "gcp:compute/instance:Instance gcp-pi": {
+    "additionalSecretOutputs": [
+     "effectiveLabels",
+     "pulumiLabels"
+    ],
+    "dependencies": [
+     "gcp:compute/address:Address::external-ip",
+     "gcp:compute/firewall:Firewall::cwc-firewall"
+    ],
+    "name": "gcp-pi",
+    "object": {
+     "bootDisk": {
+      "initializeParams": {
+       "image": "projects/debian-cloud/global/images/d12",
+       "size": 50.0,
+       "type": "pd-standard"
+      }
+     },
+     "machineType": "e2-micro",
+     "metadataStartupScript": "#cloud-config\nruncmd:\n  - echo \"é\"\n",
+     "name": "gcp-pi",
+     "networkInterfaces": [
+      {
+       "accessConfigs": [
+        {
+         "natIp": "34.1.1.1"
+        }
+       ],
+       "network": "default"
+      }
+     ],
+     "project": "proj",
+     "serviceAccount": {
+      "scopes": [
+       "https://www.googleapis.com/auth/cloud-platform"
+      ]
+     },
+     "tags": [
+      "fw-a",
+      "fw-b"
+     ],
+     "zone": "europe-west1-b"
+    },
+    "type": "gcp:compute/instance:Instance",
+    "version": "8.41.1"
+   }
+  },
+  "stack": "gcp-pi"
+ },
+ {
+  "args": [
+   "www",
+   "gzone",
+   "A",
+   60,
+   "1.2.3.4"
+  ],
+  "config": {
+   "gcp:credentials": "<credentials>",
+   "gcp:project": "proj"
+  },
+  "driver": "GcpDriver",
+  "method": "create_custom_dns_record",
+  "name": "gcp.dns.create",
+  "project": "gcp-dns",
+  "resources": {
+   "gcp:dns/recordSet:RecordSet www.g.io.": {
+    "name": "www.g.io.",
+    "object": {
+     "managedZone": "gzone",
+     "name": "www.g.io.",
+     "rrdatas": [
+      "1.2.3.4"
+     ],
+     "ttl": 60.0,
+     "type": "A"
+    },
+    "type": "gcp:dns/recordSet:RecordSet",
+    "version": "8.41.1"
+   }
+  },
+  "stack": "www.g.io"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "gcp-bkt",
+   "EU",
+   "private"
+  ],
+  "config": {
+   "gcp:credentials": "<credentials>",
+   "gcp:project": "proj",
+   "gcp:zone": "EU"
+  },
+  "driver": "GcpDriver",
+  "method": "create_bucket",
+  "name": "gcp.bucket.private",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "gcp:storage/bucket:Bucket gcp-bkt": {
+    "additionalSecretOutputs": [
+     "effectiveLabels",
+     "pulumiLabels"
+    ],
+    "name": "gcp-bkt",
+    "object": {
+     "location": "EU",
+     "name": "gcp-bkt"
+    },
+    "type": "gcp:storage/bucket:Bucket",
+    "version": "8.41.1"
+   }
+  },
+  "stack": "gcp-bkt"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "gcp-reg",
+   "europe-west1",
+   "private"
+  ],
+  "config": {
+   "gcp:credentials": "<credentials>",
+   "gcp:project": "proj",
+   "gcp:zone": "europe-west1"
+  },
+  "driver": "GcpDriver",
+  "method": "create_registry",
+  "name": "gcp.reg.private",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "gcp:artifactregistry/repository:Repository gcp-reg": {
+    "additionalSecretOutputs": [
+     "effectiveLabels",
+     "pulumiLabels"
+    ],
+    "name": "gcp-reg",
+    "object": {
+     "description": "Docker repository",
+     "format": "DOCKER",
+     "location": "europe-west1",
+     "repositoryId": "gcp-reg"
+    },
+    "type": "gcp:artifactregistry/repository:Repository",
+    "version": "8.41.1"
+   }
+  },
+  "stack": "gcp-reg"
+ },
+ {
+  "args": [
+   "ovh-i0",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "GRA11",
+   "nova",
+   "d2-2",
+   "img-1",
+   "false",
+   "a.cf.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy"
+  },
+  "driver": "OvhDriver",
+  "method": "create_instance",
+  "name": "ovh.create.0",
+  "project": "wordpress",
+  "resources": {
+   "openstack:compute/instance:Instance ovh-i0": {
+    "additionalSecretOutputs": [
+     "adminPass"
+    ],
+    "name": "ovh-i0",
+    "object": {
+     "availabilityZone": "nova",
+     "flavorName": "d2-2",
+     "imageId": "img-1",
+     "name": "ovh-i0",
+     "networks": [
+      {
+       "name": "Ext-Net",
+       "uuid": "net-1"
+      }
+     ],
+     "region": "GRA11",
+     "userData": "#cloud-config\nruncmd:\n  - echo \"é\"\n"
+    },
+    "type": "openstack:compute/instance:Instance",
+    "version": "5.7.0"
+   }
+  },
+  "stack": "ovh-i0"
+ },
+ {
+  "args": [
+   "ovh-ovh",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "GRA11",
+   "nova",
+   "d2-2",
+   "img-1",
+   "true",
+   "a.ovh.io"
+  ],
+  "config": {
+   "cloudflare:api_token": "cf-dummy"
+  },
+  "driver": "OvhDriver",
+  "method": "create_instance",
+  "name": "ovh.create.dns-ovh",
+  "project": "wordpress",
+  "resources": {
+   "openstack:compute/instance:Instance ovh-ovh": {
+    "additionalSecretOutputs": [
+     "adminPass"
+    ],
+    "name": "ovh-ovh",
+    "object": {
+     "availabilityZone": "nova",
+     "flavorName": "d2-2",
+     "imageId": "img-1",
+     "name": "ovh-ovh",
+     "networks": [
+      {
+       "name": "Ext-Net",
+       "uuid": "net-1"
+      }
+     ],
+     "region": "GRA11",
+     "userData": "#cloud-config\nruncmd:\n  - echo \"é\"\n"
+    },
+    "type": "openstack:compute/instance:Instance",
+    "version": "5.7.0"
+   },
+   "ovh:Domain/zoneRecord:ZoneRecord a.ovh-ovh.wordpress": {
+    "dependencies": [
+     "openstack:compute/instance:Instance::ovh-ovh"
+    ],
+    "name": "a.ovh-ovh.wordpress",
+    "object": {
+     "fieldtype": "A",
+     "subdomain": "a.ovh-ovh.wordpress",
+     "target": "5.5.5.5",
+     "ttl": 3600.0,
+     "zone": "a.ovh.io"
+    },
+    "pluginDownloadURL": "github://api.github.com/ovh/pulumi-ovh",
+    "type": "ovh:Domain/zoneRecord:ZoneRecord",
+    "version": "1.6.0"
+   },
+   "ovh:Domain/zoneRecord:ZoneRecord b.ovh-ovh.wordpress": {
+    "dependencies": [
+     "openstack:compute/instance:Instance::ovh-ovh"
+    ],
+    "name": "b.ovh-ovh.wordpress",
+    "object": {
+     "fieldtype": "A",
+     "subdomain": "b.ovh-ovh.wordpress",
+     "target": "5.5.5.5",
+     "ttl": 3600.0,
+     "zone": "a.ovh.io"
+    },
+    "pluginDownloadURL": "github://api.github.com/ovh/pulumi-ovh",
+    "type": "ovh:Domain/zoneRecord:ZoneRecord",
+    "version": "1.6.0"
+   },
+   "ovh:Domain/zoneRecord:ZoneRecord ovh-ovh.wordpress": {
+    "dependencies": [
+     "openstack:compute/instance:Instance::ovh-ovh"
+    ],
+    "name": "ovh-ovh.wordpress",
+    "object": {
+     "fieldtype": "A",
+     "subdomain": "ovh-ovh.wordpress",
+     "target": "5.5.5.5",
+     "ttl": 3600.0,
+     "zone": "a.ovh.io"
+    },
+    "pluginDownloadURL": "github://api.github.com/ovh/pulumi-ovh",
+    "type": "ovh:Domain/zoneRecord:ZoneRecord",
+    "version": "1.6.0"
+   }
+  },
+  "stack": "ovh-ovh"
+ },
+ {
+  "args": [
+   "ovh-1",
+   {
+    "name": "x",
+    "path": "wordpress",
+    "subdomains": "a;b"
+   },
+   "GRA11",
+   "nova"
+  ],
+  "config": {},
+  "driver": "OvhDriver",
+  "method": "refresh_instance",
+  "name": "ovh.refresh",
+  "project": "wordpress",
+  "resources": {
+   "openstack:compute/instance:Instance ovh-1": {
+    "additionalSecretOutputs": [
+     "adminPass"
+    ],
+    "importId": "0b5b4c2e-0000-4000-8000-000000000001",
+    "name": "ovh-1",
+    "object": {
+     "name": "ovh-1"
+    },
+    "type": "openstack:compute/instance:Instance",
+    "version": "5.7.0"
+   }
+  },
+  "stack": "ovh-1"
+ },
+ {
+  "args": [
+   "john.doe+x@acme.io",
+   "42",
+   "GRA11",
+   "private"
+  ],
+  "config": {},
+  "driver": "OvhDriver",
+  "method": "create_bucket",
+  "name": "ovh.bucket.create",
+  "project": "john.doe_x_acme.io",
+  "resources": {
+   "ovh:CloudProject/user:User 42": {
+    "additionalSecretOutputs": [
+     "password"
+    ],
+    "name": "42",
+    "object": {
+     "description": "42",
+     "roleName": "objectstore_operator",
+     "serviceName": "svc"
+    },
+    "pluginDownloadURL": "github://api.github.com/ovh/pulumi-ovh",
+    "type": "ovh:CloudProject/user:User",
+    "version": "1.6.0"
+   }
+  },
+  "stack": "42"
+ }
+]

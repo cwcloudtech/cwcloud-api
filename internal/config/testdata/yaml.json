@@ -1,0 +1,5339 @@
+[
+ {
+  "in": "a: yes\nb: No\nc: on\nd: OFF\ne: y\nf: n\ng: 'yes'\nh: \"no\"\ni: tRue",
+  "out": {
+   "a": {
+    "t": "bool",
+    "v": "True"
+   },
+   "b": {
+    "t": "bool",
+    "v": "False"
+   },
+   "c": {
+    "t": "bool",
+    "v": "True"
+   },
+   "d": {
+    "t": "bool",
+    "v": "False"
+   },
+   "e": {
+    "t": "str",
+    "v": "y"
+   },
+   "f": {
+    "t": "str",
+    "v": "n"
+   },
+   "g": {
+    "t": "str",
+    "v": "yes"
+   },
+   "h": {
+    "t": "str",
+    "v": "no"
+   },
+   "i": {
+    "t": "str",
+    "v": "tRue"
+   }
+  }
+ },
+ {
+  "in": "a: 010\nb: 0o10\nc: 0x1F\nd: 0b101\ne: 1_000\nf: 1e3\ng: 1.0e+3\nh: 1.5e3\ni: .5\nj: 5.\nk: +12\nl: -0\nm: 08\nn: 1:30\no: 190:20:30.15\np: 00\nq: 22:22",
+  "out": {
+   "a": {
+    "t": "int",
+    "v": "8"
+   },
+   "b": {
+    "t": "str",
+    "v": "0o10"
+   },
+   "c": {
+    "t": "int",
+    "v": "31"
+   },
+   "d": {
+    "t": "int",
+    "v": "5"
+   },
+   "e": {
+    "t": "int",
+    "v": "1000"
+   },
+   "f": {
+    "t": "str",
+    "v": "1e3"
+   },
+   "g": {
+    "t": "float",
+    "v": "1000.0"
+   },
+   "h": {
+    "t": "str",
+    "v": "1.5e3"
+   },
+   "i": {
+    "t": "float",
+    "v": "0.5"
+   },
+   "j": {
+    "t": "float",
+    "v": "5.0"
+   },
+   "k": {
+    "t": "int",
+    "v": "12"
+   },
+   "l": {
+    "t": "int",
+    "v": "0"
+   },
+   "m": {
+    "t": "str",
+    "v": "08"
+   },
+   "n": {
+    "t": "int",
+    "v": "90"
+   },
+   "o": {
+    "t": "float",
+    "v": "685230.15"
+   },
+   "p": {
+    "t": "int",
+    "v": "0"
+   },
+   "q": {
+    "t": "int",
+    "v": "1342"
+   }
+  }
+ },
+ {
+  "in": "a: ~\nb:\nc: null\nd: Null\ne: ''\nf: nULL",
+  "out": {
+   "a": {
+    "t": "NoneType",
+    "v": "None"
+   },
+   "b": {
+    "t": "NoneType",
+    "v": "None"
+   },
+   "c": {
+    "t": "NoneType",
+    "v": "None"
+   },
+   "d": {
+    "t": "NoneType",
+    "v": "None"
+   },
+   "e": {
+    "t": "str",
+    "v": ""
+   },
+   "f": {
+    "t": "str",
+    "v": "nULL"
+   }
+  }
+ },
+ {
+  "in": "? 2\n: x\ntrue: y\n1.5: z\n~: w\n",
+  "out": {
+   "2": {
+    "t": "str",
+    "v": "x"
+   },
+   "True": {
+    "t": "str",
+    "v": "y"
+   },
+   "1.5": {
+    "t": "str",
+    "v": "z"
+   },
+   "None": {
+    "t": "str",
+    "v": "w"
+   }
+  }
+ },
+ {
+  "in": "d: &a {x: 1, y: no}\ne:\n  <<: *a\n  y: 3\nf:\n  <<: [*a, {z: 9, x: 7}]\n",
+  "out": {
+   "d": {
+    "x": {
+     "t": "int",
+     "v": "1"
+    },
+    "y": {
+     "t": "bool",
+     "v": "False"
+    }
+   },
+   "e": {
+    "x": {
+     "t": "int",
+     "v": "1"
+    },
+    "y": {
+     "t": "int",
+     "v": "3"
+    }
+   },
+   "f": {
+    "z": {
+     "t": "int",
+     "v": "9"
+    },
+    "x": {
+     "t": "int",
+     "v": "1"
+    },
+    "y": {
+     "t": "bool",
+     "v": "False"
+    }
+   }
+  }
+ },
+ {
+  "in": "a: 1\na: 2",
+  "out": {
+   "a": {
+    "t": "int",
+    "v": "2"
+   }
+  }
+ },
+ {
+  "in": "v: !!str 010\nw: !!int '12'\nx: !!float 3\n",
+  "out": {
+   "v": {
+    "t": "str",
+    "v": "010"
+   },
+   "w": {
+    "t": "int",
+    "v": "12"
+   },
+   "x": {
+    "t": "float",
+    "v": "3.0"
+   }
+  }
+ },
+ {
+  "in": "t: |\n  yes\n  no\nu: >-\n  a\n  b\n",
+  "out": {
+   "t": {
+    "t": "str",
+    "v": "yes\nno\n"
+   },
+   "u": {
+    "t": "str",
+    "v": "a b"
+   }
+  }
+ },
+ {
+  "in": "s: 0.10\nver: 1.10\nip: 10.0.0.1\nport: 0755\nneg: -1:30",
+  "out": {
+   "s": {
+    "t": "float",
+    "v": "0.1"
+   },
+   "ver": {
+    "t": "float",
+    "v": "1.1"
+   },
+   "ip": {
+    "t": "str",
+    "v": "10.0.0.1"
+   },
+   "port": {
+    "t": "int",
+    "v": "493"
+   },
+   "neg": {
+    "t": "int",
+    "v": "-90"
+   }
+  }
+ },
+ {
+  "in": "- yes\n- [off, 'off']\n- {a: on}",
+  "out": [
+   {
+    "t": "bool",
+    "v": "True"
+   },
+   [
+    {
+     "t": "bool",
+     "v": "False"
+    },
+    {
+     "t": "str",
+     "v": "off"
+    }
+   ],
+   {
+    "a": {
+     "t": "bool",
+     "v": "True"
+    }
+   }
+  ]
+ },
+ {
+  "in": "l: 12345678901\nu: 3.14159\nx: 1.\ny: -.5",
+  "out": {
+   "l": {
+    "t": "int",
+    "v": "12345678901"
+   },
+   "u": {
+    "t": "float",
+    "v": "3.14159"
+   },
+   "x": {
+    "t": "float",
+    "v": "1.0"
+   },
+   "y": {
+    "t": "str",
+    "v": "-.5"
+   }
+  }
+ },
+ {
+  "in": "",
+  "out": {
+   "t": "NoneType",
+   "v": "None"
+  }
+ },
+ {
+  "in": "# only comment",
+  "out": {
+   "t": "NoneType",
+   "v": "None"
+  }
+ },
+ {
+  "in": "version: '3.8'\nurl: http://a:80/b?c=no\nname: a b",
+  "out": {
+   "version": {
+    "t": "str",
+    "v": "3.8"
+   },
+   "url": {
+    "t": "str",
+    "v": "http://a:80/b?c=no"
+   },
+   "name": {
+    "t": "str",
+    "v": "a b"
+   }
+  }
+ },
+ {
+  "in": "inf: 1.0e+308\nz: 0.0",
+  "out": {
+   "inf": {
+    "t": "float",
+    "v": "1e+308"
+   },
+   "z": {
+    "t": "float",
+    "v": "0.0"
+   }
+  }
+ },
+ {
+  "in": "---\nname: cloud environments configuration\ndescription: cloud environments configuration\n\ngitlab_public_instances:\n  - https://gitlab.com\n  - https://lab.frogg.it\n\nadapters:\n  emails: log\n  payments: log\n  pubsub: log\n  cache: log\n\nscw_instance_types: &scwInstancesTypes\n  - type: DEV1-S\n    core: 2 X86 64bit\n    ram: 2 GB\n    disk: 20 GB NVMe\n    bandwidth: 200 Mbps\n    localstorage: 20 GB\n    price_variable: PRICE_DEV1_S\n  - type: DEV1-M\n    core: 3 X86 64bit\n    ram: 4 GB\n    disk: 40 GB NVMe\n    bandwidth: 300 Mbps\n    localstorage: 20 GB\n    price_variable: PRICE_DEV1_M\n  - type: DEV1-L\n    core: 4 X86 64bit\n    ram: 8 GB\n    disk: 80 GB NVMe\n    bandwidth: 400 Mbps\n    localstorage: 80 GB\n    price_variable: PRICE_DEV1_L\n  - type: DEV1-XL\n    core: 4 X86 64bit\n    ram: 12 GB\n    disk: 120 GB NVMe\n    bandwidth: 500 Mbps\n    localstorage: 120 GB\n    price_variable: PRICE_DEV1_XL\n  - type: PLAY2-PICO\n    core: 1 X86 64bit\n    ram: 2 GB\n    disk: Block\n    bandwidth: 100 Mbps\n    localstorage: Block\n    price_variable: PRICE_PLAY2_PICO\n  - type: PLAY2-NANO\n    core: 2 X86 64bit\n    ram: 4 GB\n    disk: Block\n    bandwidth: 200 Mbps\n    localstorage: Block\n    price_variable: PRICE_PLAY2_PICO\n  - type: PLAY2-MICRO\n    core: 4 X86 64bit\n    ram: 8 GB\n    disk: Block\n    bandwidth: 400 Mbps\n    localstorage: Block\n    price_variable: PRICE_PLAY2_PICO\n\novh_instance_types: &ovhInstancesTypes\n  - type: d2-2\n    core: 1 X86 64bit\n    ram: 2 GB\n    disk: 25 GB NVMe\n    bandwidth: 100 Mbps\n    localstorage: 0 GB\n    price_variable: PRICE_d2_2\n  - type: d2-4\n    core: 2 X86 64bit\n    ram: 4 GB\n    disk: 50 GB NVMe\n    bandwidth: 250 Mbps\n    localstorage: 0 GB\n    price_variable: PRICE_d2_4\n  - type: d2-8\n    core: 4 X86 64bit\n    ram: 8 GB\n    disk: 50 GB NVMe\n    bandwidth: 500 Mbps\n    localstorage: 0 GB\n    price_variable: PRICE_d2_8\n  - type: b2-15\n    core: 4 X86 64bit\n    ram: 15 GB\n    disk: 100 GB NVMe\n    bandwidth: 250 Mbps\n    localstorage: 0 GB\n    price_variable: PRICE_b2_15\n\nproviders:\n  - name: scaleway\n    driver: VoidDriver\n    regions:  \n      - name: fr-par\n        zones: ['1', '2']\n      - name: nl-ams\n        zones: ['1']\n      - name: pl-waw\n        zones: ['1']\n    instance_types: ['DEV1-S', 'DEV1-M', 'DEV1-L', 'DEV1-XL']\n    bucket_types: ['public-read', 'private']\n    bucket_available_regions: ['fr-par', 'nl-ams','pl-waw']\n    registry_types: ['public', 'private']\n    registry_available_regions: ['fr-par', 'nl-ams','pl-waw']\n    instance_configs:\n      - region: fr-par\n        zones:\n          - name: \"1\"\n            instance_types: *scwInstancesTypes\n          - name: \"2\"\n            instance_types: *scwInstancesTypes\n      - region: nl-ams\n        zones:\n          - name: \"1\"\n            instance_types: *scwInstancesTypes\n      - region: pl-waw\n        zones:\n          - name: \"1\"\n            instance_types: *scwInstancesTypes\n  - name: ovh\n    driver: VoidDriver\n    regions:  \n      - name: UK1\n        zones: ['nova']\n      - name: DE1\n        zones: ['nova']\n      - name: GRA11\n        zones: ['nova']\n      - name: SBG5\n        zones: ['nova']\n      - name: WAW1\n        zones: ['nova']\n      - name: BHS5\n        zones: ['nova']\n    instance_types: ['d2-2', 'd2-4', 'd2-8', 'b2-15']\n    bucket_types: ['public-read', 'private']\n    bucket_available_regions: ['BHS5', 'GRA11','SBG5']\n    registry_types: []\n    registry_available_regions: ['GRA11']\n    instance_configs:\n      - region: SBG5\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: GRA11\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: UK1\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: DE1\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: WAW1\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: BHS5\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n\ndns_zones:\n  - name: comwork.cloud\n    driver: VoidDriver\n    provider: void\n  - name: comwork.dev\n    driver: VoidDriver\n    provider: void\n  - name: comwork.info\n    driver: VoidDriver\n    provider: void\n  - name: comwork.ovh\n    driver: VoidDriver\n    provider: void\n  - name: comwork.click\n    driver: VoidDriver\n    provider: void\n\nimages:\n  - WAW1-nova: 96009942-9261-4c23-9ba5-1b5d589b3d4b\n  - GRA11-nova: 00b4ff52-0bdc-479d-8059-cc55b8f7b22d\n  - DE1-nova: 7ce27b30-4227-4e99-9dcc-6b3b6c612b5d\n  - SBG5-nova: 73b5b9f2-1d46-4655-9cfc-edddf48b5c3a\n  - UK1-nova: c177c00a-c448-415c-bb3f-8a694cc3fd53\n  - BHS5-nova: c7765f7c-a2c1-4f7c-8042-b205eee8e2c9\n  - fr-par-1: 6392f986-c3fb-4b2e-8ac5-9d0872161ab0\n  - fr-par-2: 58aaf1f7-b24b-4bb6-83e1-117346eac703\n  - nl-ams-1: 839b0a5d-ef0a-4848-96b8-4432ca688709\n  - pl-waw-1: af5dc0c9-4acc-44ea-895d-7a5cc5c0d9c3\n  - northeurope-1: CentOS-NorthEurope-1\n  - westeurope-1: CentOS-WestEurope-1\n",
+  "out": {
+   "name": {
+    "t": "str",
+    "v": "cloud environments configuration"
+   },
+   "description": {
+    "t": "str",
+    "v": "cloud environments configuration"
+   },
+   "gitlab_public_instances": [
+    {
+     "t": "str",
+     "v": "https://gitlab.com"
+    },
+    {
+     "t": "str",
+     "v": "https://lab.frogg.it"
+    }
+   ],
+   "adapters": {
+    "emails": {
+     "t": "str",
+     "v": "log"
+    },
+    "payments": {
+     "t": "str",
+     "v": "log"
+    },
+    "pubsub": {
+     "t": "str",
+     "v": "log"
+    },
+    "cache": {
+     "t": "str",
+     "v": "log"
+    }
+   },
+   "scw_instance_types": [
+    {
+     "type": {
+      "t": "str",
+      "v": "DEV1-S"
+     },
+     "core": {
+      "t": "str",
+      "v": "2 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "2 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "20 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "200 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "20 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_DEV1_S"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "DEV1-M"
+     },
+     "core": {
+      "t": "str",
+      "v": "3 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "4 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "40 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "300 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "20 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_DEV1_M"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "DEV1-L"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "8 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "80 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "400 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "80 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_DEV1_L"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "DEV1-XL"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "12 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "120 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "500 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "120 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_DEV1_XL"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "PLAY2-PICO"
+     },
+     "core": {
+      "t": "str",
+      "v": "1 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "2 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "Block"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "100 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "Block"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_PLAY2_PICO"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "PLAY2-NANO"
+     },
+     "core": {
+      "t": "str",
+      "v": "2 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "4 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "Block"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "200 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "Block"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_PLAY2_PICO"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "PLAY2-MICRO"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "8 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "Block"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "400 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "Block"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_PLAY2_PICO"
+     }
+    }
+   ],
+   "ovh_instance_types": [
+    {
+     "type": {
+      "t": "str",
+      "v": "d2-2"
+     },
+     "core": {
+      "t": "str",
+      "v": "1 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "2 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "25 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "100 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "0 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_d2_2"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "d2-4"
+     },
+     "core": {
+      "t": "str",
+      "v": "2 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "4 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "50 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "250 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "0 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_d2_4"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "d2-8"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "8 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "50 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "500 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "0 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_d2_8"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "b2-15"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "15 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "100 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "250 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "0 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_b2_15"
+     }
+    }
+   ],
+   "providers": [
+    {
+     "name": {
+      "t": "str",
+      "v": "scaleway"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "regions": [
+      {
+       "name": {
+        "t": "str",
+        "v": "fr-par"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "1"
+        },
+        {
+         "t": "str",
+         "v": "2"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "nl-ams"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "1"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "pl-waw"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "1"
+        }
+       ]
+      }
+     ],
+     "instance_types": [
+      {
+       "t": "str",
+       "v": "DEV1-S"
+      },
+      {
+       "t": "str",
+       "v": "DEV1-M"
+      },
+      {
+       "t": "str",
+       "v": "DEV1-L"
+      },
+      {
+       "t": "str",
+       "v": "DEV1-XL"
+      }
+     ],
+     "bucket_types": [
+      {
+       "t": "str",
+       "v": "public-read"
+      },
+      {
+       "t": "str",
+       "v": "private"
+      }
+     ],
+     "bucket_available_regions": [
+      {
+       "t": "str",
+       "v": "fr-par"
+      },
+      {
+       "t": "str",
+       "v": "nl-ams"
+      },
+      {
+       "t": "str",
+       "v": "pl-waw"
+      }
+     ],
+     "registry_types": [
+      {
+       "t": "str",
+       "v": "public"
+      },
+      {
+       "t": "str",
+       "v": "private"
+      }
+     ],
+     "registry_available_regions": [
+      {
+       "t": "str",
+       "v": "fr-par"
+      },
+      {
+       "t": "str",
+       "v": "nl-ams"
+      },
+      {
+       "t": "str",
+       "v": "pl-waw"
+      }
+     ],
+     "instance_configs": [
+      {
+       "region": {
+        "t": "str",
+        "v": "fr-par"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "1"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-S"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "20 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_S"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-M"
+           },
+           "core": {
+            "t": "str",
+            "v": "3 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "40 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "300 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_M"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-L"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "80 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "80 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_L"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-XL"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "12 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "120 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "120 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_XL"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-PICO"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-NANO"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-MICRO"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          }
+         ]
+        },
+        {
+         "name": {
+          "t": "str",
+          "v": "2"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-S"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "20 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_S"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-M"
+           },
+           "core": {
+            "t": "str",
+            "v": "3 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "40 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "300 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_M"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-L"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "80 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "80 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_L"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-XL"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "12 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "120 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "120 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_XL"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-PICO"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-NANO"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-MICRO"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "nl-ams"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "1"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-S"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "20 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_S"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-M"
+           },
+           "core": {
+            "t": "str",
+            "v": "3 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "40 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "300 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_M"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-L"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "80 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "80 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_L"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-XL"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "12 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "120 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "120 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_XL"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-PICO"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-NANO"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-MICRO"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "pl-waw"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "1"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-S"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "20 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_S"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-M"
+           },
+           "core": {
+            "t": "str",
+            "v": "3 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "40 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "300 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_M"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-L"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "80 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "80 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_L"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-XL"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "12 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "120 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "120 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_XL"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-PICO"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-NANO"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-MICRO"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "ovh"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "regions": [
+      {
+       "name": {
+        "t": "str",
+        "v": "UK1"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "DE1"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "GRA11"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "SBG5"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "WAW1"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "BHS5"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      }
+     ],
+     "instance_types": [
+      {
+       "t": "str",
+       "v": "d2-2"
+      },
+      {
+       "t": "str",
+       "v": "d2-4"
+      },
+      {
+       "t": "str",
+       "v": "d2-8"
+      },
+      {
+       "t": "str",
+       "v": "b2-15"
+      }
+     ],
+     "bucket_types": [
+      {
+       "t": "str",
+       "v": "public-read"
+      },
+      {
+       "t": "str",
+       "v": "private"
+      }
+     ],
+     "bucket_available_regions": [
+      {
+       "t": "str",
+       "v": "BHS5"
+      },
+      {
+       "t": "str",
+       "v": "GRA11"
+      },
+      {
+       "t": "str",
+       "v": "SBG5"
+      }
+     ],
+     "registry_types": [],
+     "registry_available_regions": [
+      {
+       "t": "str",
+       "v": "GRA11"
+      }
+     ],
+     "instance_configs": [
+      {
+       "region": {
+        "t": "str",
+        "v": "SBG5"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "GRA11"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "UK1"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "DE1"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "WAW1"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "BHS5"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dns_zones": [
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.cloud"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.dev"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.info"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.ovh"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.click"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    }
+   ],
+   "images": [
+    {
+     "WAW1-nova": {
+      "t": "str",
+      "v": "96009942-9261-4c23-9ba5-1b5d589b3d4b"
+     }
+    },
+    {
+     "GRA11-nova": {
+      "t": "str",
+      "v": "00b4ff52-0bdc-479d-8059-cc55b8f7b22d"
+     }
+    },
+    {
+     "DE1-nova": {
+      "t": "str",
+      "v": "7ce27b30-4227-4e99-9dcc-6b3b6c612b5d"
+     }
+    },
+    {
+     "SBG5-nova": {
+      "t": "str",
+      "v": "73b5b9f2-1d46-4655-9cfc-edddf48b5c3a"
+     }
+    },
+    {
+     "UK1-nova": {
+      "t": "str",
+      "v": "c177c00a-c448-415c-bb3f-8a694cc3fd53"
+     }
+    },
+    {
+     "BHS5-nova": {
+      "t": "str",
+      "v": "c7765f7c-a2c1-4f7c-8042-b205eee8e2c9"
+     }
+    },
+    {
+     "fr-par-1": {
+      "t": "str",
+      "v": "6392f986-c3fb-4b2e-8ac5-9d0872161ab0"
+     }
+    },
+    {
+     "fr-par-2": {
+      "t": "str",
+      "v": "58aaf1f7-b24b-4bb6-83e1-117346eac703"
+     }
+    },
+    {
+     "nl-ams-1": {
+      "t": "str",
+      "v": "839b0a5d-ef0a-4848-96b8-4432ca688709"
+     }
+    },
+    {
+     "pl-waw-1": {
+      "t": "str",
+      "v": "af5dc0c9-4acc-44ea-895d-7a5cc5c0d9c3"
+     }
+    },
+    {
+     "northeurope-1": {
+      "t": "str",
+      "v": "CentOS-NorthEurope-1"
+     }
+    },
+    {
+     "westeurope-1": {
+      "t": "str",
+      "v": "CentOS-WestEurope-1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "in": "---\nname: cloud environments configuration\ndescription: cloud environments configuration\n\ngitlab_public_instances:\n  - https://gitlab.com\n  - https://lab.frogg.it\n\nadapters:\n  emails: log\n  payments: log\n  pubsub: nats\n  cache: redis\n\nscw_instance_types: &scwInstancesTypes\n  - type: DEV1-S\n    core: 2 X86 64bit\n    ram: 2 GB\n    disk: 20 GB NVMe\n    bandwidth: 200 Mbps\n    localstorage: 20 GB\n    price_variable: PRICE_DEV1_S\n  - type: DEV1-M\n    core: 3 X86 64bit\n    ram: 4 GB\n    disk: 40 GB NVMe\n    bandwidth: 300 Mbps\n    localstorage: 20 GB\n    price_variable: PRICE_DEV1_M\n  - type: DEV1-L\n    core: 4 X86 64bit\n    ram: 8 GB\n    disk: 80 GB NVMe\n    bandwidth: 400 Mbps\n    localstorage: 80 GB\n    price_variable: PRICE_DEV1_L\n  - type: DEV1-XL\n    core: 4 X86 64bit\n    ram: 12 GB\n    disk: 120 GB NVMe\n    bandwidth: 500 Mbps\n    localstorage: 120 GB\n    price_variable: PRICE_DEV1_XL\n  - type: PLAY2-PICO\n    core: 1 X86 64bit\n    ram: 2 GB\n    disk: Block\n    bandwidth: 100 Mbps\n    localstorage: Block\n    price_variable: PRICE_PLAY2_PICO\n  - type: PLAY2-NANO\n    core: 2 X86 64bit\n    ram: 4 GB\n    disk: Block\n    bandwidth: 200 Mbps\n    localstorage: Block\n    price_variable: PRICE_PLAY2_PICO\n  - type: PLAY2-MICRO\n    core: 4 X86 64bit\n    ram: 8 GB\n    disk: Block\n    bandwidth: 400 Mbps\n    localstorage: Block\n    price_variable: PRICE_PLAY2_PICO\n\novh_instance_types: &ovhInstancesTypes\n  - type: d2-2\n    core: 1 X86 64bit\n    ram: 2 GB\n    disk: 25 GB NVMe\n    bandwidth: 100 Mbps\n    localstorage: 0 GB\n    price_variable: PRICE_d2_2\n  - type: d2-4\n    core: 2 X86 64bit\n    ram: 4 GB\n    disk: 50 GB NVMe\n    bandwidth: 250 Mbps\n    localstorage: 0 GB\n    price_variable: PRICE_d2_4\n  - type: d2-8\n    core: 4 X86 64bit\n    ram: 8 GB\n    disk: 50 GB NVMe\n    bandwidth: 500 Mbps\n    localstorage: 0 GB\n    price_variable: PRICE_d2_8\n  - type: b2-15\n    core: 4 X86 64bit\n    ram: 15 GB\n    disk: 100 GB NVMe\n    bandwidth: 250 Mbps\n    localstorage: 0 GB\n    price_variable: PRICE_b2_15\n\nproviders:\n  - name: scaleway\n    driver: VoidDriver\n    regions:  \n      - name: fr-par\n        zones: ['1', '2']\n      - name: nl-ams\n        zones: ['1']\n      - name: pl-waw\n        zones: ['1']\n    instance_types: ['DEV1-S', 'DEV1-M', 'DEV1-L', 'DEV1-XL']\n    bucket_types: ['public-read', 'private']\n    bucket_available_regions: ['fr-par', 'nl-ams','pl-waw']\n    registry_types: ['public', 'private']\n    registry_available_regions: ['fr-par', 'nl-ams','pl-waw']\n    instance_configs:\n      - region: fr-par\n        zones:\n          - name: \"1\"\n            instance_types: *scwInstancesTypes\n          - name: \"2\"\n            instance_types: *scwInstancesTypes\n      - region: nl-ams\n        zones:\n          - name: \"1\"\n            instance_types: *scwInstancesTypes\n      - region: pl-waw\n        zones:\n          - name: \"1\"\n            instance_types: *scwInstancesTypes\n  - name: ovh\n    driver: VoidDriver\n    regions:  \n      - name: UK1\n        zones: ['nova']\n      - name: DE1\n        zones: ['nova']\n      - name: GRA11\n        zones: ['nova']\n      - name: SBG5\n        zones: ['nova']\n      - name: WAW1\n        zones: ['nova']\n      - name: BHS5\n        zones: ['nova']\n    instance_types: ['d2-2', 'd2-4', 'd2-8', 'b2-15']\n    bucket_types: ['public-read', 'private']\n    bucket_available_regions: ['BHS5', 'GRA11','SBG5']\n    registry_types: []\n    registry_available_regions: ['GRA11']\n    instance_configs:\n      - region: SBG5\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: GRA11\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: UK1\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: DE1\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: WAW1\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n      - region: BHS5\n        zones:\n          - name: nova\n            instance_types: *ovhInstancesTypes\n\ndns_zones:\n  - name: comwork.cloud\n    driver: VoidDriver\n    provider: void\n  - name: comwork.dev\n    driver: VoidDriver\n    provider: void\n  - name: comwork.info\n    driver: VoidDriver\n    provider: void\n  - name: comwork.ovh\n    driver: VoidDriver\n    provider: void\n  - name: comwork.click\n    driver: VoidDriver\n    provider: void\n\nimages:\n  - WAW1-nova: 96009942-9261-4c23-9ba5-1b5d589b3d4b\n  - GRA11-nova: 00b4ff52-0bdc-479d-8059-cc55b8f7b22d\n  - DE1-nova: 7ce27b30-4227-4e99-9dcc-6b3b6c612b5d\n  - SBG5-nova: 73b5b9f2-1d46-4655-9cfc-edddf48b5c3a\n  - UK1-nova: c177c00a-c448-415c-bb3f-8a694cc3fd53\n  - BHS5-nova: c7765f7c-a2c1-4f7c-8042-b205eee8e2c9\n  - fr-par-1: 6392f986-c3fb-4b2e-8ac5-9d0872161ab0\n  - fr-par-2: 58aaf1f7-b24b-4bb6-83e1-117346eac703\n  - nl-ams-1: 839b0a5d-ef0a-4848-96b8-4432ca688709\n  - pl-waw-1: af5dc0c9-4acc-44ea-895d-7a5cc5c0d9c3\n  - northeurope-1: CentOS-NorthEurope-1\n  - westeurope-1: CentOS-WestEurope-1\n",
+  "out": {
+   "name": {
+    "t": "str",
+    "v": "cloud environments configuration"
+   },
+   "description": {
+    "t": "str",
+    "v": "cloud environments configuration"
+   },
+   "gitlab_public_instances": [
+    {
+     "t": "str",
+     "v": "https://gitlab.com"
+    },
+    {
+     "t": "str",
+     "v": "https://lab.frogg.it"
+    }
+   ],
+   "adapters": {
+    "emails": {
+     "t": "str",
+     "v": "log"
+    },
+    "payments": {
+     "t": "str",
+     "v": "log"
+    },
+    "pubsub": {
+     "t": "str",
+     "v": "nats"
+    },
+    "cache": {
+     "t": "str",
+     "v": "redis"
+    }
+   },
+   "scw_instance_types": [
+    {
+     "type": {
+      "t": "str",
+      "v": "DEV1-S"
+     },
+     "core": {
+      "t": "str",
+      "v": "2 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "2 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "20 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "200 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "20 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_DEV1_S"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "DEV1-M"
+     },
+     "core": {
+      "t": "str",
+      "v": "3 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "4 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "40 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "300 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "20 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_DEV1_M"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "DEV1-L"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "8 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "80 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "400 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "80 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_DEV1_L"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "DEV1-XL"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "12 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "120 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "500 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "120 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_DEV1_XL"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "PLAY2-PICO"
+     },
+     "core": {
+      "t": "str",
+      "v": "1 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "2 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "Block"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "100 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "Block"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_PLAY2_PICO"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "PLAY2-NANO"
+     },
+     "core": {
+      "t": "str",
+      "v": "2 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "4 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "Block"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "200 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "Block"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_PLAY2_PICO"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "PLAY2-MICRO"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "8 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "Block"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "400 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "Block"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_PLAY2_PICO"
+     }
+    }
+   ],
+   "ovh_instance_types": [
+    {
+     "type": {
+      "t": "str",
+      "v": "d2-2"
+     },
+     "core": {
+      "t": "str",
+      "v": "1 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "2 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "25 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "100 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "0 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_d2_2"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "d2-4"
+     },
+     "core": {
+      "t": "str",
+      "v": "2 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "4 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "50 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "250 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "0 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_d2_4"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "d2-8"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "8 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "50 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "500 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "0 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_d2_8"
+     }
+    },
+    {
+     "type": {
+      "t": "str",
+      "v": "b2-15"
+     },
+     "core": {
+      "t": "str",
+      "v": "4 X86 64bit"
+     },
+     "ram": {
+      "t": "str",
+      "v": "15 GB"
+     },
+     "disk": {
+      "t": "str",
+      "v": "100 GB NVMe"
+     },
+     "bandwidth": {
+      "t": "str",
+      "v": "250 Mbps"
+     },
+     "localstorage": {
+      "t": "str",
+      "v": "0 GB"
+     },
+     "price_variable": {
+      "t": "str",
+      "v": "PRICE_b2_15"
+     }
+    }
+   ],
+   "providers": [
+    {
+     "name": {
+      "t": "str",
+      "v": "scaleway"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "regions": [
+      {
+       "name": {
+        "t": "str",
+        "v": "fr-par"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "1"
+        },
+        {
+         "t": "str",
+         "v": "2"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "nl-ams"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "1"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "pl-waw"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "1"
+        }
+       ]
+      }
+     ],
+     "instance_types": [
+      {
+       "t": "str",
+       "v": "DEV1-S"
+      },
+      {
+       "t": "str",
+       "v": "DEV1-M"
+      },
+      {
+       "t": "str",
+       "v": "DEV1-L"
+      },
+      {
+       "t": "str",
+       "v": "DEV1-XL"
+      }
+     ],
+     "bucket_types": [
+      {
+       "t": "str",
+       "v": "public-read"
+      },
+      {
+       "t": "str",
+       "v": "private"
+      }
+     ],
+     "bucket_available_regions": [
+      {
+       "t": "str",
+       "v": "fr-par"
+      },
+      {
+       "t": "str",
+       "v": "nl-ams"
+      },
+      {
+       "t": "str",
+       "v": "pl-waw"
+      }
+     ],
+     "registry_types": [
+      {
+       "t": "str",
+       "v": "public"
+      },
+      {
+       "t": "str",
+       "v": "private"
+      }
+     ],
+     "registry_available_regions": [
+      {
+       "t": "str",
+       "v": "fr-par"
+      },
+      {
+       "t": "str",
+       "v": "nl-ams"
+      },
+      {
+       "t": "str",
+       "v": "pl-waw"
+      }
+     ],
+     "instance_configs": [
+      {
+       "region": {
+        "t": "str",
+        "v": "fr-par"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "1"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-S"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "20 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_S"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-M"
+           },
+           "core": {
+            "t": "str",
+            "v": "3 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "40 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "300 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_M"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-L"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "80 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "80 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_L"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-XL"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "12 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "120 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "120 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_XL"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-PICO"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-NANO"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-MICRO"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          }
+         ]
+        },
+        {
+         "name": {
+          "t": "str",
+          "v": "2"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-S"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "20 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_S"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-M"
+           },
+           "core": {
+            "t": "str",
+            "v": "3 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "40 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "300 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_M"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-L"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "80 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "80 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_L"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-XL"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "12 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "120 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "120 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_XL"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-PICO"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-NANO"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-MICRO"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "nl-ams"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "1"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-S"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "20 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_S"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-M"
+           },
+           "core": {
+            "t": "str",
+            "v": "3 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "40 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "300 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_M"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-L"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "80 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "80 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_L"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-XL"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "12 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "120 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "120 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_XL"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-PICO"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-NANO"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-MICRO"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "pl-waw"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "1"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-S"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "20 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_S"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-M"
+           },
+           "core": {
+            "t": "str",
+            "v": "3 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "40 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "300 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "20 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_M"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-L"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "80 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "80 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_L"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "DEV1-XL"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "12 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "120 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "120 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_DEV1_XL"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-PICO"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-NANO"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "200 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "PLAY2-MICRO"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "Block"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "400 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "Block"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_PLAY2_PICO"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "ovh"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "regions": [
+      {
+       "name": {
+        "t": "str",
+        "v": "UK1"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "DE1"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "GRA11"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "SBG5"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "WAW1"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      },
+      {
+       "name": {
+        "t": "str",
+        "v": "BHS5"
+       },
+       "zones": [
+        {
+         "t": "str",
+         "v": "nova"
+        }
+       ]
+      }
+     ],
+     "instance_types": [
+      {
+       "t": "str",
+       "v": "d2-2"
+      },
+      {
+       "t": "str",
+       "v": "d2-4"
+      },
+      {
+       "t": "str",
+       "v": "d2-8"
+      },
+      {
+       "t": "str",
+       "v": "b2-15"
+      }
+     ],
+     "bucket_types": [
+      {
+       "t": "str",
+       "v": "public-read"
+      },
+      {
+       "t": "str",
+       "v": "private"
+      }
+     ],
+     "bucket_available_regions": [
+      {
+       "t": "str",
+       "v": "BHS5"
+      },
+      {
+       "t": "str",
+       "v": "GRA11"
+      },
+      {
+       "t": "str",
+       "v": "SBG5"
+      }
+     ],
+     "registry_types": [],
+     "registry_available_regions": [
+      {
+       "t": "str",
+       "v": "GRA11"
+      }
+     ],
+     "instance_configs": [
+      {
+       "region": {
+        "t": "str",
+        "v": "SBG5"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "GRA11"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "UK1"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "DE1"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "WAW1"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "region": {
+        "t": "str",
+        "v": "BHS5"
+       },
+       "zones": [
+        {
+         "name": {
+          "t": "str",
+          "v": "nova"
+         },
+         "instance_types": [
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-2"
+           },
+           "core": {
+            "t": "str",
+            "v": "1 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "2 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "25 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "100 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_2"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-4"
+           },
+           "core": {
+            "t": "str",
+            "v": "2 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "4 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_4"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "d2-8"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "8 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "50 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "500 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_d2_8"
+           }
+          },
+          {
+           "type": {
+            "t": "str",
+            "v": "b2-15"
+           },
+           "core": {
+            "t": "str",
+            "v": "4 X86 64bit"
+           },
+           "ram": {
+            "t": "str",
+            "v": "15 GB"
+           },
+           "disk": {
+            "t": "str",
+            "v": "100 GB NVMe"
+           },
+           "bandwidth": {
+            "t": "str",
+            "v": "250 Mbps"
+           },
+           "localstorage": {
+            "t": "str",
+            "v": "0 GB"
+           },
+           "price_variable": {
+            "t": "str",
+            "v": "PRICE_b2_15"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "dns_zones": [
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.cloud"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.dev"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.info"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.ovh"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    },
+    {
+     "name": {
+      "t": "str",
+      "v": "comwork.click"
+     },
+     "driver": {
+      "t": "str",
+      "v": "VoidDriver"
+     },
+     "provider": {
+      "t": "str",
+      "v": "void"
+     }
+    }
+   ],
+   "images": [
+    {
+     "WAW1-nova": {
+      "t": "str",
+      "v": "96009942-9261-4c23-9ba5-1b5d589b3d4b"
+     }
+    },
+    {
+     "GRA11-nova": {
+      "t": "str",
+      "v": "00b4ff52-0bdc-479d-8059-cc55b8f7b22d"
+     }
+    },
+    {
+     "DE1-nova": {
+      "t": "str",
+      "v": "7ce27b30-4227-4e99-9dcc-6b3b6c612b5d"
+     }
+    },
+    {
+     "SBG5-nova": {
+      "t": "str",
+      "v": "73b5b9f2-1d46-4655-9cfc-edddf48b5c3a"
+     }
+    },
+    {
+     "UK1-nova": {
+      "t": "str",
+      "v": "c177c00a-c448-415c-bb3f-8a694cc3fd53"
+     }
+    },
+    {
+     "BHS5-nova": {
+      "t": "str",
+      "v": "c7765f7c-a2c1-4f7c-8042-b205eee8e2c9"
+     }
+    },
+    {
+     "fr-par-1": {
+      "t": "str",
+      "v": "6392f986-c3fb-4b2e-8ac5-9d0872161ab0"
+     }
+    },
+    {
+     "fr-par-2": {
+      "t": "str",
+      "v": "58aaf1f7-b24b-4bb6-83e1-117346eac703"
+     }
+    },
+    {
+     "nl-ams-1": {
+      "t": "str",
+      "v": "839b0a5d-ef0a-4848-96b8-4432ca688709"
+     }
+    },
+    {
+     "pl-waw-1": {
+      "t": "str",
+      "v": "af5dc0c9-4acc-44ea-895d-7a5cc5c0d9c3"
+     }
+    },
+    {
+     "northeurope-1": {
+      "t": "str",
+      "v": "CentOS-NorthEurope-1"
+     }
+    },
+    {
+     "westeurope-1": {
+      "t": "str",
+      "v": "CentOS-WestEurope-1"
+     }
+    }
+   ]
+  }
+ }
+]

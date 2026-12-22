@@ -1,0 +1,31 @@
+# the corner cases of the filter of the types: disabled without a price, false, "false"...
+providers:
+  - name: edge
+    driver: ScalewayStrategy
+    instance_configs:
+      - region: r1
+        zones:
+          - name: 1
+            instance_types: [{type: free, price_variable: EDGE_UNSET}, {type: paid, price_variable: EDGE_PRICE}]
+          - name: "2"
+            instance_types: [{type: "off", disabled: true, price_variable: EDGE_PRICE}]
+          - name: b
+            instance_types:
+              - {type: on-unset, disabled: false, price_variable: EDGE_UNSET}
+              - {type: on-empty, disabled: false, price_variable: EDGE_EMPTY}
+              - {type: on-paid, disabled: false, price_variable: EDGE_PRICE}
+              - {type: str-false, disabled: "false", price_variable: EDGE_PRICE}
+              - {type: null-paid, disabled: null, price_variable: EDGE_PRICE}
+              - {type: empty, price_variable: EDGE_EMPTY}
+              - {type: zero, price_variable: EDGE_ZERO}
+      - region: r2
+        zones: [{name: 1, instance_types: [{type: "off", disabled: true}]}]
+      - region: r1
+        zones: [{name: "2", instance_types: [{type: shadowed, price_variable: EDGE_PRICE}]}, {name: b, instance_types: []}]
+  - {name: nodriver, driver: "", strategy: OvhStrategy, instance_configs: []}
+  - {name: missing, driver: null}
+dns_zones:
+  - {name: a.io, driver: CloudflareDriver, zone_id: z1}
+  - {name: b.io, driver: ScalewayDriver}
+  - {name: c.io, driver: CloudflareDriver}
+  - {name: d.io, driver: OvhDriver}
