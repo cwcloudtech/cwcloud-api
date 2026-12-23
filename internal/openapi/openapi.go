@@ -67,6 +67,21 @@ const swagger = `
     </div>
     <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
     <script>
+    // Keeps the endpoints whose section, method, path or summary has every word, whatever
+    // the case. A word of one or two letters is only looked for at the beginning of the
+    // others: "ai" finds the AI section, not the emails.
+    const opsFilter = (sections, phrase) => {
+        const words = phrase.toLowerCase().split(/\s+/).filter(Boolean)
+        const has = (text, word) => word.length > 2
+            ? text.includes(word)
+            : text.split(/[^\p{L}\p{N}]+/u).some((w) => w.startsWith(word))
+        return sections
+            .map((section, name) => section.update("operations", (operations) => operations.filter((o) => {
+                const text = [name, o.get("method"), o.get("path"), o.getIn(["operation", "summary"])].join(" ").toLowerCase()
+                return words.every((word) => has(text, word))
+            })))
+            .filter((section) => section.get("operations").size > 0)
+    }
     const ui = SwaggerUIBundle({
         url: '/openapi.json',
         dom_id: "#swagger-ui",
@@ -75,6 +90,12 @@ const swagger = `
         showExtensions: true,
         showCommonExtensions: true,
         persistAuthorization: true,
+        filter: true,
+        plugins: [{ fn: { opsFilter } }],
+        onComplete: () => {
+            const search = document.querySelector(".operation-filter-input")
+            if (search) search.placeholder = "Filter by section or endpoint"
+        },
         presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset],
     })
     </script>
