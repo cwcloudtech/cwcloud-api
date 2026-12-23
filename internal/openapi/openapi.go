@@ -61,6 +61,10 @@ const swagger = `
     <link type="text/css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
     <link rel="shortcut icon" href="/favicon.ico">
     <title>{title} - Swagger UI</title>
+    <style>
+    /* Swagger UI limits every field to 175px on a narrow window. */
+    .swagger-ui .filter .operation-filter-input { max-width: none }
+    </style>
     </head>
     <body>
     <div id="swagger-ui">
