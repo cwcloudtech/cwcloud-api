@@ -31,6 +31,7 @@ func Routes() []web.Route {
 		{Method: "GET", Path: "/admin/support/{ticket_id}", Guards: []web.Guard{web.Admin}, Span: "adm-support", Counter: countAdmSupport, Handler: adminSupportGetSupportTicketById},
 		{Method: "POST", Path: "/admin/support", Guards: []web.Guard{web.Admin}, Span: "adm-support", Counter: countAdmSupport, Handler: adminSupportAddTicket},
 		{Method: "POST", Path: "/admin/support/{ticket_id}", Guards: []web.Guard{web.Admin}, Span: "adm-support", Counter: countAdmSupport, Action: "reply", Handler: adminSupportReplySupportTicketById},
+		{Method: "POST", Path: "/admin/support/{ticket_id}/issue", Guards: []web.Guard{web.Admin}, Span: "adm-support", Counter: countAdmSupport, Action: "issue", Handler: adminSupportTicketIssue},
 		{Method: "DELETE", Path: "/admin/support/{ticket_id}/reply/{reply_id}", Guards: []web.Guard{web.Admin}, Span: "adm-support", Counter: countAdmSupport, Handler: adminSupportDeleteReplySupportTicketById},
 		{Method: "PATCH", Path: "/admin/support/{ticket_id}", Guards: []web.Guard{web.Admin}, Span: "adm-support", Counter: countAdmSupport, Handler: adminSupportUpdateSupportTicketById},
 		{Method: "PATCH", Path: "/admin/support/{ticket_id}/reply/{reply_id}", Guards: []web.Guard{web.Admin}, Span: "adm-support", Counter: countAdmSupport, Handler: adminSupportUpdateReplySupportTicketById},

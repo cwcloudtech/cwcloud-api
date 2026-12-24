@@ -4,11 +4,13 @@ package support
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"regexp"
 	"strings"
 	"unicode"
 
 	"cwcloud-api/internal/db"
+	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/gitlab"
 	"cwcloud-api/internal/logger"
 	"cwcloud-api/internal/mail"
@@ -58,6 +60,11 @@ func Open(ctx context.Context, t *models.SupportTicket, email string) error {
 	if err := db.Insert(ctx, t); err != nil {
 		return err
 	}
+	return openIssue(ctx, t, email)
+}
+
+// openIssue opens the GitLab issue of a ticket, and links it to the ticket.
+func openIssue(ctx context.Context, t *models.SupportTicket, email string) error {
 	issue, err := gitlab.AddIssue(ctx, t.ID, email, py.Val(t.Subject), py.Val(t.Message), py.Val(t.Severity), py.Val(t.SelectedProduct))
 	if err != nil || issue == nil {
 		return err
@@ -65,6 +72,45 @@ func Open(ctx context.Context, t *models.SupportTicket, email string) error {
 	t.GitlabIssueID = issue
 	_, err = db.Update[models.SupportTicket](ctx, py.Dict{"gitlab_issue_id": *issue}, "WHERE id = $1", t.ID)
 	return err
+}
+
+// Issue is the page of the GitLab issue of a ticket. The issue is opened again, under a new
+// number, when the ticket has none or when GitLab doesn't have it anymore.
+func Issue(ctx context.Context, t *models.SupportTicket) (url string, created bool, err error) {
+	if t.GitlabIssueID != nil {
+		if url, err = gitlab.IssueURL(ctx, *t.GitlabIssueID); err != nil || url != "" {
+			return url, false, err
+		}
+	}
+	email := ""
+	if t.UserID != nil {
+		user, err := web.UserByID(ctx, *t.UserID)
+		if err != nil {
+			return "", false, err
+		}
+		if user != nil {
+			email = py.Val(user.Email)
+		}
+	}
+	former := t.GitlabIssueID
+	t.GitlabIssueID = nil
+	if err := openIssue(ctx, t, email); err != nil {
+		return "", false, err
+	}
+	if t.GitlabIssueID == nil {
+		return "", false, errs.New(http.StatusBadRequest, "gitlab_issue_unavailable", "the gitlab issue can't be created")
+	}
+	logger.Infof(ctx, "[Support] the gitlab issue of the support ticket #%d is created again: %s -> %d", t.ID, py.Str(former), *t.GitlabIssueID)
+	if py.Val(t.Status) == "closed" {
+		if err := gitlab.CloseIssue(ctx, t.GitlabIssueID); err != nil {
+			return "", false, err
+		}
+	}
+	url, err = gitlab.IssueURL(ctx, *t.GitlabIssueID)
+	if err == nil && url == "" {
+		err = errs.New(http.StatusBadRequest, "gitlab_issue_unavailable", "the gitlab issue can't be read")
+	}
+	return url, true, err
 }
 
 // OpenContactFormTicket opens a ticket for a request sent through a contact form the

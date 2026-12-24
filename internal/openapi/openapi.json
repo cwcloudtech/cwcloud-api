@@ -13665,6 +13665,56 @@
         }
       }
     },
+    "/v1/admin/support/{ticket_id}/issue": {
+      "post": {
+        "tags": [
+          "Admin Support Tickets"
+        ],
+        "summary": "Open Support Ticket Issue",
+        "description": "Administrators: answers the page of the GitLab issue of a ticket (`url`). The issue is opened again when the ticket has none or when GitLab doesn't have it anymore: `created` is then true and `gitlab_issue_id` is the new one.",
+        "operationId": "open_support_ticket_issue_v1_admin_support__ticket_id__issue_post",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticket Id"
+            },
+            "description": "ID of the support ticket."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/support/{ticket_id}/reply/{reply_id}": {
       "delete": {
         "tags": [

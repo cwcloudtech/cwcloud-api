@@ -64,6 +64,19 @@ func adminSupportGetSupportTicketById(c *web.Ctx) web.Response {
 	return conversation(c, t)
 }
 
+// adminSupportTicketIssue answers the page of the GitLab issue, opened again when missing.
+func adminSupportTicketIssue(c *web.Ctx) web.Response {
+	t, refused := adminTicket(c, "invalid_ticket_id", "ticket_not_found")
+	if refused != nil {
+		return *refused
+	}
+	url, created, err := support.Issue(c.Context(), t)
+	if err != nil {
+		return c.Err(err)
+	}
+	return web.OK(py.Dict{"status": "ok", "url": url, "gitlab_issue_id": t.GitlabIssueID, "created": created})
+}
+
 func removeSupportTicketById(c *web.Ctx) web.Response {
 	ctx := c.Context()
 	t, refused := adminTicket(c, "invalid_ticket_id", "")

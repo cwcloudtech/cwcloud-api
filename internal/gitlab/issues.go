@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 
+	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/logger"
 	"cwcloud-api/internal/py"
 )
@@ -92,6 +93,35 @@ func AddIssue(ctx context.Context, ticketID int64, userEmail, title, description
 	}
 	id, _ := py.Int(issue["iid"])
 	return &id, nil
+}
+
+// IssueURL is the page of an issue, empty when the issue doesn't exist. Only a 404 tells
+// so: with any other failure, the issue may still be there.
+func IssueURL(ctx context.Context, issueID int64) (string, error) {
+	if py.IsDisabled(issuesProject) {
+		return "", errs.New(http.StatusBadRequest, "gitlab_issues_disabled", "the gitlab issues of the support aren't configured")
+	}
+	if err := checkURL(ctx, URL); err != nil {
+		return "", err
+	}
+	a, err := issues(ctx, http.MethodGet, "/issues/"+py.Str(issueID), nil)
+	if err != nil {
+		return "", err
+	}
+	if a.status == http.StatusNotFound {
+		return "", nil
+	}
+	if a.status == http.StatusOK {
+		issue, err := a.dict()
+		if err != nil {
+			return "", err
+		}
+		if url := py.AsStr(issue["web_url"]); url != "" {
+			return url, nil
+		}
+	}
+	logger.Warnf(ctx, "[gitlab_issue_url] the issue #%d can't be read: status = %d", issueID, a.status)
+	return "", errs.New(http.StatusBadRequest, "gitlab_issue_unavailable", "the gitlab issue can't be read")
 }
 
 // AddIssueComment, CloseIssue and ReopenIssue follow the ticket.

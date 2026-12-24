@@ -4,10 +4,14 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
 	"cwcloud-api/internal/cid"
+	"cwcloud-api/internal/config"
+	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
 )
@@ -66,5 +70,43 @@ func TestInjectCredentials(t *testing.T) {
 	got := []string{InjectCredentials("https://h/g/p.git", "u", "t"), InjectCredentials("nothing", "u", "t")}
 	if !slices.Equal(got, []string{"https://u:t@h/g/p.git", "nothing"}) {
 		t.Error(got)
+	}
+}
+
+// A ticket gets a new issue only when GitLab says that its issue doesn't exist.
+func TestIssueURL(t *testing.T) {
+	defer func(url, token, project, root string) {
+		URL, Token, issuesProject, config.RootDir = url, token, project, root
+	}(URL, Token, issuesProject, config.RootDir)
+	config.RootDir = t.TempDir()
+	if err := os.WriteFile(filepath.Join(config.RootDir, "cloud_environments.yml"), []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	host, _ := fake(t, map[string]string{
+		"GET /api/v4/projects/9/issues/1": `{"iid": 1, "web_url": "https://h/g/p/-/issues/1"}`,
+		"GET /api/v4/projects/9/issues/2": `{"iid": 2}`,
+	})
+	for _, c := range []struct {
+		id           int64
+		token, proj  string
+		want, failed string
+	}{
+		{1, "t", "9", "https://h/g/p/-/issues/1", ""},
+		{404, "t", "9", "", ""},
+		{2, "t", "9", "", "gitlab_issue_unavailable"},
+		{404, "old", "9", "", "gitlab_issue_unavailable"},
+		{1, "t", "", "", "gitlab_issues_disabled"},
+	} {
+		URL, Token, issuesProject = host, c.token, c.proj
+		url, err := IssueURL(cid.Background(), c.id)
+		code := ""
+		if e, ok := errs.As(err); ok {
+			code = e.I18n
+		} else if err != nil {
+			t.Fatal(err)
+		}
+		if url != c.want || code != c.failed {
+			t.Errorf("%+v: %q %q", c, url, code)
+		}
 	}
 }
