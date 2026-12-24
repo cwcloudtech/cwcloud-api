@@ -139,7 +139,10 @@ func AddIssueComment(ctx context.Context, issueID any, userEmail, message string
 	return err
 }
 
-// CloseIssue closes the issue.
+// ErrNoIssue is the error of ReopenIssue when GitLab doesn't have the issue anymore.
+var ErrNoIssue = errors.New("the gitlab issue doesn't exist")
+
+// CloseIssue closes the issue. There's nothing to close when it doesn't exist anymore.
 func CloseIssue(ctx context.Context, issueID any) error {
 	if err := checkURL(ctx, URL); err != nil {
 		return err
@@ -147,7 +150,12 @@ func CloseIssue(ctx context.Context, issueID any) error {
 	if py.IsDisabled(issuesProject) || py.IsEmpty(issueID) {
 		return nil
 	}
-	return changeIssue(ctx, "close_gitlab_issue", issueID, "close")
+	err := changeIssue(ctx, "close_gitlab_issue", issueID, "close")
+	if errors.Is(err, ErrNoIssue) {
+		logger.Warnf(ctx, "[close_gitlab_issue] the issue #%s doesn't exist", py.Str(issueID))
+		return nil
+	}
+	return err
 }
 
 // ReopenIssue opens it again.
@@ -167,6 +175,9 @@ func changeIssue(ctx context.Context, name string, issueID any, event string, la
 	a, err := issues(ctx, http.MethodGet, path, nil)
 	if err != nil {
 		return err
+	}
+	if a.status == http.StatusNotFound {
+		return ErrNoIssue
 	}
 	issue, err := a.dict()
 	if err != nil {

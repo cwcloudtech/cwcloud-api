@@ -116,7 +116,7 @@ func adminSupportReplySupportTicketById(c *web.Ctx) web.Response {
 	case status == "closed":
 		err = gitlab.CloseIssue(ctx, t.GitlabIssueID)
 	case py.Val(t.Status) == "closed":
-		err = gitlab.ReopenIssue(ctx, t.GitlabIssueID)
+		err = support.ReopenIssue(ctx, t)
 	}
 	if err != nil {
 		return c.Err(err)

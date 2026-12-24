@@ -1,6 +1,7 @@
 package gitlab
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -70,6 +71,37 @@ func TestInjectCredentials(t *testing.T) {
 	got := []string{InjectCredentials("https://h/g/p.git", "u", "t"), InjectCredentials("nothing", "u", "t")}
 	if !slices.Equal(got, []string{"https://u:t@h/g/p.git", "nothing"}) {
 		t.Error(got)
+	}
+}
+
+// A missing issue doesn't prevent a ticket from being closed, unlike a refused token.
+func TestCloseIssue(t *testing.T) {
+	defer func(url, token, project, root string) {
+		URL, Token, issuesProject, config.RootDir = url, token, project, root
+	}(URL, Token, issuesProject, config.RootDir)
+	config.RootDir = t.TempDir()
+	if err := os.WriteFile(filepath.Join(config.RootDir, "cloud_environments.yml"), []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	host, calls := fake(t, map[string]string{
+		"GET /api/v4/projects/9/issues/1": `{"labels": ["support", "todo"]}`, "PUT /api/v4/projects/9/issues/1": `{}`,
+	})
+	URL, Token, issuesProject = host, "t", "9"
+	if err := CloseIssue(cid.Background(), 1); err != nil {
+		t.Error(err)
+	}
+	if got, want := (*calls)[len(*calls)-1], `PUT /api/v4/projects/9/issues/1 t {"state_event": "close", "labels": ["support"]}`; got != want {
+		t.Errorf("got %s, want %s", got, want)
+	}
+	if err := CloseIssue(cid.Background(), 404); err != nil {
+		t.Error(err)
+	}
+	if err := ReopenIssue(cid.Background(), 404); !errors.Is(err, ErrNoIssue) {
+		t.Errorf("reopen: %v", err)
+	}
+	Token = "old"
+	if err := CloseIssue(cid.Background(), 404); err == nil || errors.Is(err, ErrNoIssue) {
+		t.Errorf("refused token: %v", err)
 	}
 }
 
