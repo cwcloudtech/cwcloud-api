@@ -385,6 +385,27 @@ func updateInstanceTypeById(c *web.Ctx) web.Response {
 	})
 }
 
+// forceInstanceActive only changes the database: it unlocks an instance which stays
+// "starting" because its machine never reported the end of its first boot.
+func forceInstanceActive(c *web.Ctx) web.Response {
+	i, refused := anyInstance(c)
+	if refused != nil {
+		return *refused
+	}
+	changed, err := db.Update[models.Instance](c.Context(), py.Dict{"status": "active", "modification_date": py.NowISO()}, "WHERE id = $1 AND status = 'starting'", i.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if changed == 0 {
+		return c.KO(400, "The instance isn't starting", "instance_not_starting")
+	}
+	logger.Infof(c.Context(), "[admin_force_instance_active] instance #%d (%s) starting -> active by %s", i.ID, py.Str(i.Name), py.Val(c.User.Email))
+	return web.OK(py.Dict{
+		"status": "ok", "message": "instance successfully activated", "i18n_code": "instance_activated",
+		"id": i.ID, "name": i.Name, "instance_status": "active",
+	})
+}
+
 // checkType returns the type of the machine: the first one of the zone by default.
 func checkType(c *web.Ctx, asked string) (string, *web.Response) {
 	types, err := provider.AvailableInstanceTypes(c.Str("provider"), c.Str("region"), c.Str("zone"))

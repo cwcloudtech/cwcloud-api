@@ -106,6 +106,7 @@ func Routes() []web.Route {
 		{Method: "DELETE", Path: "/admin/instance/{instance_id}", Guards: []web.Guard{web.Admin}, Span: "adm-instance", Counter: countAdmInstance, Handler: deleteInstanceById},
 		{Method: "PATCH", Path: "/admin/instance/{instance_id}", Guards: []web.Guard{web.Admin}, Span: "adm-instance", Counter: countAdmInstance, Handler: adminInstanceUpdateInstanceById},
 		{Method: "PATCH", Path: "/admin/instance/{instance_id}/type", Guards: []web.Guard{web.Admin}, Span: "adm-instance", Counter: countAdmInstance, Handler: updateInstanceTypeById},
+		{Method: "POST", Path: "/admin/instance/{instance_id}/activate", Guards: []web.Guard{web.Admin}, Span: "adm-instance", Counter: countAdmInstance, Action: "activate", Handler: forceInstanceActive},
 		{Method: "GET", Path: "/admin/instance/{provider}/{region}/all", Guards: []web.Guard{web.Admin}, Span: "adm-instance", Counter: countAdmInstance, Action: "all", Handler: adminInstanceGetAllInstances},
 		{Method: "GET", Path: "/admin/instance/{provider}/{region}/{user_id}", Guards: []web.Guard{web.Admin}, Span: "adm-instance", Counter: countAdmInstance, Action: "byuser", Handler: getUserInstances},
 

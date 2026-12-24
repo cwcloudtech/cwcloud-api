@@ -10157,6 +10157,56 @@
         }
       }
     },
+    "/v1/admin/instance/{instance_id}/activate": {
+      "post": {
+        "tags": [
+          "Admin Instance"
+        ],
+        "summary": "Force Instance Active",
+        "description": "Administrators: sets a starting instance as active in the database only; the machine isn't checked nor changed. 400 when the instance isn't starting.",
+        "operationId": "force_instance_active_v1_admin_instance__instance_id__activate_post",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Instance Id"
+            },
+            "description": "ID (number) of the instance."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/instance/{instance_id}/type": {
       "patch": {
         "tags": [
