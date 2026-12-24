@@ -68,7 +68,8 @@ func (p *Provision) run(ctx context.Context) error {
 	}
 	zone, password := py.Val(p.Instance.RootDNSZone), util.RandomBytes(20)
 	if err := p.setupAnsible(ctx, util.RandomBytes(20), password); err != nil {
-		return err
+		// no machine is created: the instance doesn't stay "starting", its name can be used again
+		return errors.Join(err, set[models.Instance](ctx, p.Instance.ID, py.Dict{"status": "deleted"}))
 	}
 	name, repo := p.Gitlab["name"], p.Gitlab["http_url_to_repo"]
 	if name == nil || repo == nil {
@@ -233,8 +234,8 @@ func checkWorkDir(root, project string) error {
 	return nil
 }
 
-// runScript logs the outcome of the script, whose failure doesn't stop the creation of
-// the machine. The secrets are masked: the logs may be sent to a chat.
+// runScript logs the outcome of the script. The error of a script which failed is the
+// last line it wrote. The secrets are masked: the logs may be sent to a chat.
 func runScript(ctx context.Context, dir string, args []string, secrets ...string) error {
 	pairs := []string{}
 	for _, s := range secrets {
@@ -256,6 +257,11 @@ func runScript(ctx context.Context, dir string, args []string, secrets ...string
 		logger.Errorf(ctx, "[exec_bash_cmd] An unexpected error occurred: %v", err)
 		return err
 	}
-	logger.Infof(ctx, "[exec_bash_cmd] status = %d, stdout = %s, stderr = %s", cmd.ProcessState.ExitCode(), mask.Replace(stdout.String()), mask.Replace(stderr.String()))
+	failure := mask.Replace(stderr.String())
+	logger.Infof(ctx, "[exec_bash_cmd] status = %d, stdout = %s, stderr = %s", cmd.ProcessState.ExitCode(), mask.Replace(stdout.String()), failure)
+	if err != nil {
+		failure = strings.TrimSpace(failure)
+		return fmt.Errorf("the playbook of the instance can't be made (%w): %s", err, failure[strings.LastIndexByte(failure, '\n')+1:])
+	}
 	return nil
 }

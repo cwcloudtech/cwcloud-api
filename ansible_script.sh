@@ -1,5 +1,23 @@
 #!/usr/bin/env bash
 
+# A step which fails stops everything: the next ones delete files in the current directory,
+# and a machine can't be installed without its environment file.
+die() {
+    log_msg "ERROR" "${1}" >&2
+    exit 1
+}
+
+# the files of infra-playbook hold the passwords of the instance
+work_dir="$(pwd)"
+trap 'rm -rf "${work_dir}/infra-playbook"' EXIT
+
+render_env() {
+    if ! error="$( { jinjanate --quiet "${@}" > "env/${env_name}.yml"; } 2>&1 )"; then
+        die "the template of the environment ${environment} can't be rendered: ${error}"
+    fi
+    grep -q '[^[:space:]]' "env/${env_name}.yml" || die "the template of the environment ${environment} is empty"
+}
+
 playbookYaml="
 - hosts: localhost
   roles:
@@ -9,10 +27,10 @@ generate_ansible_envs() {
     args_values_file="env/args_values_${env_name}.json"
 
     if [[ -f $args_values_file ]]; then
-        jinjanate -e "" env/${env_name}.yml.j2 "${args_values_file}" > env/${env_name}.yml
+        render_env -e "" "env/${env_name}.yml.j2" "${args_values_file}"
         jinjanate -e "" env/${env_name}.md.j2 "${args_values_file}" > env/${env_name}.md
     else
-        jinjanate env/${env_name}.yml.j2 > env/${env_name}.yml
+        render_env "env/${env_name}.yml.j2"
         jinjanate env/${env_name}.md.j2 > env/${env_name}.md
     fi
 
@@ -29,7 +47,7 @@ echo "$playbookYaml" > playbook-${1}.yml
 } 
 
 clean_up_files() {
-    cd roles
+    cd roles || die "the repository of the playbooks has no roles"
     for file in *; do
         foundFile=0
         for role in "${custom_roles[@]}"; do
@@ -91,8 +109,8 @@ log_msg "INFO" "environment=${environment}, env_name=${env_name}, centralized=${
 
 clone_out_repo() {
     rm -rf "${gitlab_project_name}"
-    git clone "${out_repo}"
-    cd "${gitlab_project_name}"
+    git clone "${out_repo}" || die "the repository of the project can't be cloned"
+    cd "${gitlab_project_name}" || die "the repository of the project isn't named ${gitlab_project_name}"
     git checkout -b main 2>/dev/null || :
     git pull --rebase origin main
 }
@@ -105,14 +123,15 @@ attach_instance() {
     git add .
     git commit -m "Attach gitlab-runner for ${env_name}"
     git pull origin main --no-edit
-    git push origin main
+    git push origin main || die "the playbook can't be pushed in the repository of the project"
     cd ../
     rm -rf $gitlab_project_name
 }
 
 prepare_new_repo_from_infra_playbook() {
-    git clone "${clone_repo}" "infra-playbook"
-    cd infra-playbook
+    rm -rf infra-playbook
+    git clone "${clone_repo}" "infra-playbook" || die "the repository of the playbooks can't be cloned"
+    cd infra-playbook || die "the repository of the playbooks can't be read"
     git pull --rebase origin main
     clean_up_files "${environment}"
     generate_ansible_playbook "${env_name}"
@@ -198,7 +217,7 @@ create_instance_and_merge_repo() {
     git add .
     git commit -m "Setting up ansible for ${env_name}"
     git pull origin main --rebase
-    git push origin main
+    git push origin main || die "the playbook can't be pushed in the repository of the project"
     rm -rf ../infra-playbook
 }
 

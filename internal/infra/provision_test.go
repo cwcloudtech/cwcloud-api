@@ -102,6 +102,53 @@ func TestScriptArgs(t *testing.T) {
 	}
 }
 
+// The script deletes files in its current directory: a repository which can't be cloned
+// must leave the application as it is, and a machine isn't created without its environment.
+func TestScriptFailures(t *testing.T) {
+	script, err := os.ReadFile("../../ansible_script.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const git = `[ "$1" = clone ] || exit 0
+[ "$2" = absent ] && { echo "fatal: s3cret" >&2; exit 128; }
+mkdir -p "${3:-p}/roles/docker"`
+	for name, c := range map[string]struct{ playbooks, jinjanate, want string }{
+		"ok":       {"playbooks", "echo a: 1", ""},
+		"clone":    {"absent", "echo a: 1", "the repository of the playbooks can't be cloned"},
+		"template": {"playbooks", "echo \"'x' is undefined\" >&2; exit 1", "the template of the environment wp can't be rendered: 'x' is undefined"},
+		"empty":    {"playbooks", "echo", "the template of the environment wp is empty"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			root, bin := t.TempDir(), t.TempDir()
+			for f, content := range map[string]string{
+				filepath.Join(bin, "git"): "#!/bin/sh\n" + git, filepath.Join(bin, "jinjanate"): "#!/bin/sh\n" + c.jinjanate,
+				filepath.Join(root, "ansible_script.sh"): string(script), filepath.Join(root, "VERSION"): "1",
+			} {
+				if err := os.WriteFile(f, []byte(content), 0o700); err != nil { // #nosec G306 -- programs of the test
+					t.Fatal(err)
+				}
+			}
+			t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+			p := provision()
+			p.Centralized = CINone
+			args, err := p.scriptArgs(filepath.Join(root, "ansible_script.sh"), c.playbooks, "root-pw", "access-pw")
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = runScript(t.Context(), root, args, "s3cret")
+			if c.want == "" && err != nil || c.want != "" && (err == nil || !strings.HasSuffix(err.Error(), c.want)) {
+				t.Errorf("error = %v", err)
+			}
+			if _, err := os.Stat(filepath.Join(root, "VERSION")); err != nil {
+				t.Error("the files of the application are deleted")
+			}
+			if _, err := os.Stat(filepath.Join(root, "infra-playbook")); err == nil {
+				t.Error("infra-playbook is left")
+			}
+		})
+	}
+}
+
 func TestCheckWorkDir(t *testing.T) {
 	root := t.TempDir()
 	for _, d := range []string{"src", "old-clone/.git"} {
