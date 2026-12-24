@@ -8,6 +8,7 @@ You'll find more documentation on https://www.cwcloud.tech, for both editions: e
 
 * Main mirror: https://gitlab.cwcloud.tech/oss/cwcloud/cwcloud-api.git
 * Github mirror: https://github.com/cwcloudtech/cwcloud-api.git
+* Gitlab mirror: https://gitlab.com/cwcloudtech/cwcloud-api.git
 
 ## Stack
 
