@@ -74,12 +74,12 @@ RUN apk upgrade --no-cache && \
     apk add --no-cache bash ca-certificates curl git tzdata
 
 # The gitness client, for the scion repositories. The machines install the same version.
-ARG GITNESS_CLI_VERSION=1.10.2
-ENV GITNESS_CLI_VERSION=${GITNESS_CLI_VERSION}
-RUN arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')" && \
+COPY internal/infra/versions.yml /tmp/
+RUN GITNESS_CLI_VERSION="$(sed -nE 's/^gitness_cli_version: *"?([^" ]+).*/\1/p' /tmp/versions.yml)" && \
+    arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')" && \
     curl -fsSL --retry 5 -o /tmp/gitness.tar.gz "https://gitness.cwcloud.tech/oss/gitness/-/releases/v${GITNESS_CLI_VERSION}/downloads/gitness_${GITNESS_CLI_VERSION}_linux_${arch}.tar.gz" && \
     tar -xzf /tmp/gitness.tar.gz -C /usr/local/bin gitness && \
-    rm /tmp/gitness.tar.gz && \
+    rm /tmp/gitness.tar.gz /tmp/versions.yml && \
     gitness --version
 
 COPY --from=pulumi /root/.pulumi /root/.pulumi

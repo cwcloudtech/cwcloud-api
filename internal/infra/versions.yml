@@ -1,0 +1,2 @@
+# Written by a GitOps bump rule of gitness. The Dockerfile and provision.go read it.
+gitness_cli_version: "1.12.1"

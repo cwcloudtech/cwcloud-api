@@ -3,6 +3,7 @@ package infra
 import (
 	"bytes"
 	"context"
+	_ "embed"
 	"errors"
 	"fmt"
 	"os"
@@ -11,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"gopkg.in/yaml.v3"
 
 	"cwcloud-api/internal/config"
 	"cwcloud-api/internal/db"
@@ -38,9 +41,21 @@ const (
 	CIKeep = "false"
 )
 
+//go:embed versions.yml
+var versions []byte
+
 // gitnessCLI is the version of the gitness client which the machines install to work on a
-// scion repository. The image of the API has the same one.
-var gitnessCLI = py.Env("GITNESS_CLI_VERSION", "1.10.2")
+// scion repository. The image of the API has the one of versions.yml.
+var gitnessCLI = py.Env("GITNESS_CLI_VERSION", version("gitness_cli_version"))
+
+// version reads a version of versions.yml.
+func version(name string) string {
+	v := map[string]string{}
+	if err := yaml.Unmarshal(versions, &v); err != nil || v[name] == "" {
+		panic(fmt.Sprintf("versions.yml: no %s: %v", name, err))
+	}
+	return v[name]
+}
 
 // Provision is a machine to create for a registered instance.
 type Provision struct {
