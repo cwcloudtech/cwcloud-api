@@ -18219,6 +18219,114 @@
         ],
         "title": "ObjectTypeSchema"
       },
+      "ScionStorageSchema": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "inherited",
+              "disk",
+              "s3"
+            ],
+            "title": "Type",
+            "description": "inherited (the storage of the closest group which has chosen one, else the disk), disk (the one of the gitness host) or s3 (a bucket with an S3 API)."
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint",
+            "description": "URL of the S3 API, https://s3.amazonaws.com when omitted."
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region",
+            "description": "Region of the bucket, us-east-1 when omitted."
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bucket",
+            "description": "Name of the bucket, which must exist. Required for s3."
+          },
+          "folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder",
+            "description": "Folder in the bucket."
+          },
+          "path_style": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "true",
+                  "false"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path Style",
+            "description": "Whether the bucket is in the path of the URLs, auto when omitted."
+          },
+          "access_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Key",
+            "description": "Access key of the bucket. Required for s3."
+          },
+          "secret_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Key",
+            "description": "Secret key of the bucket. Required for s3. Gitness keeps it encrypted, cwcloud doesn't keep it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "ScionStorageSchema"
+      },
       "ProjectAdminSchema": {
         "properties": {
           "name": {
@@ -18259,6 +18367,18 @@
             "title": "Repository Type",
             "description": "Type of the repository (git or scion). Scion needs a gitness host.",
             "default": "git"
+          },
+          "scion_storage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScionStorageSchema"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scion Storage",
+            "description": "Where a scion repository is kept, inherited from the groups of its gitness host when omitted. It needs gitness 1.10.2 or later."
           },
           "host": {
             "anyOf": [
@@ -18373,6 +18493,18 @@
             "title": "Repository Type",
             "description": "Type of the repository (git or scion). Scion needs a gitness host.",
             "default": "git"
+          },
+          "scion_storage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScionStorageSchema"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scion Storage",
+            "description": "Where a scion repository is kept, inherited from the groups of its gitness host when omitted. It needs gitness 1.10.2 or later."
           },
           "host": {
             "anyOf": [

@@ -142,3 +142,42 @@ func TestIssueURL(t *testing.T) {
 		}
 	}
 }
+
+// The storage of a scion repository is only sent when it isn't inherited, and its refusal is told as it is.
+func TestScionStorage(t *testing.T) {
+	if o := ownStorage(nil); o != nil {
+		t.Error(o)
+	}
+	if o := ownStorage(py.Dict{"type": "inherited", "bucket": "b"}); o != nil {
+		t.Error(o)
+	}
+	b, err := py.Dumps(ownStorage(py.Dict{"type": "s3", "bucket": "b", "folder": nil, "access_key": "a", "secret_key": "s"}))
+	if want := `{"type": "s3", "bucket": "b", "access_key": "a", "secret_key": "s"}`; err != nil || b != want {
+		t.Errorf("got %s %v, want %s", b, err, want)
+	}
+	for _, c := range []struct {
+		status int
+		body   string
+		asked  bool
+		want   string
+	}{
+		{400, `{"message": "Gitness can't write in this bucket"}`, true, "Gitness can't write in this bucket"},
+		{400, `{"error": "secret_key is missing"}`, true, "secret_key is missing"},
+		{400, `{"message": {"path": ["has already been taken"]}}`, true, ""},
+		{400, `{"message": "The object storage doesn't answer"}`, false, "The object storage doesn't answer"},
+		{400, `{"message": "something else"}`, false, ""},
+		{403, `{"message": "403 Forbidden - scion_storage: only an owner"}`, true, "403 Forbidden - scion_storage: only an owner"},
+		{403, `{"message": "403 Forbidden"}`, true, ""},
+		{400, `<html>`, true, ""},
+	} {
+		if got := storageRefused(answer{status: c.status, body: []byte(c.body)}, c.asked); got != c.want {
+			t.Errorf("%d %s: got %q, want %q", c.status, c.body, got, c.want)
+		}
+	}
+	host, _ := fake(t, map[string]string{"GET /api/v4/projects/1/scion_storage": `{"own": true}`, "GET /api/v4/projects/2/scion_storage": `{"own": false}`})
+	for id, want := range map[int]bool{1: true, 2: false, 3: false} {
+		if got, err := hasOwnStorage(cid.Background(), host, "t", id); err != nil || got != want {
+			t.Errorf("%d: %v %v", id, got, err)
+		}
+	}
+}

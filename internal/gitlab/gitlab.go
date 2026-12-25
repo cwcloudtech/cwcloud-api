@@ -314,9 +314,55 @@ const Scion = "scion"
 // IsScion tells whether a project, as its host describes it, has a scion repository.
 func IsScion(project py.Dict) bool { return project["repository_type"] == Scion }
 
+// ownStorage is where the scion repository of a new project goes, nil when it's inherited
+// from the groups of its host.
+func ownStorage(storage py.Dict) py.Obj {
+	if t := py.AsStr(storage["type"]); t == "" || t == "inherited" {
+		return nil
+	}
+	o := py.Obj{}
+	for _, k := range []string{"type", "endpoint", "region", "bucket", "folder", "path_style", "access_key", "secret_key"} {
+		if v := py.AsStr(storage[k]); v != "" {
+			o = append(o, py.KV{K: k, V: v})
+		}
+	}
+	return o
+}
+
+// storageRefused is what the host says against the storage of a scion repository, if anything.
+func storageRefused(a answer, asked bool) string {
+	d, err := a.dict()
+	if err != nil {
+		return ""
+	}
+	msg := py.AsStr(d["message"])
+	if msg == "" {
+		msg = py.AsStr(d["error"])
+	}
+	// a name which is taken comes with its field, in an object
+	if asked && a.status == http.StatusBadRequest || strings.Contains(msg, "storage") {
+		return msg
+	}
+	return ""
+}
+
+// hasOwnStorage tells whether a new project has the storage which was asked. An older gitness ignores it.
+func hasOwnStorage(ctx context.Context, host, token string, id any) (bool, error) {
+	a, err := call(ctx, http.MethodGet, project(host, id, "/scion_storage"), token, nil)
+	if err != nil || a.status != http.StatusOK {
+		return false, err
+	}
+	d, err := a.dict()
+	return d["own"] == true, err
+}
+
 // CreateProject creates the repository of a project and its entity. The repository is a
-// git one, unless its type is Scion.
-func CreateProject(ctx context.Context, name string, userID any, userEmail, host, gitUsername, token string, namespaceID any, projectType, repositoryType string) (*models.Project, error) {
+// git one, unless its type is Scion: storage is then where to keep it, inherited by default.
+func CreateProject(ctx context.Context, name string, userID any, userEmail, host, gitUsername, token string, namespaceID any, projectType, repositoryType string, storage py.Dict) (*models.Project, error) {
+	own := ownStorage(storage)
+	if own != nil && repositoryType != Scion {
+		return nil, errs.New(400, "scion_storage_without_scion", "only a scion repository has a storage to choose")
+	}
 	namespace := py.Deref(namespaceID)
 	if n, ok := namespace.(int64); namespace == nil || namespace == "" || ok && n == 0 {
 		namespace = nil
@@ -358,9 +404,17 @@ func CreateProject(ctx context.Context, name string, userID any, userEmail, host
 	if repositoryType == Scion {
 		body = append(body, py.KV{K: "repository_type", V: Scion})
 	}
+	if own != nil {
+		body = append(body, py.KV{K: "scion_storage", V: own})
+	}
 	a, err := call(ctx, http.MethodPost, host+"/api/v4/projects", token, body)
 	if err != nil {
 		return nil, err
+	}
+	if repositoryType == Scion && a.status >= 400 && a.status < 500 {
+		if why := storageRefused(a, own != nil); why != "" {
+			return nil, errs.New(400, "scion_storage_refused", "%s", why)
+		}
 	}
 	if a.status == http.StatusBadRequest {
 		return nil, errs.New(400, "project_already_exists_gitlab", "project already exists")
@@ -372,12 +426,25 @@ func CreateProject(ctx context.Context, name string, userID any, userEmail, host
 	if err != nil {
 		return nil, err
 	}
-	if repositoryType == Scion && !IsScion(g) {
-		// GitLab ignores the type: the git repository it has just made isn't the one asked
+	// the repository which has just been made isn't the one asked: it goes
+	undo := func() {
 		if _, err := call(ctx, http.MethodDelete, project(host, g["id"], ""), token, nil); err != nil {
-			logger.Warnf(ctx, "[gitlab][create_gitlab_project] the git repository can't be deleted: id = %s, e = %v", py.Str(g["id"]), err)
+			logger.Warnf(ctx, "[gitlab][create_gitlab_project] the repository can't be deleted: id = %s, e = %v", py.Str(g["id"]), err)
 		}
+	}
+	if repositoryType == Scion && !IsScion(g) { // GitLab ignores the type
+		undo()
 		return nil, errs.New(400, "scion_not_supported", "this git host doesn't support the scion repositories")
+	}
+	if own != nil {
+		ok, err := hasOwnStorage(ctx, host, token, g["id"])
+		if !ok {
+			undo()
+			if err != nil {
+				return nil, err
+			}
+			return nil, errs.New(400, "scion_storage_not_supported", "this git host can't choose the storage of a new scion repository: it needs gitness 1.10.2 or later")
+		}
 	}
 	created := py.Str(g["name"])
 	if host == URL {
