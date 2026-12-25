@@ -38,6 +38,10 @@ const (
 	CIKeep = "false"
 )
 
+// gitnessCLI is the version of the gitness client which the machines install to work on a
+// scion repository. The image of the API has the same one.
+var gitnessCLI = py.Env("GITNESS_CLI_VERSION", "1.10.2")
+
 // Provision is a machine to create for a registered instance.
 type Provision struct {
 	Instance *models.Instance
@@ -116,6 +120,11 @@ func (p *Provision) cloudInit(script string) (string, error) {
 		"debug":               p.Debug,
 		"centralized":         p.Centralized,
 		"API_URL":             config.APIURL(),
+		"scion":               gitlab.IsScion(p.Gitlab),
+		"scion_project":       p.Gitlab["path_with_namespace"],
+		"gitness_url":         py.Str(p.Project.GitlabHost),
+		"gitness_token":       py.Str(p.Project.AccessToken),
+		"gitness_cli_version": gitnessCLI,
 	}, jinja.Options{TrimBlocks: true, LstripBlocks: true})
 }
 
@@ -164,6 +173,20 @@ func (p *Provision) scriptArgs(script, playbooks, rootPassword, accessPassword s
 		args = append(args, py.Str(r))
 	}
 	return args, nil
+}
+
+// scriptEnv are the variables of ansible_script.sh for a scion repository: the gitness
+// client uses the token of the project, as git does.
+func (p *Provision) scriptEnv() []string {
+	if !gitlab.IsScion(p.Gitlab) {
+		return nil
+	}
+	return []string{
+		"SCION_PROJECT=" + py.AsStr(p.Gitlab["path_with_namespace"]),
+		"SCION_AUTHOR=" + gitlab.Username + " <" + gitlab.Email + ">",
+		"GITNESS_URL=" + py.Str(p.Project.GitlabHost),
+		"GITNESS_TOKEN=" + py.Str(p.Project.AccessToken),
+	}
 }
 
 // ansible is held while ansible_script.sh runs: it reads its templates in ansible/ and
@@ -215,7 +238,7 @@ func (p *Provision) setupAnsible(ctx context.Context, rootPassword, accessPasswo
 			return err
 		}
 	}
-	return runScript(ctx, root, args, py.Str(p.Project.AccessToken), gitlab.Token, rootPassword, accessPassword, py.AsStr(p.Gitlab["runners_token"]))
+	return runScript(ctx, root, args, p.scriptEnv(), py.Str(p.Project.AccessToken), gitlab.Token, rootPassword, accessPassword, py.AsStr(p.Gitlab["runners_token"]))
 }
 
 // checkWorkDir protects the application: the script starts with a rm -rf of the
@@ -228,15 +251,17 @@ func checkWorkDir(root, project string) error {
 	if _, err := os.Stat(dir); err != nil {
 		return nil
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".git")); err != nil {
-		return fmt.Errorf("the name of the project is the one of a directory of the API: %q", project)
+	for _, clone := range []string{".git", ".gitness-scion"} {
+		if _, err := os.Stat(filepath.Join(dir, clone)); err == nil {
+			return nil
+		}
 	}
-	return nil
+	return fmt.Errorf("the name of the project is the one of a directory of the API: %q", project)
 }
 
 // runScript logs the outcome of the script. The error of a script which failed is the
 // last line it wrote. The secrets are masked: the logs may be sent to a chat.
-func runScript(ctx context.Context, dir string, args []string, secrets ...string) error {
+func runScript(ctx context.Context, dir string, args, env []string, secrets ...string) error {
 	pairs := []string{}
 	for _, s := range secrets {
 		if s != "" {
@@ -250,6 +275,7 @@ func runScript(ctx context.Context, dir string, args []string, secrets ...string
 	defer cancel()
 	var stdout, stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, "bash", args...) // #nosec G204 -- the script of the application, whose arguments are never read by a shell
+	cmd.Env = append(os.Environ(), env...)
 	cmd.Dir, cmd.Stdout, cmd.Stderr, cmd.WaitDelay = dir, &stdout, &stderr, 10*time.Second
 	err := cmd.Run()
 	var exit *exec.ExitError

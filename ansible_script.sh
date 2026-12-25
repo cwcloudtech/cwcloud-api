@@ -107,12 +107,31 @@ git config --global user.email "${git_user_email}"
 
 log_msg "INFO" "environment=${environment}, env_name=${env_name}, centralized=${centralized}"
 
+# SCION_PROJECT is only set for a scion repository: the gitness client is used instead of
+# git, with GITNESS_URL, GITNESS_TOKEN and SCION_AUTHOR.
 clone_out_repo() {
     rm -rf "${gitlab_project_name}"
+    if [[ -n $SCION_PROJECT ]]; then
+        gitness scion clone "${SCION_PROJECT}" "${gitlab_project_name}" || die "the repository of the project can't be cloned"
+        cd "${gitlab_project_name}" || die "the repository of the project can't be read"
+        return
+    fi
     git clone "${out_repo}" || die "the repository of the project can't be cloned"
     cd "${gitlab_project_name}" || die "the repository of the project isn't named ${gitlab_project_name}"
     git checkout -b main 2>/dev/null || :
     git pull --rebase origin main
+}
+
+push_out_repo() {
+    if [[ -n $SCION_PROJECT ]]; then
+        gitness scion commit -m "${1}"
+        gitness scion land || die "the playbook can't be landed in the repository of the project"
+        return
+    fi
+    git add .
+    git commit -m "${1}"
+    git pull origin main "${2}"
+    git push origin main || die "the playbook can't be pushed in the repository of the project"
 }
 
 attach_instance() {
@@ -120,10 +139,7 @@ attach_instance() {
     sed -i "/gitlab_registration_token/c\gitlab_registration_token: ${gitlab_runner_token}" env/${env_name}.yml
     sed -i "/gitlab_runner_token/c\gitlab_runner_token: changeit" env/${env_name}.yml
 
-    git add .
-    git commit -m "Attach gitlab-runner for ${env_name}"
-    git pull origin main --no-edit
-    git push origin main || die "the playbook can't be pushed in the repository of the project"
+    push_out_repo "Attach gitlab-runner for ${env_name}" --no-edit
     cd ../
     rm -rf $gitlab_project_name
 }
@@ -214,10 +230,7 @@ create_instance_and_merge_repo() {
         fi
     done
 
-    git add .
-    git commit -m "Setting up ansible for ${env_name}"
-    git pull origin main --rebase
-    git push origin main || die "the playbook can't be pushed in the repository of the project"
+    push_out_repo "Setting up ansible for ${env_name}" --rebase
     rm -rf ../infra-playbook
 }
 

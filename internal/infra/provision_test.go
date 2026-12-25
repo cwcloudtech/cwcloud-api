@@ -49,6 +49,37 @@ func TestCloudInit(t *testing.T) {
 	}
 }
 
+// A machine whose project is a scion one works with the gitness client, and the same token.
+func TestScion(t *testing.T) {
+	defer func(root string) { config.RootDir = root }(config.RootDir)
+	config.RootDir = "../.."
+	for _, script := range []string{"cloud-init.yml", "cloud-init.sh"} {
+		for _, centralized := range []string{CINone, CIMerge, CIKeep} {
+			p := provision()
+			if p.Centralized = centralized; p.scriptEnv() != nil {
+				t.Error("a git project has the variables of scion")
+			}
+			p.Project.AccessToken = py.Ptr("glpat-1")
+			p.Gitlab["repository_type"], p.Gitlab["path_with_namespace"] = gitlab.Scion, "g/p"
+			if env := strings.Join(p.scriptEnv(), "|"); !strings.Contains(env, "SCION_PROJECT=g/p|") || !strings.HasSuffix(env, "|GITNESS_TOKEN=glpat-1") {
+				t.Errorf("env = %s", env)
+			}
+			got, err := p.cloudInit(script)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for want, n := range map[string]int{
+				"git clone": 0, "git push": 0, "git pull": 0, `gitness scion clone "g/p" "p"`: 1, `GITNESS_TOKEN="glpat-1"`: 1, "gitness scion land": 1,
+				"gitness scion amend": map[string]int{CINone: 1, CIMerge: 1}[centralized],
+			} {
+				if strings.Count(got, want) != n {
+					t.Errorf("%s centralized=%s: %q isn't there %d times:\n%s", script, centralized, want, n, got)
+				}
+			}
+		}
+	}
+}
+
 // A machine which failed sends its log: whatever it holds, the body has to be valid JSON.
 func TestCloudInitError(t *testing.T) {
 	defer func(root string) { config.RootDir = root }(config.RootDir)
@@ -135,7 +166,7 @@ mkdir -p "${3:-p}/roles/docker"`
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = runScript(t.Context(), root, args, "s3cret")
+			err = runScript(t.Context(), root, args, nil, "s3cret")
 			if c.want == "" && err != nil || c.want != "" && (err == nil || !strings.HasSuffix(err.Error(), c.want)) {
 				t.Errorf("error = %v", err)
 			}
@@ -151,12 +182,12 @@ mkdir -p "${3:-p}/roles/docker"`
 
 func TestCheckWorkDir(t *testing.T) {
 	root := t.TempDir()
-	for _, d := range []string{"src", "old-clone/.git"} {
+	for _, d := range []string{"src", "old-clone/.git", "old-scion/.gitness-scion"} {
 		if err := os.MkdirAll(filepath.Join(root, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for name, allowed := range map[string]bool{"new": true, "old-clone": true, "src": false, ".": false, "..": false, "": false, "a/b": false, "/etc": false} {
+	for name, allowed := range map[string]bool{"new": true, "old-clone": true, "old-scion": true, "src": false, ".": false, "..": false, "": false, "a/b": false, "/etc": false} {
 		if err := checkWorkDir(root, name); (err == nil) != allowed {
 			t.Errorf("%q: %v", name, err)
 		}

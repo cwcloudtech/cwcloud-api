@@ -18243,6 +18243,23 @@
             "description": "Type of project (vm or k8s)",
             "default": "vm"
           },
+          "repository_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "git",
+                  "scion"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository Type",
+            "description": "Type of the repository (git or scion). Scion needs a gitness host.",
+            "default": "git"
+          },
           "host": {
             "anyOf": [
               {
@@ -18339,6 +18356,23 @@
             "title": "Type",
             "description": "Type of project (vm or k8s)",
             "default": "vm"
+          },
+          "repository_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "git",
+                  "scion"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository Type",
+            "description": "Type of the repository (git or scion). Scion needs a gitness host.",
+            "default": "git"
           },
           "host": {
             "anyOf": [

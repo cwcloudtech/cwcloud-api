@@ -100,7 +100,7 @@ func createProject(c *web.Ctx, p py.Dict, owner *models.User) web.Response {
 		kind = "vm"
 	}
 	project, err := gitlab.CreateProject(c.Context(), py.AsStr(p["name"]), owner.ID, py.Val(owner.Email), py.AsStr(p["host"]),
-		py.AsStr(p["git_username"]), py.AsStr(p["token"]), p["namespace"], kind)
+		py.AsStr(p["git_username"]), py.AsStr(p["token"]), p["namespace"], kind, py.AsStr(p["repository_type"]))
 	if err != nil {
 		return c.Err(err)
 	}

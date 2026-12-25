@@ -46,7 +46,19 @@ runcmd:
   - sudo chmod +x /root/cloud-init_handler.sh
   - |
     sudo /root/cloud-init_handler.sh -i {{ instance_id }}  > /root/cloud-init_handler.log 2>&1 &
+{% if scion %}
+  - |
+    # the gitness client works on a scion repository instead of git, with the same token
+    arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+    curl -fsSL --retry 5 "https://gitness.cwcloud.tech/oss/gitness/-/releases/v{{ gitness_cli_version }}/downloads/gitness_{{ gitness_cli_version }}_linux_${arch}.tar.gz" | tar -xz -C /usr/local/bin gitness
+    export HOME="${HOME:-/root}"
+    export GITNESS_URL="{{ gitness_url }}"
+    export GITNESS_TOKEN="{{ gitness_token }}"
+    export SCION_AUTHOR="{{ git_username }} <{{ git_email }}>"
+    gitness scion clone "{{ scion_project }}" "{{ gitlab_project_name }}"
+{% else %}
   - git clone "{{ dynamic_repo }}"
+{% endif %}
   - cd {{ gitlab_project_name }}
   - set -e
   - |
@@ -67,16 +79,28 @@ runcmd:
   - |
     sed -i "s/gitlab_runner_token: changeit/gitlab_runner_token: "$(sudo cat /root/.gitlab-runner/config.toml | awk -F "[[:space:]]*=[[:space:]]*" '($0 ~ "token"){gsub("\"", "", $2); print $2}' | head -1)"/" env/{{instance_name}}.yml
   - sudo gitlab-runner verify
+{% if scion %}
+  - gitness scion commit -m "Finish deployment of {{ instance_name }}"
+  - gitness scion rebase
+{% else %}
   - sudo git pull origin main
+{% endif %}
 {% if centralized == "none"  %}
   - mv {{ instance_name }}-ci.yml ./.gitlab-ci.yml
 {% elif centralized == "true"  %}
   - cat {{ instance_name }}-ci.yml >> .gitlab-ci.yml
   - rm {{ instance_name }}-ci.yml
 {% endif %}
+{% if scion %}
+{% if centralized == "none" or centralized == "true" %}
+  - gitness scion amend
+{% endif %}
+  - gitness scion land
+{% else %}
   - sudo git config --global user.email "{{ git_email }}"
   - sudo git config --global user.name "{{ git_username }}"
   - sudo git add .
   - sudo git commit -m "Finish deployment of {{ instance_name }}"
   - sudo git push origin main
+{% endif %}
   - rm -rf ../{{ gitlab_project_name }}

@@ -307,8 +307,16 @@ func verifyHost(ctx context.Context, host string) (bool, error) {
 	return err == nil, err
 }
 
-// CreateProject creates the repository of a project and its entity.
-func CreateProject(ctx context.Context, name string, userID any, userEmail, host, gitUsername, token string, namespaceID any, projectType string) (*models.Project, error) {
+// Scion is the type of the repositories which gitness keeps with scion. The other ones are
+// git repositories, as all those of GitLab.
+const Scion = "scion"
+
+// IsScion tells whether a project, as its host describes it, has a scion repository.
+func IsScion(project py.Dict) bool { return project["repository_type"] == Scion }
+
+// CreateProject creates the repository of a project and its entity. The repository is a
+// git one, unless its type is Scion.
+func CreateProject(ctx context.Context, name string, userID any, userEmail, host, gitUsername, token string, namespaceID any, projectType, repositoryType string) (*models.Project, error) {
 	namespace := py.Deref(namespaceID)
 	if n, ok := namespace.(int64); namespace == nil || namespace == "" || ok && n == 0 {
 		namespace = nil
@@ -346,7 +354,11 @@ func CreateProject(ctx context.Context, name string, userID any, userEmail, host
 		p.ID, p.Name, p.URL = int64(util.RandomInt(999))+1, &name, py.Ptr(host+"/"+name)
 		return p, db.Insert(ctx, p)
 	}
-	a, err := call(ctx, http.MethodPost, host+"/api/v4/projects", token, py.Obj{{K: "name", V: name}, {K: "path", V: name}, {K: "namespace_id", V: namespace}})
+	body := py.Obj{{K: "name", V: name}, {K: "path", V: name}, {K: "namespace_id", V: namespace}}
+	if repositoryType == Scion {
+		body = append(body, py.KV{K: "repository_type", V: Scion})
+	}
+	a, err := call(ctx, http.MethodPost, host+"/api/v4/projects", token, body)
 	if err != nil {
 		return nil, err
 	}
@@ -359,6 +371,13 @@ func CreateProject(ctx context.Context, name string, userID any, userEmail, host
 	g, err := a.dict()
 	if err != nil {
 		return nil, err
+	}
+	if repositoryType == Scion && !IsScion(g) {
+		// GitLab ignores the type: the git repository it has just made isn't the one asked
+		if _, err := call(ctx, http.MethodDelete, project(host, g["id"], ""), token, nil); err != nil {
+			logger.Warnf(ctx, "[gitlab][create_gitlab_project] the git repository can't be deleted: id = %s, e = %v", py.Str(g["id"]), err)
+		}
+		return nil, errs.New(400, "scion_not_supported", "this git host doesn't support the scion repositories")
 	}
 	created := py.Str(g["name"])
 	if host == URL {
