@@ -17,17 +17,21 @@ import (
 // The resources are registered by their type with the core SDK of pulumi, rather than
 // with the SDK of each provider. The stacks in production were created with these types,
 // names, inputs and versions of the providers: a difference would replace or lose their
-// resources. The plugins of these versions have to be installed in the image.
+// resources. The plugins aren't in the image: see plugins.go.
 var (
-	awsPlugin        = plugin{version: "6.83.4"}
-	gcpPlugin        = plugin{version: "8.41.1"}
-	openstackPlugin  = plugin{version: "5.7.0"}
-	cloudflarePlugin = plugin{version: "5.49.1"}
-	ovhPlugin        = plugin{version: "1.6.0", url: "github://api.github.com/ovh/pulumi-ovh"}
-	scalewayPlugin   = plugin{version: "1.65.0", url: "github://api.github.com/pulumiverse"}
+	awsPlugin        = plugin{name: "aws", version: "6.83.4"}
+	gcpPlugin        = plugin{name: "gcp", version: "8.41.1"}
+	openstackPlugin  = plugin{name: "openstack", version: "5.7.0"}
+	cloudflarePlugin = plugin{name: "cloudflare", version: "5.49.1"}
+	ovhPlugin        = plugin{name: "ovh", version: "1.6.0", url: "github://api.github.com/ovh/pulumi-ovh"}
+	scalewayPlugin   = plugin{name: "scaleway", version: "1.65.0", url: "github://api.github.com/pulumiverse"}
+	alibabaPlugin    = plugin{name: "alicloud", version: "4.0.2"}
+	azurePlugin      = plugin{name: "azure-native", version: "3.32.2"}
+	ionosPlugin      = plugin{name: "ionoscloud", version: "0.3.5", url: "github://api.github.com/ionos-cloud/pulumi-ionoscloud"}
+	proxmoxPlugin    = plugin{name: "proxmoxve", version: "8.9.0", url: "github://api.github.com/muhlba91/pulumi-proxmoxve"}
 )
 
-type plugin struct{ version, url string }
+type plugin struct{ name, version, url string }
 
 func (p plugin) options(opts ...pulumi.ResourceOption) []pulumi.ResourceOption {
 	opts = append(opts, pulumi.Version(p.version))

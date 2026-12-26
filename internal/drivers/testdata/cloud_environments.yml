@@ -8,6 +8,29 @@ providers:
     instance_configs:
       - region: eu-west-1
         zones: [{name: a, sg: sg-1, subnet: subnet-1, instance_types: []}]
+  - name: alibaba
+    driver: AlibabaDriver
+    registry_instances: {eu-central-1: cri-1}
+    instance_configs:
+      - region: eu-central-1
+        zones: [{name: a, sg: sg-1, subnet: vsw-1, instance_types: []}]
+  - name: azure
+    driver: AzureDriver
+    instance_configs:
+      - region: francecentral
+        zones: [{name: "1", sg: web, subnet: main/public, instance_types: []}]
+  - name: ionos
+    driver: IonosDriver
+    instance_configs:
+      - region: de-fra
+        zones:
+          - {name: "1", instance_types: [{type: S, core: 2 vCPU, ram: 4 GB, disk: 40 GB SSD}]}
+          - {name: "2", datacenter: dc-2, lan: 3, instance_types: [{type: S, core: 2 vCPU, ram: 4 GB, disk: 40 GB SSD}]}
+  - name: proxmox
+    driver: ProxmoxDriver
+    instance_configs:
+      - region: paris
+        zones: [{name: pve1, snippets_datastore: cephfs, instance_types: [{type: S, core: 2 vCPU, ram: 4 GB, disk: 40 GB SSD}]}]
 dns_zones:
   - {name: a.scw.io, driver: ScalewayDriver}
   - {name: a.cf.io, driver: CloudflareDriver, zone_id: cfzone}

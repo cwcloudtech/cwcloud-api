@@ -20,7 +20,6 @@ import (
 	"cwcloud-api/internal/logger"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
-	"cwcloud-api/internal/util"
 )
 
 const scalewayAPI = "https://api.scaleway.com"
@@ -260,51 +259,12 @@ func endpointOnly(out py.Dict, err error) (py.Dict, error) {
 
 func noCredentials() py.Dict { return py.Dict{"access_key": nil, "secret_key": nil} }
 
-type withEndpoint struct {
-	pulumi.CustomResourceState
-	Endpoint pulumi.StringOutput `pulumi:"endpoint"`
-}
-
-func (scaleway) CreateBucket(ctx context.Context, email, name, region, bucketType string) (py.Dict, error) {
-	return endpointOnly(userStack(name, email, func(p *pulumi.Context) error {
-		var b withEndpoint
-		if err := scalewayPlugin.register(p, "scaleway:index/objectBucket:ObjectBucket", name, pulumi.Map{
-			"acl": pulumi.String(bucketType), "name": pulumi.String(name), "region": pulumi.String(region),
-		}, &b); err != nil {
-			return err
-		}
-		p.Export("endpoint", b.Endpoint)
-		return nil
-	}, scalewaySettings()...).up(ctx))
-}
-
-func (scaleway) UpdateBucketCredentials(context.Context, *models.Bucket) (py.Dict, error) {
-	return noCredentials(), nil
-}
-
 func (scaleway) DeleteBucket(ctx context.Context, b *models.Bucket, email string) error {
-	return DestroyStack(ctx, util.Rehash(py.Val(b.Name), b.Hash), email)
-}
-
-func (scaleway) CreateRegistry(ctx context.Context, email, name, region, registryType string) (py.Dict, error) {
-	return endpointOnly(userStack(name, email, func(p *pulumi.Context) error {
-		var r withEndpoint
-		if err := scalewayPlugin.register(p, "scaleway:index/registryNamespace:RegistryNamespace", name, pulumi.Map{
-			"name": pulumi.String(name), "region": pulumi.String(region), "isPublic": pulumi.Bool(registryType != "private"),
-		}, &r); err != nil {
-			return err
-		}
-		p.Export("endpoint", r.Endpoint)
-		return nil
-	}, scalewaySettings()...).up(ctx))
-}
-
-func (scaleway) UpdateRegistryCredentials(context.Context, *models.Registry) (py.Dict, error) {
-	return noCredentials(), nil
+	return DestroyStack(ctx, bucketName(b), email)
 }
 
 func (scaleway) DeleteRegistry(ctx context.Context, r *models.Registry, email string) error {
-	return DestroyStack(ctx, util.Rehash(py.Val(r.Name), r.Hash), email)
+	return DestroyStack(ctx, registryName(r), email)
 }
 
 func (scaleway) CloudInitScript() string { return "cloud-init.yml" }

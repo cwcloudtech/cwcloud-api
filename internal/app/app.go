@@ -63,6 +63,7 @@ func StartWorkers(ctx context.Context) {
 	ipguard.StartSweeper(ctx)
 	monitor.Start(ctx)
 	drivers.StartStateUpgrade(ctx)
+	drivers.StartPlugins(ctx)
 }
 
 // Serve runs the server until the context is over, then lets the running requests end.

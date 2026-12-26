@@ -26,36 +26,17 @@ FROM sources AS build
 RUN --mount=type=cache,target=/root/.cache/go-build \
     go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/...
 
-# Pulumi CLI and its plugins. The versions are those requested by internal/drivers: another
-# one would be downloaded at runtime. The programs are inline, so no language host is needed.
+# Pulumi CLI. The plugins of the cloud providers weigh hundreds of megabytes: the API
+# downloads those it needs when it starts (internal/drivers/plugins.go). The programs are
+# inline, so no language host is needed.
 FROM alpine:${ALPINE_VERSION} AS pulumi
 
 ARG PULUMI_VERSION=3.266.0
-ARG PULUMI_AWS_VERSION=6.83.4
-ARG PULUMI_GCP_VERSION=8.41.1
-ARG PULUMI_OPENSTACK_VERSION=5.7.0
-ARG PULUMI_CLOUDFLARE_VERSION=5.49.1
-ARG PULUMI_OVH_VERSION=1.6.0
-ARG PULUMI_SCALEWAY_VERSION=1.65.0
-
-ENV PATH="/root/.pulumi/bin:${PATH}"
 
 RUN apk add --no-cache bash curl ca-certificates && \
     curl -fsSL https://get.pulumi.com -o /tmp/install.sh && \
     sh /tmp/install.sh --version "${PULUMI_VERSION}" && \
     rm -f /tmp/install.sh /root/.pulumi/bin/pulumi-language-* /root/.pulumi/bin/pulumi-analyzer-*
-
-# In parallel. A plugin which can't be installed fails the build.
-RUN set -e; pids=""; \
-    install() { pulumi plugin install resource "$@" --exact; }; \
-    install aws "${PULUMI_AWS_VERSION}" & pids="$pids $!"; \
-    install gcp "${PULUMI_GCP_VERSION}" & pids="$pids $!"; \
-    install openstack "${PULUMI_OPENSTACK_VERSION}" & pids="$pids $!"; \
-    install cloudflare "${PULUMI_CLOUDFLARE_VERSION}" & pids="$pids $!"; \
-    install ovh "${PULUMI_OVH_VERSION}" --server github://api.github.com/ovh/pulumi-ovh & pids="$pids $!"; \
-    install scaleway "${PULUMI_SCALEWAY_VERSION}" --server github://api.github.com/pulumiverse & pids="$pids $!"; \
-    for pid in $pids; do wait "$pid"; done; \
-    test "$(pulumi plugin ls --json | grep -c '"kind": "resource"')" -eq 6
 
 # API image
 FROM alpine:${ALPINE_VERSION} AS api

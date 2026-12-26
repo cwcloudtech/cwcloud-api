@@ -27,6 +27,24 @@ The API, the FaaS consumer and the scheduler are written in Go ([chi](https://gi
 
 The python functions can import the standard library, `requests` and `PyYAML` (see `runtime/python/requirements.txt`).
 
+## The cloud providers
+
+| Provider | Driver | Instances | Buckets | Registries | DNS zones |
+| --- | --- | --- | --- | --- | --- |
+| Scaleway | `ScalewayDriver` | yes | yes | yes | yes |
+| OVHcloud | `OvhDriver` | yes | yes | no | yes |
+| AWS | `AwsDriver` | yes | yes | yes | yes |
+| GCP | `GcpDriver` | yes | yes | yes | yes |
+| Azure | `AzureDriver` | yes | yes | yes | no |
+| Alibaba Cloud | `AlibabaDriver` | yes | yes | yes | no |
+| IONOS | `IonosDriver` | yes | yes | yes | no |
+| Proxmox VE | `ProxmoxDriver` | yes | no | no | no |
+| Cloudflare | `CloudflareDriver` | no | no | no | yes |
+
+The [documentation](https://www.cwcloud.tech/docs/tutorials/selfhosted/configuration) has the variables and the `cloud_environments.yml` of each one.
+
+The plugins of Pulumi aren't in the image: when it starts, the API downloads in the background those of the drivers of `cloud_environments.yml` (`PULUMI_PLUGINS_PRELOAD=false` waits for their first use instead). It needs an access to `get.pulumi.com` and `github.com`. A volume on `/root/.pulumi/plugins` keeps them between two containers.
+
 ## Getting started with docker
 
 ### Prepare configurations
