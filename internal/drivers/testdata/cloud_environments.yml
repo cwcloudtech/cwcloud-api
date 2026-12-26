@@ -26,6 +26,11 @@ providers:
         zones:
           - {name: "1", instance_types: [{type: S, core: 2 vCPU, ram: 4 GB, disk: 40 GB SSD}]}
           - {name: "2", datacenter: dc-2, lan: 3, instance_types: [{type: S, core: 2 vCPU, ram: 4 GB, disk: 40 GB SSD}]}
+  - name: exoscale
+    driver: ExoscaleDriver
+    instance_configs:
+      - region: ch-gva-2
+        zones: [{name: "1", sg: sg-1, instance_types: [{type: standard.medium, core: 2 vCPU, ram: 4 GB, disk: 50 GB SSD}]}]
   - name: proxmox
     driver: ProxmoxDriver
     instance_configs:

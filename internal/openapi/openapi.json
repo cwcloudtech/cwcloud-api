@@ -14059,7 +14059,7 @@
           "Admin DNS"
         ],
         "summary": "Create Dns Record",
-        "description": "Administrators: creates a DNS record (405 when the provider does not support it).",
+        "description": "Administrators: creates a DNS record (405 when the provider does not support it). Some providers are slow: when the record isn't created after one second, the answer is a `202` with a `job_id`, and `GET /v1/admin/dns/{provider}/create/{job_id}` tells when it's ready.",
         "operationId": "create_dns_record_v1_admin_dns__provider__create_post",
         "security": [
           {
@@ -14091,6 +14091,74 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "The record is created",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "202": {
+            "description": "The record is still being created: `job_id` and `state` (`in_progress`), with the record",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/dns/{provider}/create/{job_id}": {
+      "get": {
+        "tags": [
+          "Admin DNS"
+        ],
+        "summary": "Get Dns Record Job",
+        "description": "Administrators: state of a DNS record which was still being created when its creation was answered: `in_progress`, `complete` or `error` (with the reason in `message`). It can be read for one hour, then it's a 404 (`dns_job_not_found`).",
+        "operationId": "get_dns_record_job_v1_admin_dns__provider__create__job_id__get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            },
+            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            },
+            "description": "The `job_id` of the answer to the creation."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",

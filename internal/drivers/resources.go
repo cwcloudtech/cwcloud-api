@@ -28,6 +28,7 @@ var (
 	alibabaPlugin    = plugin{name: "alicloud", version: "4.0.2"}
 	azurePlugin      = plugin{name: "azure-native", version: "3.32.2"}
 	ionosPlugin      = plugin{name: "ionoscloud", version: "0.3.5", url: "github://api.github.com/ionos-cloud/pulumi-ionoscloud"}
+	exoscalePlugin   = plugin{name: "exoscale", version: "0.66.1", url: "github://api.github.com/pulumiverse/pulumi-exoscale"}
 	proxmoxPlugin    = plugin{name: "proxmoxve", version: "8.9.0", url: "github://api.github.com/muhlba91/pulumi-proxmoxve"}
 )
 

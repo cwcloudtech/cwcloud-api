@@ -38,12 +38,27 @@ The python functions can import the standard library, `requests` and `PyYAML` (s
 | Azure | `AzureDriver` | yes | yes | yes | no |
 | Alibaba Cloud | `AlibabaDriver` | yes | yes | yes | no |
 | IONOS | `IonosDriver` | yes | yes | yes | no |
+| Exoscale | `ExoscaleDriver` | yes | yes | no | no |
 | Proxmox VE | `ProxmoxDriver` | yes | no | no | no |
 | Cloudflare | `CloudflareDriver` | no | no | no | yes |
 
 The [documentation](https://www.cwcloud.tech/docs/tutorials/selfhosted/configuration) has the variables and the `cloud_environments.yml` of each one.
 
 The plugins of Pulumi aren't in the image: when it starts, the API downloads in the background those of the drivers of `cloud_environments.yml` (`PULUMI_PLUGINS_PRELOAD=false` waits for their first use instead). It needs an access to `get.pulumi.com` and `github.com`. A volume on `/root/.pulumi/plugins` keeps them between two containers.
+
+## The message brokers of the FaaS
+
+`adapters.pubsub`, in `cloud_environments.yml`, is the broker of the invocations: `nats`, `jetstream`, `redis`, `redisstream`, `kafka`, `pulsar`, `rabbitmq`, or `log` for the tests. The API, the consumer and the scheduler need the same one.
+
+| Adapter | Variables |
+| --- | --- |
+| `nats`, `jetstream` | `NATS_URL`, `NATS_CREDS_BASE64` |
+| `redis`, `redisstream` | `REDIS_URL`, `REDIS_PASSWORD` |
+| `kafka` | `KAFKA_BROKERS`, `KAFKA_USERNAME`, `KAFKA_PASSWORD`, `KAFKA_SASL_MECHANISM`, `KAFKA_TLS`, `KAFKA_CA_CERT_BASE64`, `KAFKA_TOPIC_PARTITIONS`, `KAFKA_TOPIC_REPLICATION` |
+| `pulsar` | `PULSAR_URL`, `PULSAR_TOKEN`, `PULSAR_NAMESPACE`, `PULSAR_CA_CERT_BASE64` |
+| `rabbitmq` | `RABBITMQ_URL`, `RABBITMQ_CA_CERT_BASE64`, `RABBITMQ_QUEUE_TYPE` |
+
+The [documentation](https://www.cwcloud.tech/docs/tutorials/selfhosted/configuration/pubsub) describes each one.
 
 ## Getting started with docker
 

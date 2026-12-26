@@ -129,6 +129,7 @@ func Routes() []web.Route {
 		{Method: "GET", Path: "/admin/dns/{provider}/dns_zones", Guards: []web.Guard{web.Admin}, Span: "adm-dns", Counter: countAdmDns, Action: "all", Handler: listDnsZones},
 		{Method: "GET", Path: "/admin/dns/{provider}/list", Guards: []web.Guard{web.Admin}, Span: "adm-dns", Counter: countAdmDns, Action: "byuser", Handler: listDnsRecords},
 		{Method: "POST", Path: "/admin/dns/{provider}/create", Guards: []web.Guard{web.Admin}, Span: "adm-dns", Counter: countAdmDns, Action: "byuser", Handler: createDnsRecord},
+		{Method: "GET", Path: "/admin/dns/{provider}/create/{job_id}", Guards: []web.Guard{web.Admin}, Span: "adm-dns", Counter: countAdmDns, Action: "job", Handler: getDnsRecordJob},
 		{Method: "PATCH", Path: "/admin/dns/{provider}/delete", Guards: []web.Guard{web.Admin}, Span: "adm-dns", Counter: countAdmDns, CountMethod: "delete", Action: "byuser", Handler: deleteDnsRecord},
 
 		{Method: "GET", Path: "/{provider}/pricing", Unversioned: true, Span: "pricing", Counter: countPricing, Handler: pricingGet},

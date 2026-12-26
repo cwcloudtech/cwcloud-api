@@ -39,6 +39,8 @@ func (m *cloudMocks) NewResource(a pulumi.MockResourceArgs) (string, resource.Pr
 		"ionoscloud:compute/s3Key:S3Key":                     {"secretKey": "SK"},
 		"ionoscloud:creg/registry:Registry":                  {"hostname": "r.cr.de-fra.ionos.com"},
 		"ionoscloud:creg/registryToken:RegistryToken":        {"credentials": []any{py.Dict{"username": "AK", "password": "SK"}}},
+		"exoscale:index/computeInstance:ComputeInstance":     {"publicIpAddress": "1.1.1.1"},
+		"exoscale:index/iamApiKey:IamApiKey":                 {"key": "AK", "secret": "SK"},
 		"proxmoxve:index/vmLegacy:VmLegacy":                  {"ipv4Addresses": []any{[]any{"127.0.0.1"}, []any{"169.254.1.1", "1.1.1.1"}}},
 	}[a.TypeToken] {
 		out[resource.PropertyKey(k)] = resource.NewPropertyValue(v)
@@ -55,6 +57,7 @@ func cloudEnv(t *testing.T) {
 		"ALIBABA_CLOUD_ACCESS_KEY_ID": "ak", "ALIBABA_CLOUD_ACCESS_KEY_SECRET": "sk",
 		"AZURE_CLIENT_ID": "client", "AZURE_CLIENT_SECRET": "secret", "AZURE_TENANT_ID": "tenant", "AZURE_SUBSCRIPTION_ID": "sub", "AZURE_RESOURCE_GROUP_NAME": "rg",
 		"IONOS_TOKEN": "token", "IONOS_S3_ACCESS_KEY": "s3ak", "IONOS_S3_SECRET_KEY": "s3sk", "IONOS_USERS_EMAIL_DOMAIN": "example.com",
+		"EXOSCALE_API_KEY": "EXOkey", "EXOSCALE_API_SECRET": "secret",
 		"PROXMOX_VE_ENDPOINT": "https://pve:8006/", "PROXMOX_VE_API_TOKEN": "root@pam!cwcloud=uuid",
 	} {
 		t.Setenv(k, v)
@@ -249,6 +252,26 @@ var cloudCases = []struct {
 		has:  map[string]any{"ionoscloud:creg/registryToken:RegistryToken img-x1 registryId": "img-x1-id"},
 	},
 	{
+		name: "exoscale instance", driver: "ExoscaleDriver", method: "instance", args: [5]string{"standard.medium", "web-x1", "ch-gva-2", testUUID, "1"},
+		want: py.Dict{"ip": "1.1.1.1"},
+		has: map[string]any{
+			"exoscale:index/computeInstance:ComputeInstance web-x1 zone": "ch-gva-2", "exoscale:index/computeInstance:ComputeInstance web-x1 templateId": testUUID,
+			"exoscale:index/computeInstance:ComputeInstance web-x1 diskSize": 50.0, "exoscale:index/computeInstance:ComputeInstance web-x1 securityGroupIds": []any{"sg-1"},
+		},
+	},
+	{
+		name: "exoscale bucket", driver: "ExoscaleDriver", method: "bucket", args: [5]string{"a@b.c", "data-x1", "ch-gva-2", "public-read"},
+		want: py.Dict{"endpoint": "https://data-x1.sos-ch-gva-2.exo.io", "access_key": "AK", "secret_key": "SK", "status": "active"},
+		has: map[string]any{
+			"aws:s3/bucketAclV2:BucketAclV2 data-x1 acl": "public-read", "exoscale:index/iamApiKey:IamApiKey data-x1 roleId": "data-x1-id",
+			"exoscale:index/iamRole:IamRole data-x1 policy.defaultServiceStrategy": "deny",
+			"exoscale:index/iamRole:IamRole data-x1 policy.services.sos.rules": []any{
+				map[string]any{"action": "deny", "expression": "!(parameters.bucket == 'data-x1')"},
+				map[string]any{"action": "deny", "expression": "operation in ['create-bucket', 'delete-bucket']"}, map[string]any{"action": "allow", "expression": "true"},
+			},
+		},
+	},
+	{
 		name: "proxmox instance", driver: "ProxmoxDriver", method: "instance", args: [5]string{"S", "web-x1", "paris", "9000", "pve1"},
 		want: py.Dict{"ip": "1.1.1.1"},
 		has: map[string]any{
@@ -313,7 +336,7 @@ func TestClouds(t *testing.T) {
 func TestRenewedKeys(t *testing.T) {
 	cloudEnv(t)
 	str := func(s string) *string { return &s }
-	bucket := &models.Bucket{Name: str("data"), Hash: str("x1"), AccessKey: str("old")}
+	bucket := &models.Bucket{Name: str("data"), Hash: str("x1"), AccessKey: str("old"), Region: str("ch-gva-2")}
 	registry := &models.Registry{Name: str("img"), Hash: str("x1"), AccessKey: str("old")}
 	ctx := context.Background()
 	for _, c := range []struct {
@@ -338,6 +361,11 @@ func TestRenewedKeys(t *testing.T) {
 			"GET api.ionos.com/cloudapi/v6/um/users":           py.Dict{"items": []any{py.Dict{"id": "u", "properties": py.Dict{"email": "data-x1@example.com"}}}},
 			"POST api.ionos.com/cloudapi/v6/um/users/u/s3keys": py.Dict{"id": "AK", "properties": py.Dict{"secretKey": "SK"}},
 		}, func() (py.Dict, error) { return ionos{}.UpdateBucketCredentials(ctx, bucket) }, "DELETE api.ionos.com/cloudapi/v6/um/users/u/s3keys/old"},
+		{"exoscale bucket", map[string]any{
+			"GET api-ch-gva-2.exoscale.com/v2/iam-role":       py.Dict{"iam-roles": []any{py.Dict{"id": "other", "name": "data-x10"}, py.Dict{"id": "role", "name": "data-x1"}}},
+			"POST api-ch-gva-2.exoscale.com/v2/api-key":       py.Dict{"key": "AK", "secret": "SK"},
+			"DELETE api-ch-gva-2.exoscale.com/v2/api-key/old": py.Dict{},
+		}, func() (py.Dict, error) { return exoscale{}.UpdateBucketCredentials(ctx, bucket) }, "DELETE api-ch-gva-2.exoscale.com/v2/api-key/old"},
 		{"ionos registry", map[string]any{
 			"GET api.ionos.com/containerregistries/registries":           py.Dict{"items": []any{py.Dict{"id": "r", "properties": py.Dict{"name": "img-x1"}}}},
 			"GET api.ionos.com/containerregistries/registries/r/tokens":  py.Dict{"items": []any{py.Dict{"id": "t", "properties": py.Dict{"credentials": py.Dict{"username": "old"}}}}},
@@ -388,6 +416,10 @@ func TestVirtualMachines(t *testing.T) {
 			"GET api.ionos.com/cloudapi/v6/datacenters/dc/servers":         py.Dict{"items": []any{py.Dict{"id": "s", "properties": py.Dict{"name": "web-x1", "vmState": "SHUTOFF"}}}},
 			"POST api.ionos.com/cloudapi/v6/datacenters/dc/servers/s/stop": py.Dict{},
 		}, "datacenters/dc/servers/s", "stopped", "POST api.ionos.com/cloudapi/v6/datacenters/dc/servers/s/stop"},
+		{"ExoscaleDriver", "ch-gva-2", "1", map[string]any{
+			"GET api-ch-gva-2.exoscale.com/v2/instance":        py.Dict{"instances": []any{py.Dict{"id": "i", "name": "web-x1", "state": "running"}}},
+			"PUT api-ch-gva-2.exoscale.com/v2/instance/i:stop": py.Dict{},
+		}, "i", "running", "PUT api-ch-gva-2.exoscale.com/v2/instance/i:stop"},
 		{"ProxmoxDriver", "paris", "pve1", map[string]any{
 			"GET pve:8006/api2/json/cluster/resources":                    py.Dict{"data": []any{py.Dict{"type": "qemu", "name": "web-x1", "node": "pve2", "vmid": 104, "status": "running"}}},
 			"POST pve:8006/api2/json/nodes/pve2/qemu/104/status/shutdown": py.Dict{},
@@ -415,6 +447,9 @@ func TestVirtualMachines(t *testing.T) {
 	if _, err := (alibaba{}).GetVirtualMachine(ctx, "evil.com/", "a", "web-x1"); err == nil || len(*calls) > 0 {
 		t.Errorf("the key was sent elsewhere: %q", *calls)
 	}
+	if _, err := (exoscale{}).GetVirtualMachine(ctx, "evil.com/", "1", "web-x1"); err == nil || len(*calls) > 0 {
+		t.Errorf("the key was sent elsewhere: %q", *calls)
+	}
 	if _, err := (proxmox{}).CreateBucket(ctx, "a@b.c", "data-x1", "paris", "private"); err == nil {
 		t.Error("proxmox has no buckets")
 	}
@@ -439,7 +474,7 @@ func TestConfiguredPlugins(t *testing.T) {
 	for _, p := range plugins {
 		names[p.name]++
 	}
-	for _, p := range []string{"scaleway", "aws", "gcp", "openstack", "ovh", "cloudflare", "alicloud", "azure-native", "ionoscloud", "proxmoxve"} {
+	for _, p := range []string{"scaleway", "aws", "gcp", "openstack", "ovh", "cloudflare", "alicloud", "azure-native", "ionoscloud", "exoscale", "proxmoxve"} {
 		if names[p] != 1 {
 			t.Errorf("%s is there %d times", p, names[p])
 		}

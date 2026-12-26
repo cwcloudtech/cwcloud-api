@@ -23,6 +23,7 @@ var driverPlugins = map[string][]plugin{
 	"AwsDriver":        {awsPlugin},
 	"AzureDriver":      {azurePlugin},
 	"CloudflareDriver": {cloudflarePlugin},
+	"ExoscaleDriver":   {exoscalePlugin, awsPlugin},
 	"GcpDriver":        {gcpPlugin},
 	"IonosDriver":      {ionosPlugin},
 	"OvhDriver":        {openstackPlugin, ovhPlugin},

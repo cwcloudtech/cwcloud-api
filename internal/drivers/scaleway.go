@@ -98,16 +98,15 @@ func (s scaleway) CreateDNSRecords(ctx context.Context, name string, environment
 	return nil, eachRecord(ctx, name, environment, ip, zone, scalewayRecord)
 }
 
-// changeRecords updates a zone inside a stack without any resource. As before, a
-// refusal of the API isn't an error.
+// changeRecords updates a zone inside a stack without any resource.
 func (s scaleway) changeRecords(ctx context.Context, stack, zone string, change py.Dict, outputs pulumi.Map) error {
 	_, err := stackRun{stack: stack, project: "dns-records", program: func(p *pulumi.Context) error {
-		status, _, err := s.call(ctx, http.MethodPatch, "/domain/v2beta1/dns-zones/"+url.PathEscape(zone)+"/records", py.Dict{"changes": []any{change}})
+		status, answer, err := s.call(ctx, http.MethodPatch, "/domain/v2beta1/dns-zones/"+url.PathEscape(zone)+"/records", py.Dict{"changes": []any{change}})
 		if err != nil {
 			return err
 		}
 		if !py.IsResponseOK(status) {
-			logger.Warnf(ctx, "[ScalewayDriver] the update of the DNS zone %s was refused, status = %d", zone, status)
+			return &restError{"scaleway", status, string(answer[:min(len(answer), 500)])}
 		}
 		for k, v := range outputs {
 			p.Export(k, v)
