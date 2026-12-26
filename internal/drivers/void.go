@@ -10,7 +10,6 @@ import (
 
 func init() {
 	Register("VoidDriver", func() ProviderDriver { return void{} })
-	Register("CloudflareDriver", func() ProviderDriver { return cloudflare{} })
 }
 
 // void creates nothing: it's for the development.
@@ -110,70 +109,3 @@ func (void) DeleteRegistry(ctx context.Context, r *models.Registry, email string
 }
 
 func (void) CloudInitScript() string { return "cloud-init.yml" }
-
-// cloudflare only has the DNS records of the machines of the other providers.
-type cloudflare struct{}
-
-func (cloudflare) CreateDNSRecords(ctx context.Context, name string, environment py.Dict, ip any, zone string) (any, error) {
-	return nil, eachRecord(ctx, name, environment, ip, zone, cloudflareRecord)
-}
-
-func (cloudflare) CloudInitScript() string { return "cloud-init.yml" }
-
-func (cloudflare) CreateInstance(context.Context, string, py.Dict, string, string, string, string, any, string) (py.Dict, error) {
-	return py.Dict{}, nil
-}
-
-func (cloudflare) RefreshInstance(context.Context, string, py.Dict, string, string) (py.Dict, error) {
-	return py.Dict{}, nil
-}
-
-func (cloudflare) GetServerState(py.Dict) string { return "starting" }
-
-func (cloudflare) GetVirtualMachine(context.Context, string, string, string) (py.Dict, error) {
-	return nil, nil
-}
-
-func (cloudflare) UpdateVirtualMachineStatus(context.Context, string, string, any, string) error {
-	return nil
-}
-
-func (cloudflare) CreateBucket(context.Context, string, string, string, string) (py.Dict, error) {
-	return unknownEndpoint("bucket"), nil
-}
-
-func (cloudflare) RefreshBucket(context.Context, string, string) (py.Dict, error) {
-	return py.Dict{}, nil
-}
-
-func (cloudflare) UpdateBucketCredentials(context.Context, *models.Bucket) (py.Dict, error) {
-	return noCredentials(), nil
-}
-
-func (cloudflare) DeleteBucket(context.Context, *models.Bucket, string) error { return nil }
-
-func (cloudflare) CreateRegistry(context.Context, string, string, string, string) (py.Dict, error) {
-	return unknownEndpoint("registry"), nil
-}
-
-func (cloudflare) RefreshRegistry(context.Context, string, string) (py.Dict, error) {
-	return py.Dict{}, nil
-}
-
-func (cloudflare) UpdateRegistryCredentials(context.Context, *models.Registry) (py.Dict, error) {
-	return noCredentials(), nil
-}
-
-func (cloudflare) DeleteRegistry(context.Context, *models.Registry, string) error { return nil }
-
-// The routes answer "not implemented" to a nil result.
-
-func (cloudflare) CreateCustomDNSRecord(context.Context, string, string, string, any, any) (any, error) {
-	return nil, nil
-}
-
-func (cloudflare) DeleteDNSRecords(context.Context, any, string, string) (any, error) {
-	return nil, nil
-}
-
-func (cloudflare) ListDNSRecords(context.Context) ([]any, error) { return nil, nil }

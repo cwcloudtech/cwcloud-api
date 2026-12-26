@@ -27,7 +27,7 @@ func init() { Register("ExoscaleDriver", func() ProviderDriver { return exoscale
 // exoscale has no registries. A region is a zone of Exoscale (ch-gva-2), whose own zone is
 // only a name. It needs the key sg: the id of the security group of the machines.
 type exoscale struct {
-	noDNS
+	managedDNS[exoscaleDNS]
 	noRefresh
 	stackStorage
 }
@@ -270,3 +270,62 @@ func (exoscale) DeleteRegistry(context.Context, *models.Registry, string) error 
 }
 
 func (exoscale) CloudInitScript() string { return "cloud-init.yml" }
+
+// exoscaleDNSZone is the one whose API is called: the domains are common to all of them.
+const exoscaleDNSZone = "ch-gva-2"
+
+// exoscaleDNS is the DNS of Exoscale.
+type exoscaleDNS struct{}
+
+func (exoscaleDNS) traits() dnsTraits {
+	return dnsTraits{provider: "exoscale", plugin: exoscalePlugin}
+}
+
+func (exoscaleDNS) settings() ([]setting, error) { return exoscaleSettings(), nil }
+
+func (exoscaleDNS) zone(ctx context.Context, name string) (dnsZone, error) {
+	id, err := ZoneID(name)
+	if err != nil {
+		return dnsZone{}, err
+	}
+	if py.IsNotEmpty(id) {
+		return dnsZone{name, name, py.Str(id)}, nil
+	}
+	res, err := exoscaleREST(ctx, exoscaleDNSZone, http.MethodGet, "/dns-domain", nil)
+	if err != nil {
+		return dnsZone{}, err
+	}
+	for _, i := range py.AsList(res["dns-domains"]) {
+		if d := py.AsDict(i); d["unicode-name"] == name {
+			return dnsZone{name, name, py.AsStr(d["id"])}, nil
+		}
+	}
+	return dnsZone{}, errNoZone(name)
+}
+
+func (exoscaleDNS) records(ctx context.Context, z dnsZone) ([]dnsRecord, error) {
+	res, err := exoscaleREST(ctx, exoscaleDNSZone, http.MethodGet, "/dns-domain/"+url.PathEscape(z.id)+"/record", nil)
+	if err != nil {
+		return nil, err
+	}
+	var out []dnsRecord
+	for _, i := range py.AsList(res["dns-domain-records"]) {
+		d := py.AsDict(i)
+		kind := py.AsStr(d["type"])
+		out = append(out, dnsRecord{
+			id: py.AsStr(d["id"]), name: recordName(py.AsStr(d["name"]), z.domain), kind: kind, ttl: d["ttl"], data: joinPriority(kind, d["priority"], d["content"], "MX", "SRV"),
+		})
+	}
+	return out, nil
+}
+
+func (exoscaleDNS) resource(z dnsZone, r dnsRecord) (string, pulumi.Map, error) {
+	return "exoscale:index/domainRecord:DomainRecord", fields(map[string]pulumi.Input{
+		"domain": pulumi.String(z.id), "name": pulumi.String(relativeName(r.name, z.domain, "")), "recordType": pulumi.String(r.kind), "ttl": input(r.ttl), "content": input(r.data),
+	}), nil
+}
+
+func (exoscaleDNS) remove(ctx context.Context, z dnsZone, r dnsRecord) error {
+	_, err := exoscaleREST(ctx, exoscaleDNSZone, http.MethodDelete, "/dns-domain/"+url.PathEscape(z.id)+"/record/"+url.PathEscape(r.id), nil)
+	return err
+}

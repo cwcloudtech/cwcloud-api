@@ -145,8 +145,12 @@ func cloudflareRecord(p *pulumi.Context, name, environment string, ip pulumi.Inp
 		return err
 	}
 	if py.IsEmpty(id) {
-		logger.Errorf(p.Context(), "[dns_zones][register_cloudflare_domain] No zone id found for root_dns_zone = %s", zone)
-		return nil
+		z, err := cloudflareDNS{}.zone(p.Context(), zone)
+		if err != nil {
+			logger.Errorf(p.Context(), "[dns_zones][register_cloudflare_domain] No zone id found for root_dns_zone = %s: %v", zone, err)
+			return nil
+		}
+		id = z.id
 	}
 	return cloudflarePlugin.register(p, "cloudflare:index/record:Record", name, pulumi.Map{
 		"zoneId": input(id), "name": pulumi.String(name), "value": ip, "type": pulumi.String("A"), "ttl": pulumi.Int(3600),
@@ -168,14 +172,31 @@ func ovhRecord(p *pulumi.Context, name, environment string, ip pulumi.Input, zon
 	}, nil)
 }
 
+// awsHostedZone is the zone_id of the zone, the dns_hosted_zone_id of the whole
+// configuration, or the id of the zone which has this name.
+func awsHostedZone(ctx context.Context, zone string) (any, error) {
+	id, err := ZoneID(zone)
+	if err != nil || py.IsNotEmpty(id) {
+		return id, err
+	}
+	c, err := config.Cloud()
+	if err != nil {
+		return nil, err
+	}
+	if py.IsNotEmptyKey(c, "dns_hosted_zone_id") {
+		return c["dns_hosted_zone_id"], nil
+	}
+	client, err := route53Client(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return route53Zone(ctx, client, zone)
+}
+
 func awsRecord(p *pulumi.Context, name, environment string, ip pulumi.Input, zone string) error {
 	logDomain(p, "aws", name, environment, zone)
 	name += "." + environment
-	c, err := config.Cloud()
-	if err != nil {
-		return err
-	}
-	hostedZone, err := Get(c, "dns_hosted_zone_id")
+	hostedZone, err := awsHostedZone(p.Context(), zone)
 	if err != nil {
 		return err
 	}

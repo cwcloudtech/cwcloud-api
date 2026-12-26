@@ -152,7 +152,7 @@ func TestStacks(t *testing.T) {
 	for k, v := range map[string]string{
 		"SCW_ACCESS_KEY": "SCWDUMMY", "SCW_SECRET_KEY": "scw-dummy-secret", "SCW_PROJECT_ID": "scw-proj", "CLOUDFLARE_API_TOKEN": "cf-dummy",
 		"AWS_ACCESS_KEY_ID": "", "AWS_SECRET_ACCESS_KEY": "", "AWS_STRATEGY_ACCESS_KEY_ID": "AKIADUMMY", "AWS_STRATEGY_SECRET_ACCESS_KEY": "awsdummy",
-		"AWS_ENDPOINT_URL": refused.URL, "PULUMI_AWS_PROJECT_NAME": "aws-dns", "PULUMI_GCP_PROJECT_NAME": "gcp-dns", "GCP_PROJECT_ID": "proj", "GCP_NETWORK": "default",
+		"AWS_ENDPOINT_URL": refused.URL, "GCP_PROJECT_ID": "proj", "GCP_NETWORK": "default",
 		"GCP_APPLICATION_CREDENTIALS": base64.StdEncoding.EncodeToString([]byte(credentials)), "OVH_SERVICENAME": "svc", "OS_AUTH_URL": "http://openstack/v3",
 	} {
 		t.Setenv(k, v)
@@ -219,8 +219,6 @@ func TestStacks(t *testing.T) {
 				_, err = d.CreateBucket(ctx, s(0), s(1), s(2), s(3))
 			case "create_registry":
 				_, err = d.CreateRegistry(ctx, s(0), s(1), s(2), s(3))
-			case "create_custom_dns_record":
-				_, err = d.CreateCustomDNSRecord(ctx, s(0), s(1), s(2), c.Args[3], c.Args[4])
 			default:
 				t.Fatalf("unknown method %s", c.Method)
 			}

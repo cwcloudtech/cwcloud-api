@@ -318,7 +318,7 @@ func (ovhcloud) CloudInitScript() string { return "cloud-init.yml" }
 
 // records changes the records of a zone inside a stack without any resource.
 func (d ovhcloud) records(ctx context.Context, stack string, change func(ctx context.Context, c *ovh.Client) error) error {
-	_, err := stackRun{stack: stack, project: "dns-records", program: func(*pulumi.Context) error {
+	_, err := stackRun{stack: recordStack(stack), project: "dns-records", program: func(*pulumi.Context) error {
 		c, err := d.client()
 		if err != nil {
 			return err
@@ -330,9 +330,21 @@ func (d ovhcloud) records(ctx context.Context, stack string, change func(ctx con
 
 func recordPath(zone string) string { return "/domain/zone/" + url.PathEscape(zone) + "/record" }
 
+// applyZone gives the changes of a zone to its DNS servers. The key may not have this
+// right: the zone can then be refreshed in the console of OVH.
+func applyZone(ctx context.Context, c *ovh.Client, zone string) {
+	if err := c.PostWithContext(ctx, "/domain/zone/"+url.PathEscape(zone)+"/refresh", nil, nil); err != nil {
+		logger.Errorf(ctx, "[OvhDriver] the zone %s can't be refreshed: %v", zone, err)
+	}
+}
+
 func (d ovhcloud) CreateCustomDNSRecord(ctx context.Context, name, zone, recordType string, ttl, data any) (any, error) {
 	if err := d.records(ctx, "ovh-create"+name+"-"+zone, func(ctx context.Context, c *ovh.Client) error {
-		return c.PostWithContext(ctx, recordPath(zone), py.Dict{"fieldType": recordType, "subDomain": name, "ttl": ttl, "target": data}, nil)
+		if err := c.PostWithContext(ctx, recordPath(zone), py.Dict{"fieldType": recordType, "subDomain": name, "ttl": ttl, "target": data}, nil); err != nil {
+			return err
+		}
+		applyZone(ctx, c, zone)
+		return nil
 	}); err != nil {
 		return nil, err
 	}
@@ -341,7 +353,11 @@ func (d ovhcloud) CreateCustomDNSRecord(ctx context.Context, name, zone, recordT
 
 func (d ovhcloud) DeleteDNSRecords(ctx context.Context, id any, name, zone string) (any, error) {
 	if err := d.records(ctx, "ovh-delete"+py.Str(id)+"-"+name, func(ctx context.Context, c *ovh.Client) error {
-		return c.DeleteWithContext(ctx, recordPath(zone)+"/"+url.PathEscape(py.Str(id)), nil)
+		if err := c.DeleteWithContext(ctx, recordPath(zone)+"/"+url.PathEscape(py.Str(id)), nil); err != nil {
+			return err
+		}
+		applyZone(ctx, c, zone)
+		return nil
 	}); err != nil {
 		return nil, err
 	}

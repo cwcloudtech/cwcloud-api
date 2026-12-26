@@ -138,6 +138,8 @@ type (
 	}
 )
 
+func errNoSetting(key string) error { return fmt.Errorf("%s isn't configured", key) }
+
 func value(key, v string) setting { return setting{key, v, true} }
 
 func fromEnv(key, name string) setting {
@@ -177,7 +179,7 @@ func (r stackRun) with(ctx context.Context, f func(ctx context.Context, s auto.S
 	}
 	for _, c := range r.config {
 		if !c.ok {
-			return fmt.Errorf("%s isn't configured", c.key)
+			return errNoSetting(c.key)
 		}
 		if err := s.SetConfig(ctx, c.key, auto.ConfigValue{Value: c.value}); err != nil {
 			return err

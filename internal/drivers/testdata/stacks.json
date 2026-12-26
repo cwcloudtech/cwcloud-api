@@ -750,41 +750,6 @@
  },
  {
   "args": [
-   "www",
-   "a.aws.io",
-   "A",
-   60,
-   "1.2.3.4"
-  ],
-  "config": {
-   "aws:accessKey": "AKIADUMMY",
-   "aws:region": "us-east-1",
-   "aws:secretKey": "awsdummy"
-  },
-  "driver": "AwsDriver",
-  "method": "create_custom_dns_record",
-  "name": "aws.dns.create",
-  "project": "aws-dns",
-  "resources": {
-   "aws:route53/record:Record www.a.aws.io": {
-    "name": "www.a.aws.io",
-    "object": {
-     "name": "www",
-     "records": [
-      "1.2.3.4"
-     ],
-     "ttl": 60.0,
-     "type": "A",
-     "zoneId": "Z1"
-    },
-    "type": "aws:route53/record:Record",
-    "version": "6.83.4"
-   }
-  },
-  "stack": "www.a.aws.io"
- },
- {
-  "args": [
    "john.doe+x@acme.io",
    "aws-bkt",
    "eu-west-1",
@@ -1277,40 +1242,6 @@
    }
   },
   "stack": "gcp-pi"
- },
- {
-  "args": [
-   "www",
-   "gzone",
-   "A",
-   60,
-   "1.2.3.4"
-  ],
-  "config": {
-   "gcp:credentials": "<credentials>",
-   "gcp:project": "proj"
-  },
-  "driver": "GcpDriver",
-  "method": "create_custom_dns_record",
-  "name": "gcp.dns.create",
-  "project": "gcp-dns",
-  "resources": {
-   "gcp:dns/recordSet:RecordSet www.g.io.": {
-    "name": "www.g.io.",
-    "object": {
-     "managedZone": "gzone",
-     "name": "www.g.io.",
-     "rrdatas": [
-      "1.2.3.4"
-     ],
-     "ttl": 60.0,
-     "type": "A"
-    },
-    "type": "gcp:dns/recordSet:RecordSet",
-    "version": "8.41.1"
-   }
-  },
-  "stack": "www.g.io"
  },
  {
   "args": [

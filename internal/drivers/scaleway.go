@@ -11,6 +11,8 @@ import (
 	"net/url"
 	"os"
 	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -62,17 +64,37 @@ func (scaleway) call(ctx context.Context, method, path string, body any) (status
 	return res.StatusCode, answer, err
 }
 
-// list is the objects under the key of an answer.
+// list is the objects under the key of all the pages of an answer.
 func (s scaleway) list(ctx context.Context, path, key string) ([]py.Dict, error) {
-	_, b, err := s.call(ctx, http.MethodGet, path, nil)
-	if err != nil {
-		return nil, err
+	separator := "?"
+	if strings.Contains(path, "?") {
+		separator = "&"
 	}
-	v, err := py.Decode(b)
-	if err != nil {
-		return nil, err
+	var all []py.Dict
+	for page := 1; ; page++ {
+		link := path
+		if page > 1 {
+			link += separator + "page=" + strconv.Itoa(page)
+		}
+		_, b, err := s.call(ctx, http.MethodGet, link, nil)
+		if err != nil {
+			return nil, err
+		}
+		v, err := py.Decode(b)
+		if err != nil {
+			return nil, err
+		}
+		d := py.AsDict(v)
+		items, err := Items(d, key)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, items...)
+		// the total isn't given by every list
+		if total, _ := strconv.Atoi(py.Str(d["total_count"])); len(items) == 0 || len(all) >= total {
+			return all, nil
+		}
 	}
-	return Items(py.AsDict(v), key)
 }
 
 func scalewaySettings() []setting {
@@ -100,7 +122,7 @@ func (s scaleway) CreateDNSRecords(ctx context.Context, name string, environment
 
 // changeRecords updates a zone inside a stack without any resource.
 func (s scaleway) changeRecords(ctx context.Context, stack, zone string, change py.Dict, outputs pulumi.Map) error {
-	_, err := stackRun{stack: stack, project: "dns-records", program: func(p *pulumi.Context) error {
+	_, err := stackRun{stack: recordStack(stack), project: "dns-records", program: func(p *pulumi.Context) error {
 		status, answer, err := s.call(ctx, http.MethodPatch, "/domain/v2beta1/dns-zones/"+url.PathEscape(zone)+"/records", py.Dict{"changes": []any{change}})
 		if err != nil {
 			return err

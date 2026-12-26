@@ -22,8 +22,8 @@ func getAllDnsZones(c *web.Ctx) web.Response {
 }
 
 func listDnsZones(c *web.Ctx) web.Response {
-	ok, err := provider.Exists(c.Str("provider"))
-	if err == nil && !ok {
+	d, err := provider.DNSDriver(c.Str("provider"))
+	if err == nil && d == nil {
 		return c.KO(404, "provider does not exist", "provider_not_exist")
 	}
 	var l []any
@@ -39,18 +39,17 @@ func listDnsZones(c *web.Ctx) web.Response {
 
 // withDNS answers what the driver of the provider returns.
 func withDNS(c *web.Ctx, call func(d drivers.ProviderDriver) (any, error)) web.Response {
-	ok, err := provider.Exists(c.Str("provider"))
+	d, err := provider.DNSDriver(c.Str("provider"))
 	if err != nil {
 		return exposed(c, err)
 	}
-	if !ok {
+	if d == nil {
 		return c.KO(404, "provider does not exist", "provider_not_exist")
 	}
-	d, err := provider.Driver(c.Str("provider"))
-	if err != nil {
-		return exposed(c, err)
-	}
 	r, err := call(d)
+	if _, ok := errs.As(err); ok {
+		return c.Err(err)
+	}
 	if err != nil {
 		return exposed(c, err)
 	}

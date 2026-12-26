@@ -29,18 +29,20 @@ The python functions can import the standard library, `requests` and `PyYAML` (s
 
 ## The cloud providers
 
-| Provider | Driver | Instances | Buckets | Registries | DNS zones |
+| Provider | Driver | Instances | Buckets | Registries | DNS |
 | --- | --- | --- | --- | --- | --- |
 | Scaleway | `ScalewayDriver` | yes | yes | yes | yes |
 | OVHcloud | `OvhDriver` | yes | yes | no | yes |
 | AWS | `AwsDriver` | yes | yes | yes | yes |
 | GCP | `GcpDriver` | yes | yes | yes | yes |
-| Azure | `AzureDriver` | yes | yes | yes | no |
-| Alibaba Cloud | `AlibabaDriver` | yes | yes | yes | no |
-| IONOS | `IonosDriver` | yes | yes | yes | no |
-| Exoscale | `ExoscaleDriver` | yes | yes | no | no |
+| Azure | `AzureDriver` | yes | yes | yes | yes |
+| Alibaba Cloud | `AlibabaDriver` | yes | yes | yes | yes |
+| IONOS | `IonosDriver` | yes | yes | yes | yes |
+| Exoscale | `ExoscaleDriver` | yes | yes | no | yes |
 | Proxmox VE | `ProxmoxDriver` | yes | no | no | no |
 | Cloudflare | `CloudflareDriver` | no | no | no | yes |
+
+The DNS is both the records managed by the administrators and those of the instances, whatever their provider. The zones are in the `dns_zones` of `cloud_environments.yml`. Each custom record has its own Pulumi stack, in the project `dns-records` (`PULUMI_AWS_PROJECT_NAME` and `PULUMI_GCP_PROJECT_NAME` change it for AWS and GCP).
 
 The [documentation](https://www.cwcloud.tech/docs/tutorials/selfhosted/configuration) has the variables and the `cloud_environments.yml` of each one.
 

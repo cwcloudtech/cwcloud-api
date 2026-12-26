@@ -22,7 +22,7 @@ func init() { Register("AzureDriver", func() ProviderDriver { return azure{} }) 
 // azure creates everything in the resource group AZURE_RESOURCE_GROUP_NAME. A zone needs
 // the keys subnet ("network/subnet", or its full id) and sg (the security group).
 type azure struct {
-	noDNS
+	managedDNS[azureDNS]
 	noRefresh
 	stackStorage
 }
@@ -348,3 +348,150 @@ func (azure) UpdateRegistryCredentials(ctx context.Context, r *models.Registry) 
 }
 
 func (azure) CloudInitScript() string { return "cloud-init.yml" }
+
+const azureDNSVersion = "2018-05-01"
+
+// azureDNS is Azure DNS.
+type azureDNS struct{}
+
+func (azureDNS) traits() dnsTraits {
+	return dnsTraits{provider: "azure", plugin: azurePlugin, sets: true}
+}
+
+func (azureDNS) settings() ([]setting, error) { return azureSettings("global"), nil }
+
+// zone is in the group of the API, unless its zone_id is a full id.
+func (azureDNS) zone(_ context.Context, name string) (dnsZone, error) {
+	id, err := ZoneID(name)
+	if err != nil {
+		return dnsZone{}, err
+	}
+	path := "Microsoft.Network/dnsZones/" + name
+	if py.IsNotEmpty(id) {
+		path = py.Str(id)
+	}
+	full, err := azureID(path)
+	return dnsZone{name, name, full}, err
+}
+
+// azureRecordType is how the values of a type are described: the key of the API, the one
+// of pulumi for those which can be created, and those of a value, in the order of a zone file.
+type azureRecordType struct {
+	kind, api, pulumi string
+	keys              []string
+}
+
+var azureRecordTypes = []azureRecordType{
+	{"A", "ARecords", "aRecords", []string{"ipv4Address"}},
+	{"AAAA", "AAAARecords", "aaaaRecords", []string{"ipv6Address"}},
+	{"CAA", "caaRecords", "", []string{"flags", "tag", "value"}},
+	{"CNAME", "CNAMERecord", "cnameRecord", []string{"cname"}},
+	{"MX", "MXRecords", "", []string{"preference", "exchange"}},
+	{"NS", "NSRecords", "nsRecords", []string{"nsdname"}},
+	{"PTR", "PTRRecords", "ptrRecords", []string{"ptrdname"}},
+	{"SOA", "SOARecord", "", []string{"host", "email", "serialNumber", "refreshTime", "retryTime", "expireTime", "minimumTTL"}},
+	{"SRV", "SRVRecords", "", []string{"priority", "weight", "port", "target"}},
+	{"TXT", "TXTRecords", "txtRecords", []string{"value"}},
+}
+
+func azureType(kind string) *azureRecordType {
+	for i := range azureRecordTypes {
+		if azureRecordTypes[i].kind == kind {
+			return &azureRecordTypes[i]
+		}
+	}
+	return nil
+}
+
+// values is the values of a record of the API.
+func (t *azureRecordType) values(properties any) []any {
+	out := []any{}
+	v := at(properties, t.api)
+	list := py.AsList(v)
+	if d := py.AsDict(v); d != nil {
+		list = []any{d}
+	}
+	for _, i := range list {
+		var parts []string
+		for _, k := range t.keys {
+			x := at(i, k)
+			for _, s := range py.AsList(x) { // the strings of a TXT
+				parts = append(parts, quotedTXT(py.Str(s)))
+			}
+			if _, ok := x.([]any); !ok {
+				parts = append(parts, py.Str(x))
+			}
+		}
+		out = append(out, strings.Join(parts, " "))
+	}
+	return out
+}
+
+func (azureDNS) records(ctx context.Context, z dnsZone) ([]dnsRecord, error) {
+	var out []dnsRecord
+	for query := ""; ; {
+		res, err := azureREST(ctx, http.MethodGet, z.id+"/recordsets", azureDNSVersion, query, nil)
+		if err != nil {
+			return nil, err
+		}
+		for _, i := range py.AsList(res["value"]) {
+			d := py.AsDict(i)
+			full := py.AsStr(d["type"]) // Microsoft.Network/dnszones/A
+			r := dnsRecord{id: py.AsStr(d["id"]), name: recordName(py.AsStr(d["name"]), z.domain), kind: full[strings.LastIndex(full, "/")+1:], ttl: at(d, "properties", "TTL"), data: []any{}}
+			if t := azureType(r.kind); t != nil {
+				r.data = t.values(d["properties"])
+			}
+			if target := at(d, "properties", "targetResource", "id"); py.IsNotEmpty(target) { // an alias
+				r.data = []any{target}
+			}
+			out = append(out, r)
+		}
+		next, err := url.Parse(py.AsStr(res["nextLink"]))
+		if err != nil {
+			return nil, err
+		}
+		q := next.Query()
+		q.Del("api-version")
+		if len(q) == 0 {
+			return out, nil
+		}
+		query = "&" + q.Encode()
+	}
+}
+
+func (azureDNS) resource(z dnsZone, r dnsRecord) (string, pulumi.Map, error) {
+	t := azureType(r.kind)
+	if t == nil || len(t.keys) > 1 { // the API doesn't accept the other ones
+		return "", nil, errRecordType(r.kind)
+	}
+	entry := pulumi.Map{}
+	s, ok := r.data.(string)
+	switch {
+	case !ok:
+		entry[t.keys[0]] = input(r.data)
+	case r.kind == "TXT":
+		if isQuoted(s) {
+			s = strings.ReplaceAll(s[1:len(s)-1], `" "`, "")
+		}
+		entry[t.keys[0]] = strs(txtParts(s)...)
+	default:
+		entry[t.keys[0]] = pulumi.String(s)
+	}
+	var values pulumi.Input = pulumi.Array{entry}
+	if r.kind == "CNAME" {
+		values = entry
+	}
+	path := strings.Split(z.id, "/") // /subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.Network/dnsZones/<zone>
+	if len(path) != 9 {
+		return "", nil, errNoZone(z.name)
+	}
+	return "azure-native:dns:RecordSet", fields(map[string]pulumi.Input{
+		"resourceGroupName": pulumi.String(path[4]), "zoneName": pulumi.String(path[8]), "relativeRecordSetName": pulumi.String(relativeName(r.name, z.domain, "@")),
+		"recordType": pulumi.String(r.kind), "ttl": input(r.ttl), t.pulumi: values,
+	}), nil
+}
+
+func (azureDNS) remove(ctx context.Context, z dnsZone, r dnsRecord) error {
+	_, err := azureREST(ctx, http.MethodDelete, z.id+"/"+url.PathEscape(r.kind)+"/"+url.PathEscape(relativeName(r.name, z.domain, "@")), azureDNSVersion, "", nil)
+	return err
+}

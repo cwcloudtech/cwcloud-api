@@ -18,12 +18,7 @@ import (
 
 func init() { Register("GcpDriver", func() ProviderDriver { return gcp{} }) }
 
-type gcp struct{}
-
-// CreateDNSRecords does nothing: a machine never has a record in a zone of GCP.
-func (gcp) CreateDNSRecords(context.Context, string, py.Dict, any, string) (any, error) {
-	return nil, nil
-}
+type gcp struct{ managedDNS[cloudDNS] }
 
 func gcpSettings(more ...setting) ([]setting, error) {
 	credentials, err := gcpCredentials()
@@ -277,93 +272,87 @@ func (d gcp) DeleteRegistry(ctx context.Context, r *models.Registry, email strin
 	return d.deleteWithAccount(ctx, util.Rehash(py.Val(r.Name), r.Hash), email)
 }
 
-// The custom records have a stack each, named after their full name.
+// cloudDNS is the DNS of GCP.
+type cloudDNS struct{}
 
-func (gcp) CreateCustomDNSRecord(ctx context.Context, name, zone, recordType string, ttl, data any) (any, error) {
+func (cloudDNS) traits() dnsTraits {
+	return dnsTraits{provider: "gcp", plugin: gcpPlugin, project: "PULUMI_GCP_PROJECT_NAME", sets: true, legacy: true}
+}
+
+func (cloudDNS) settings() ([]setting, error) { return gcpSettings() }
+
+// zone finds a managed zone: the configuration gives its name, or its domain (the names
+// can't have dots).
+func (cloudDNS) zone(ctx context.Context, name string) (z dnsZone, err error) {
+	g, err := newGCP(ctx)
+	if err != nil {
+		return z, err
+	}
+	found := func(d py.Dict) dnsZone {
+		return dnsZone{name, strings.TrimSuffix(py.AsStr(d["dnsName"]), "."), py.AsStr(d["name"])}
+	}
+	if !strings.Contains(name, ".") {
+		d, err := g.call(ctx, http.MethodGet, g.managedZone(name), nil, nil)
+		if err != nil {
+			return z, err
+		}
+		z = found(d)
+		z.id = name
+	} else if err := g.each(ctx, strings.TrimSuffix(g.managedZone(""), "/"), url.Values{"dnsName": {strings.TrimSuffix(name, ".") + "."}}, "managedZones", func(d py.Dict) bool {
+		public := d["visibility"] != "private" // the public one first
+		if public || z.id == "" {
+			z = found(d)
+		}
+		return !public
+	}); err != nil {
+		return z, err
+	}
+	if z.domain == "" {
+		return z, errNoZone(name)
+	}
+	return z, nil
+}
+
+func (cloudDNS) records(ctx context.Context, z dnsZone) ([]dnsRecord, error) {
 	g, err := newGCP(ctx)
 	if err != nil {
 		return nil, err
 	}
-	z, err := g.call(ctx, http.MethodGet, g.managedZone(zone), nil, nil)
-	if err != nil {
-		return nil, err
-	}
-	domain := py.AsStr(z["dnsName"])
-	if domain == "" {
-		return nil, errNoZone(zone)
-	}
-	project, err := projectFromEnv("PULUMI_GCP_PROJECT_NAME")
-	if err != nil {
-		return nil, err
-	}
-	config, err := gcpSettings()
-	if err != nil {
-		return nil, err
-	}
-	_, err = stackRun{stack: name + "." + domain[:len(domain)-1], project: project, config: config, preview: true, program: func(p *pulumi.Context) error {
-		var z struct {
-			DNSName string `pulumi:"dnsName"`
+	var out []dnsRecord
+	err = g.each(ctx, g.managedZone(z.id)+"/rrsets", nil, "rrsets", func(d py.Dict) bool {
+		data := py.AsList(d["rrdatas"])
+		if data == nil { // a routing policy has no data of its own
+			data = []any{}
 		}
-		if err := gcpPlugin.invoke(p, "gcp:dns/getManagedZone:getManagedZone", struct {
-			Name    string `pulumi:"name"`
-			Project string `pulumi:"project"`
-		}{zone, g.project}, &z); err != nil {
-			return err
-		}
-		fqdn := name + "." + z.DNSName
-		var r struct {
-			pulumi.CustomResourceState
-			Project pulumi.StringOutput `pulumi:"project"`
-		}
-		in := fields(map[string]pulumi.Input{
-			"name": pulumi.String(fqdn), "managedZone": pulumi.String(zone), "type": pulumi.String(recordType), "ttl": input(ttl), "rrdatas": pulumi.Array{input(data)},
-		})
-		if err := gcpPlugin.register(p, "gcp:dns/recordSet:RecordSet", fqdn, in, &r); err != nil {
-			return err
-		}
-		p.Export("record", exported(in, r.URN(), r.ID(), pulumi.Map{"managed_zone": pulumi.String(zone), "project": r.Project}, "managedZone"))
-		return nil
-	}}.up(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return customRecord(name, zone, recordType, ttl, data), nil
+		r := dnsRecord{name: strings.TrimSuffix(py.AsStr(d["name"]), "."), kind: py.AsStr(d["type"]), ttl: d["ttl"], data: data}
+		r.id = recordID(z.name, r.kind, r.name)
+		out = append(out, r)
+		return true
+	})
+	return out, err
 }
 
-func (gcp) DeleteDNSRecords(ctx context.Context, id any, name, zone string) (any, error) {
-	project, err := projectFromEnv("PULUMI_GCP_PROJECT_NAME")
-	if err != nil {
-		return nil, err
+// resource: the names end with a dot in the values, and the texts have quotes.
+func (cloudDNS) resource(z dnsZone, r dnsRecord) (string, pulumi.Map, error) {
+	value := input(r.data)
+	if s, ok := r.data.(string); ok {
+		switch r.kind {
+		case "CNAME", "NS", "DNAME", "MX", "SRV", "PTR":
+			value = pulumi.String(strings.TrimSuffix(s, ".") + ".")
+		case "TXT":
+			value = pulumi.String(quotedTXT(s))
+		}
 	}
-	config, err := gcpSettings()
-	if err != nil {
-		return nil, err
-	}
-	if err := (stackRun{stack: name, project: project, config: config}).destroy(ctx, true); err != nil {
-		return nil, err
-	}
-	return deletedRecord(id, name, zone), nil
+	return "gcp:dns/recordSet:RecordSet", fields(map[string]pulumi.Input{
+		"name": pulumi.String(r.name + "."), "managedZone": pulumi.String(z.id), "type": pulumi.String(r.kind), "ttl": input(r.ttl), "rrdatas": pulumi.Array{value},
+	}), nil
 }
 
-func (gcp) ListDNSRecords(ctx context.Context) ([]any, error) {
-	zones, err := ProviderDNSZones("gcp")
-	if err != nil {
-		return nil, err
-	}
+func (cloudDNS) remove(ctx context.Context, z dnsZone, r dnsRecord) error {
 	g, err := newGCP(ctx)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	out := []any{}
-	for _, z := range zones {
-		id, zone := 0, py.Str(z)
-		if err := g.each(ctx, g.managedZone(zone)+"/rrsets", nil, "rrsets", func(r py.Dict) bool {
-			id++
-			out = append(out, py.Dict{"id": id, "zone": zone, "record": strings.TrimSuffix(py.AsStr(r["name"]), "."), "type": r["type"], "ttl": r["ttl"], "data": r["rrdatas"]})
-			return true
-		}); err != nil {
-			return nil, err
-		}
-	}
-	return out, nil
+	_, err = g.call(ctx, http.MethodDelete, g.managedZone(z.id)+"/rrsets/"+url.PathEscape(r.name+".")+"/"+url.PathEscape(r.kind), nil, nil)
+	return err
 }

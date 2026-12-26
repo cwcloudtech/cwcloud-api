@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -28,7 +29,7 @@ func init() { Register("AlibabaDriver", func() ProviderDriver { return alibaba{}
 // for the registries registry_instances in the provider: the id of the Container Registry
 // (Enterprise Edition) instance of each region.
 type alibaba struct {
-	noDNS
+	managedDNS[alibabaDNS]
 	noRefresh
 	stackStorage
 }
@@ -300,3 +301,49 @@ func alibabaSign(id, secret, host, version, action, query, nonce string, now tim
 }
 
 func (alibaba) CloudInitScript() string { return "cloud-init.yml" }
+
+const alibabaDNSHost = "alidns.aliyuncs.com"
+
+// alibabaDNS is Alibaba Cloud DNS.
+type alibabaDNS struct{}
+
+func (alibabaDNS) traits() dnsTraits { return dnsTraits{provider: "alibaba", plugin: alibabaPlugin} }
+
+// settings: the service is global, the region only has to exist.
+func (alibabaDNS) settings() ([]setting, error) { return alibabaSettings("cn-hangzhou"), nil }
+
+func (alibabaDNS) zone(_ context.Context, name string) (dnsZone, error) {
+	return dnsZone{name, name, name}, nil
+}
+
+func (alibabaDNS) records(ctx context.Context, z dnsZone) ([]dnsRecord, error) {
+	var out []dnsRecord
+	for page := 1; ; page++ {
+		res, err := alibabaCall(ctx, alibabaDNSHost, "2015-01-09", "DescribeDomainRecords", url.Values{"DomainName": {z.id}, "PageNumber": {strconv.Itoa(page)}, "PageSize": {"500"}})
+		if err != nil {
+			return nil, err
+		}
+		items := py.AsList(at(res, "DomainRecords", "Record"))
+		for _, i := range items {
+			d := py.AsDict(i)
+			kind := py.AsStr(d["Type"])
+			out = append(out, dnsRecord{
+				id: py.Str(d["RecordId"]), name: recordName(py.AsStr(d["RR"]), z.domain), kind: kind, ttl: d["TTL"], data: joinPriority(kind, d["Priority"], d["Value"], "MX"),
+			})
+		}
+		if total, _ := strconv.Atoi(py.Str(res["TotalCount"])); len(items) == 0 || len(out) >= total {
+			return out, nil
+		}
+	}
+}
+
+func (alibabaDNS) resource(z dnsZone, r dnsRecord) (string, pulumi.Map, error) {
+	return "alicloud:dns/alidnsRecord:AlidnsRecord", fields(map[string]pulumi.Input{
+		"domainName": pulumi.String(z.id), "rr": pulumi.String(relativeName(r.name, z.domain, "@")), "type": pulumi.String(r.kind), "ttl": input(r.ttl), "value": input(r.data),
+	}), nil
+}
+
+func (alibabaDNS) remove(ctx context.Context, _ dnsZone, r dnsRecord) error {
+	_, err := alibabaCall(ctx, alibabaDNSHost, "2015-01-09", "DeleteDomainRecord", url.Values{"RecordId": {r.id}})
+	return err
+}

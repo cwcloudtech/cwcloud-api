@@ -2,20 +2,17 @@ package drivers
 
 import (
 	"context"
-	"os"
+	"regexp"
+	"strconv"
 	"strings"
-	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/aws/aws-sdk-go-v2/service/route53"
 	r53types "github.com/aws/aws-sdk-go-v2/service/route53/types"
-	"github.com/pulumi/pulumi/sdk/v3/go/auto"
-	"github.com/pulumi/pulumi/sdk/v3/go/auto/optup"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 
-	"cwcloud-api/internal/adapters/cache"
 	"cwcloud-api/internal/logger"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
@@ -24,8 +21,9 @@ import (
 
 func init() { Register("AwsDriver", func() ProviderDriver { return amazon{} }) }
 
-type amazon struct{}
+type amazon struct{ managedDNS[route53DNS] }
 
+// CreateDNSRecords keeps the records that the stacks in production have.
 func (amazon) CreateDNSRecords(ctx context.Context, name string, environment py.Dict, ip any, zone string) (any, error) {
 	return nil, eachRecord(ctx, name, environment, ip, zone, awsRecord)
 }
@@ -112,7 +110,7 @@ func (amazon) GetVirtualMachine(ctx context.Context, region, _, name string) (py
 	if err != nil {
 		return nil, err
 	}
-	res, err := c.DescribeInstances(ctx, &ec2.DescribeInstancesInput{Filters: []types.Filter{{Name: aws.String(nameTagFilter), Values: []string{name}}}})
+	res, err := c.DescribeInstances(ctx, &ec2.DescribeInstancesInput{Filters: []types.Filter{{Name: aws.String("tag:Name"), Values: []string{name}}}})
 	if err != nil || len(res.Reservations) == 0 || len(res.Reservations[0].Instances) == 0 {
 		return nil, err
 	}
@@ -165,9 +163,6 @@ func (amazon) CreateBucket(ctx context.Context, email, name, region, bucketType 
 	if err != nil {
 		return nil, err
 	}
-	if err := cache.Default().Put(ctx, "aws_bucket_"+name, bucket, 24*time.Hour); err != nil {
-		return nil, err
-	}
 	return py.Dict{"endpoint": bucket + ".s3." + region + ".amazonaws.com/", "access_key": id, "secret_key": secret, "status": "active"}, nil
 }
 
@@ -185,7 +180,7 @@ func (amazon) DeleteBucket(ctx context.Context, b *models.Bucket, email string) 
 	if err := DestroyStack(ctx, name, email); err != nil {
 		return err
 	}
-	return deleteAWSUser(ctx, name, py.Val(b.Region), "aws_bucket_"+name, b.AccessKey)
+	return deleteAWSUser(ctx, name)
 }
 
 func (amazon) CreateRegistry(ctx context.Context, email, name, region, _ string) (py.Dict, error) {
@@ -211,13 +206,6 @@ func (amazon) CreateRegistry(ctx context.Context, email, name, region, _ string)
 	if err != nil {
 		return nil, err
 	}
-	registry, err := awsRegistryName(ctx, name, region)
-	if err != nil {
-		return nil, err
-	}
-	if err := cache.Default().Put(ctx, "aws_registry_"+name, registry, 24*time.Hour); err != nil {
-		return nil, err
-	}
 	endpoint, err := output(out, "endpoint")
 	return py.Dict{"endpoint": endpoint, "access_key": id, "secret_key": secret, "status": "active"}, err
 }
@@ -236,116 +224,136 @@ func (amazon) DeleteRegistry(ctx context.Context, r *models.Registry, email stri
 	if err := DestroyStack(ctx, name, email); err != nil {
 		return err
 	}
-	return deleteAWSUser(ctx, name, py.Val(r.Region), "aws_registry_"+name, r.AccessKey)
+	return deleteAWSUser(ctx, name)
 }
 
 func (amazon) CloudInitScript() string { return "cloud-init.yml" }
 
-// The custom records have a stack each, named after them, in the region of route 53.
+// The region of route 53, whatever the one of the resources.
 const route53Region = "us-east-1"
 
-func (amazon) CreateCustomDNSRecord(ctx context.Context, name, zone, recordType string, ttl, data any) (any, error) {
-	project, err := projectFromEnv("PULUMI_AWS_PROJECT_NAME")
-	if err != nil {
-		return nil, err
-	}
-	fqdn := name + "." + zone
-	_, err = stackRun{stack: fqdn, project: project, op: "create_stack", open: auto.NewStackInlineSource, config: awsSettings(route53Region), program: func(p *pulumi.Context) error {
-		var z struct {
-			ZoneID string `pulumi:"zoneId"`
-		}
-		if err := awsPlugin.invoke(p, "aws:route53/getZone:getZone", struct {
-			Name        string `pulumi:"name"`
-			PrivateZone bool   `pulumi:"privateZone"`
-		}{Name: zone}, &z); err != nil {
-			return err
-		}
-		var r struct {
-			pulumi.CustomResourceState
-			FQDN pulumi.StringOutput `pulumi:"fqdn"`
-		}
-		in := fields(map[string]pulumi.Input{
-			"zoneId": pulumi.String(z.ZoneID), "name": pulumi.String(name), "type": pulumi.String(recordType), "ttl": input(ttl), "records": pulumi.Array{input(data)},
-		})
-		if err := awsPlugin.register(p, "aws:route53/record:Record", fqdn, in, &r); err != nil {
-			return err
-		}
-		p.Export("record", exported(in, r.URN(), r.ID(), pulumi.Map{"zone_id": in["zoneId"], "fqdn": r.FQDN}, "zoneId"))
-		return nil
-	}}.up(ctx, optup.ProgressStreams(os.Stdout))
-	if err != nil {
-		return nil, err
-	}
-	return customRecord(name, zone, recordType, ttl, data), nil
+func route53Client(ctx context.Context) (*route53.Client, error) {
+	c, err := awsConfig(ctx, "")
+	return route53.NewFromConfig(c), err
 }
 
-// exported describes a record in the outputs of its stack: its inputs, except those of
-// skip, and more.
-func exported(in pulumi.Map, urn pulumi.URNOutput, id pulumi.IDOutput, more pulumi.Map, skip string) pulumi.Map {
-	out := pulumi.Map{"urn": urn, "id": id}
-	for k, v := range in {
-		if k != skip {
-			out[k] = v
+// route53Zone is the id of a hosted zone: the zone_id of the configuration, or the one
+// which has this name, the public one first.
+func route53Zone(ctx context.Context, c *route53.Client, zone string) (string, error) {
+	id, err := ZoneID(zone)
+	if err != nil {
+		return "", err
+	}
+	if py.IsNotEmpty(id) {
+		return py.Str(id), nil
+	}
+	// the zones are sorted from this name, which may not exist
+	res, err := c.ListHostedZonesByName(ctx, &route53.ListHostedZonesByNameInput{DNSName: &zone})
+	if err != nil {
+		return "", err
+	}
+	found := ""
+	for _, z := range res.HostedZones {
+		if strings.TrimSuffix(aws.ToString(z.Name), ".") != strings.TrimSuffix(zone, ".") {
+			continue
+		}
+		id := strings.TrimPrefix(aws.ToString(z.Id), "/hostedzone/")
+		if z.Config == nil || !z.Config.PrivateZone {
+			return id, nil
+		}
+		if found == "" {
+			found = id
 		}
 	}
-	for k, v := range more {
-		out[k] = v
+	if found == "" {
+		return "", errNoZone(zone)
 	}
-	return out
+	return found, nil
 }
 
-func (amazon) DeleteDNSRecords(ctx context.Context, id any, name, zone string) (any, error) {
-	project, err := projectFromEnv("PULUMI_AWS_PROJECT_NAME")
-	if err != nil {
-		return nil, err
-	}
-	if err := (stackRun{stack: name, project: project, config: awsSettings(route53Region)}).destroy(ctx, true); err != nil {
-		return nil, err
-	}
-	return deletedRecord(id, name, zone), nil
+var octal = regexp.MustCompile(`\\[0-3][0-7]{2}`)
+
+// route53Name is the name of a record, whose special characters are given in octal: \052 is *.
+func route53Name(r r53types.ResourceRecordSet) string {
+	return octal.ReplaceAllStringFunc(strings.TrimSuffix(aws.ToString(r.Name), "."), func(s string) string {
+		n, _ := strconv.ParseUint(s[1:], 8, 8)
+		return string([]byte{byte(n)})
+	})
 }
 
-func (amazon) ListDNSRecords(ctx context.Context) ([]any, error) {
-	conf, err := awsConfig(ctx, "")
+// route53DNS is the DNS of AWS.
+type route53DNS struct{}
+
+func (route53DNS) traits() dnsTraits {
+	return dnsTraits{provider: "aws", plugin: awsPlugin, project: "PULUMI_AWS_PROJECT_NAME", sets: true, legacy: true}
+}
+
+func (route53DNS) settings() ([]setting, error) { return awsSettings(route53Region), nil }
+
+func (route53DNS) zone(ctx context.Context, name string) (dnsZone, error) {
+	c, err := route53Client(ctx)
+	if err != nil {
+		return dnsZone{}, err
+	}
+	id, err := route53Zone(ctx, c, name)
+	return dnsZone{name, name, id}, err
+}
+
+func (route53DNS) records(ctx context.Context, z dnsZone) ([]dnsRecord, error) {
+	c, err := route53Client(ctx)
 	if err != nil {
 		return nil, err
 	}
-	zones, err := ProviderDNSZones("aws")
-	if err != nil {
-		return nil, err
-	}
-	c := route53.NewFromConfig(conf)
-	out := []any{}
-	for _, zone := range zones {
-		hosted, err := c.ListHostedZonesByName(ctx, &route53.ListHostedZonesByNameInput{DNSName: aws.String(py.Str(zone))})
+	var out []dnsRecord
+	pages := route53.NewListResourceRecordSetsPaginator(c, &route53.ListResourceRecordSetsInput{HostedZoneId: &z.id})
+	for pages.HasMorePages() {
+		page, err := pages.NextPage(ctx)
 		if err != nil {
 			return nil, err
 		}
-		if len(hosted.HostedZones) == 0 {
-			return nil, errNoZone(py.Str(zone))
-		}
-		res, err := c.ListResourceRecordSets(ctx, &route53.ListResourceRecordSetsInput{HostedZoneId: hosted.HostedZones[0].Id})
-		if err != nil {
-			return nil, err
-		}
-		for i, r := range res.ResourceRecordSets {
-			record := py.Dict{"id": i, "zone": zone, "record": strings.TrimSuffix(aws.ToString(r.Name), "."), "type": string(r.Type), "ttl": "-"}
-			if r.TTL != nil {
-				record["ttl"] = *r.TTL
-			}
+		for _, r := range page.ResourceRecordSets {
 			values := make([]any, len(r.ResourceRecords))
-			for j, v := range r.ResourceRecords {
-				values[j] = aws.ToString(v.Value)
+			for i, v := range r.ResourceRecords {
+				values[i] = aws.ToString(v.Value)
 			}
-			switch r.Type {
-			case r53types.RRTypeA, r53types.RRTypeNs, r53types.RRTypeSoa, r53types.RRTypeCname:
-				record["data"] = values
-				if r.Type == r53types.RRTypeA && r.AliasTarget != nil {
-					record["data"] = aws.ToString(r.AliasTarget.DNSName)
-				}
-				out = append(out, record)
+			// those of the routing policies have an identifier, and are never made here
+			record := dnsRecord{name: route53Name(r), kind: string(r.Type), ttl: "-", data: values, raw: r, foreign: r.SetIdentifier != nil}
+			parts := []string{record.kind, record.name}
+			if record.foreign {
+				parts = append(parts, *r.SetIdentifier)
 			}
+			record.id = recordID(z.name, parts...)
+			if r.TTL != nil {
+				record.ttl = *r.TTL
+			}
+			if r.AliasTarget != nil {
+				record.data = []any{aws.ToString(r.AliasTarget.DNSName)}
+			}
+			out = append(out, record)
 		}
 	}
 	return out, nil
+}
+
+func (route53DNS) resource(z dnsZone, r dnsRecord) (string, pulumi.Map, error) {
+	value := input(r.data)
+	if s, ok := r.data.(string); ok && r.kind == "TXT" { // the plugin adds the outer quotes
+		s = quotedTXT(s)
+		value = pulumi.String(strings.ReplaceAll(s[1:len(s)-1], `" "`, `""`))
+	}
+	return "aws:route53/record:Record", fields(map[string]pulumi.Input{
+		"zoneId": pulumi.String(z.id), "name": pulumi.String(r.name), "type": pulumi.String(r.kind), "ttl": input(r.ttl), "records": pulumi.Array{value},
+	}), nil
+}
+
+func (route53DNS) remove(ctx context.Context, z dnsZone, r dnsRecord) error {
+	c, err := route53Client(ctx)
+	if err != nil {
+		return err
+	}
+	set := r.raw.(r53types.ResourceRecordSet)
+	_, err = c.ChangeResourceRecordSets(ctx, &route53.ChangeResourceRecordSetsInput{HostedZoneId: &z.id, ChangeBatch: &r53types.ChangeBatch{
+		Changes: []r53types.Change{{Action: r53types.ChangeActionDelete, ResourceRecordSet: &set}},
+	}})
+	return err
 }

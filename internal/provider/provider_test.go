@@ -110,3 +110,19 @@ func replay(t *testing.T, call string) any {
 	}
 	return out
 }
+
+// Cloudflare only has DNS zones: it isn't in the providers.
+func TestDNSDriver(t *testing.T) {
+	root := config.RootDir
+	defer func() { config.RootDir = root }()
+	config.RootDir = t.TempDir()
+	yml := "providers: [{name: scaleway, driver: ScalewayDriver}]\ndns_zones: [{name: a.io, driver: CloudflareDriver}]\n"
+	if err := os.WriteFile(config.Path("cloud_environments.yml"), []byte(yml), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{"scaleway": "drivers.scaleway", "cloudflare": "drivers.cloudflare", "aws": "<nil>"} {
+		if d, err := DNSDriver(name); err != nil || reflect.TypeOf(d) == nil && want != "<nil>" || reflect.TypeOf(d) != nil && reflect.TypeOf(d).String() != want {
+			t.Errorf("%s: %T, %v, want %s", name, d, err, want)
+		}
+	}
+}

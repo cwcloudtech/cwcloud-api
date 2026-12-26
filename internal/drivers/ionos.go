@@ -26,7 +26,7 @@ func init() { Register("IonosDriver", func() ProviderDriver { return ionos{} }) 
 //
 // The locations are written de-fra: a slash wouldn't fit in the addresses of the API.
 type ionos struct {
-	noDNS
+	managedDNS[ionosDNS]
 	noRefresh
 	stackStorage
 }
@@ -398,3 +398,77 @@ func (ionos) UpdateRegistryCredentials(ctx context.Context, r *models.Registry) 
 }
 
 func (ionos) CloudInitScript() string { return "cloud-init.yml" }
+
+const ionosDNSAPI = "https://dns.de-fra.ionos.com"
+
+// ionosDNS is IONOS Cloud DNS.
+type ionosDNS struct{}
+
+func (ionosDNS) traits() dnsTraits { return dnsTraits{provider: "ionos", plugin: ionosPlugin} }
+
+func (ionosDNS) settings() ([]setting, error) { return ionosSettings(), nil }
+
+// ionosDNSList reads all the pages of a list.
+func ionosDNSList(ctx context.Context, path string, query url.Values) ([]any, error) {
+	const limit = 100
+	var all []any
+	query.Set("limit", strconv.Itoa(limit))
+	for {
+		query.Set("offset", strconv.Itoa(len(all)))
+		res, err := ionosREST(ctx, http.MethodGet, ionosDNSAPI+path+"?"+query.Encode(), nil)
+		if err != nil {
+			return nil, err
+		}
+		items := py.AsList(res["items"])
+		if all = append(all, items...); len(items) < limit {
+			return all, nil
+		}
+	}
+}
+
+func (ionosDNS) zone(ctx context.Context, name string) (dnsZone, error) {
+	id, err := ZoneID(name)
+	if err != nil {
+		return dnsZone{}, err
+	}
+	if py.IsNotEmpty(id) {
+		return dnsZone{name, name, py.Str(id)}, nil
+	}
+	zones, err := ionosDNSList(ctx, "/zones", url.Values{"filter.zoneName": {name}})
+	if err != nil {
+		return dnsZone{}, err
+	}
+	for _, i := range zones { // the filter also finds the names which contain this one
+		if at(i, "properties", "zoneName") == name {
+			return dnsZone{name, name, py.AsStr(at(i, "id"))}, nil
+		}
+	}
+	return dnsZone{}, errNoZone(name)
+}
+
+func (ionosDNS) records(ctx context.Context, z dnsZone) ([]dnsRecord, error) {
+	items, err := ionosDNSList(ctx, "/records", url.Values{"filter.zoneId": {z.id}})
+	if err != nil {
+		return nil, err
+	}
+	var out []dnsRecord
+	for _, i := range items {
+		d := py.AsDict(at(i, "properties"))
+		kind := py.AsStr(d["type"])
+		out = append(out, dnsRecord{
+			id: py.AsStr(at(i, "id")), name: recordName(py.AsStr(d["name"]), z.domain), kind: kind, ttl: d["ttl"], data: joinPriority(kind, d["priority"], d["content"], "MX", "SRV"),
+		})
+	}
+	return out, nil
+}
+
+func (ionosDNS) resource(z dnsZone, r dnsRecord) (string, pulumi.Map, error) {
+	return "ionoscloud:dns/record:Record", fields(map[string]pulumi.Input{
+		"zoneId": pulumi.String(z.id), "name": pulumi.String(relativeName(r.name, z.domain, "")), "type": pulumi.String(r.kind), "ttl": input(r.ttl), "content": input(r.data),
+	}), nil
+}
+
+func (ionosDNS) remove(ctx context.Context, z dnsZone, r dnsRecord) error {
+	_, err := ionosREST(ctx, http.MethodDelete, ionosDNSAPI+"/zones/"+url.PathEscape(z.id)+"/records/"+url.PathEscape(r.id), nil)
+	return err
+}

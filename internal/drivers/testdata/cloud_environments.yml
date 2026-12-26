@@ -45,4 +45,8 @@ dns_zones:
   - {name: a.aws.io, driver: AwsDriver}
   - {name: gzone, driver: GcpDriver}
   - {name: a.gcp.io, driver: GcpDriver}
+  - {name: a.azure.io, driver: AzureDriver}
+  - {name: a.alibaba.io, driver: AlibabaDriver}
+  - {name: a.ionos.io, driver: IonosDriver}
+  - {name: a.exo.io, driver: ExoscaleDriver}
   - {name: a.void.io, driver: VoidDriver}

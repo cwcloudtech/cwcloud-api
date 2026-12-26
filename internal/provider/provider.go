@@ -253,6 +253,21 @@ func ZonePricing(provider, region, zone string) ([]any, error) {
 // DNSZones is the names of the zones of a provider.
 func DNSZones(provider string) ([]any, error) { return drivers.ProviderDNSZones(provider) }
 
+// DNSDriver is the driver of a provider, or the one of its DNS zones when it only has
+// some (Cloudflare). It's nil when there's no such provider.
+func DNSDriver(provider string) (drivers.ProviderDriver, error) {
+	if ok, err := Exists(provider); err != nil {
+		return nil, err
+	} else if ok {
+		return Driver(provider)
+	}
+	zones, err := drivers.ProviderDNSZones(provider)
+	if err != nil || len(zones) == 0 {
+		return nil, err
+	}
+	return drivers.ByDNSZone(py.Str(zones[0]))
+}
+
 // DNSProviders lists the providers which have a zone.
 func DNSProviders() ([]any, error) {
 	c, err := config.Cloud()

@@ -13978,7 +13978,7 @@
               "type": "string",
               "title": "Provider"
             },
-            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+            "description": "Name of the cloud provider, as listed by `/v1/provider/dns`."
           }
         ],
         "responses": {
@@ -14028,7 +14028,7 @@
               "type": "string",
               "title": "Provider"
             },
-            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+            "description": "Name of the cloud provider, as listed by `/v1/provider/dns`."
           }
         ],
         "responses": {
@@ -14059,7 +14059,7 @@
           "Admin DNS"
         ],
         "summary": "Create Dns Record",
-        "description": "Administrators: creates a DNS record (405 when the provider does not support it). Some providers are slow: when the record isn't created after one second, the answer is a `202` with a `job_id`, and `GET /v1/admin/dns/{provider}/create/{job_id}` tells when it's ready.",
+        "description": "Administrators: creates a DNS record (405 when the provider does not support it). Some providers are slow: when the record isn't created after one second, the answer is a `202` with a `job_id`, and `GET /v1/admin/dns/{provider}/create/{job_id}` tells when it's ready. A record which already exists is a `409` (`dns_record_already_exists`): on AWS, GCP and Azure, a name has a single record of each type.",
         "operationId": "create_dns_record_v1_admin_dns__provider__create_post",
         "security": [
           {
@@ -14078,7 +14078,7 @@
               "type": "string",
               "title": "Provider"
             },
-            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+            "description": "Name of the cloud provider, as listed by `/v1/provider/dns`."
           }
         ],
         "requestBody": {
@@ -14146,7 +14146,7 @@
               "type": "string",
               "title": "Provider"
             },
-            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+            "description": "Name of the cloud provider, as listed by `/v1/provider/dns`."
           },
           {
             "name": "job_id",
@@ -14187,7 +14187,7 @@
           "Admin DNS"
         ],
         "summary": "Delete Dns Record",
-        "description": "Administrators: deletes a DNS record (405 when the provider does not support it).",
+        "description": "Administrators: deletes a DNS record (405 when the provider does not support it). Its `id` is the one of the list. A record which doesn't exist anymore is a `404` (`dns_record_not_found`) on every provider but Scaleway and OVHcloud. The records which weren't created by CWCloud are deleted too.",
         "operationId": "delete_dns_record_v1_admin_dns__provider__delete_patch",
         "security": [
           {
@@ -14206,7 +14206,7 @@
               "type": "string",
               "title": "Provider"
             },
-            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+            "description": "Name of the cloud provider, as listed by `/v1/provider/dns`."
           }
         ],
         "requestBody": {
