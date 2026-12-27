@@ -17,7 +17,7 @@ RUN_ID = f"cwcloud-schema-{uuid.uuid4().hex[:8]}"
 DOMAINS = {
     "Users, security and settings": ("#e5e7eb", ["user", "mfa", "api_keys", "access", "ip_address", "ip_address_user", "audit_log", "app_setting", "api_tenant", "api_tenant_share"]),
     "Deployments (daasapi, k8sapi)": ("#60a5fa", ["environment", "project", "instance", "consumption", "bucket", "registry", "k8s_kubeconfig_files", "k8s_cluster", "k8s_deployment"]),
-    "AI (cwaiapi)": ("#38bdf8", ["ai_subscription", "ai_adapter", "ai_adapter_share", "ai_mcp_server", "ai_mcp_server_share", "ai_mcp_server_activation", "prompt_list", "prompt", "prompt_usage"]),
+    "AI (cwaiapi)": ("#38bdf8", ["ai_subscription", "ai_adapter", "ai_adapter_share", "ai_mcp_server", "ai_mcp_server_share", "ai_mcp_server_activation", "ai_code_harnest_key", "ai_code_harnest_runner", "prompt_list", "prompt", "prompt_usage"]),
     "Functions (faasapi)": ("#f59e0b", ["faas_function", "faas_invocation", "faas_execution_trace", "faas_trigger"]),
     "IoT (iotapi)": ("#4ade80", ["object_type", "device", "data", "numeric_data", "string_data"]),
     "Monitoring, storage and emails (monitorapi, storageapi, emailapi)": ("#fb923c", ["monitor", "storage_kv", "contact_form", "email_usage", "email_list", "email_subscriber", "email_list_member", "email_campaign", "email_campaign_queue", "email_campaign_attachment", "email_campaign_settings"]),
