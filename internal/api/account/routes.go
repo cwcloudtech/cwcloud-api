@@ -50,6 +50,7 @@ func Routes() []web.Route {
 		{Method: "POST", Path: "/mfa/2fa/verify", Guards: []web.Guard{web.PreToken}, Span: "mfa", Counter: countMfa, Action: "verify", Handler: post},
 
 		{Method: "POST", Path: "/api_keys", Guards: []web.Guard{web.Active}, Span: "api-keys", Counter: countKeys, Handler: keysCreateApiKey},
+		{Method: "POST", Path: "/api_keys/web_cli", Guards: []web.Guard{web.Active}, Span: "api-keys", Counter: countKeys, Action: "web_cli", Handler: keysCreateWebCliKey},
 		{Method: "GET", Path: "/api_keys", Guards: []web.Guard{web.Active}, Span: "api-keys", Counter: countKeys, Handler: keysGetApiKeys},
 		{Method: "GET", Path: "/api_keys/{key_id}/value", Guards: []web.Guard{web.Active}, Span: "api-keys", Counter: countKeys, Handler: keysGetApiKeyValue},
 		{Method: "DELETE", Path: "/api_keys/{key_id}", Guards: []web.Guard{web.Active}, Span: "api-keys", Counter: countKeys, Handler: keysDeleteApiKey},

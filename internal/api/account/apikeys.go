@@ -122,6 +122,13 @@ func verifyApiKey(c *web.Ctx) web.Response {
 	if key == nil {
 		return c.KO(http.StatusUnauthorized, "invalid api key credentials", "")
 	}
+	expired, err := web.IsExpired(py.Val(key.ExpirationDate))
+	if err != nil {
+		return web.Fail(err)
+	}
+	if expired {
+		return c.KO(http.StatusUnauthorized, "api key has expired", "api_key_expired")
+	}
 	return done(http.StatusOK, "api key credentials are valid", "")
 }
 

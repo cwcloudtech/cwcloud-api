@@ -18,12 +18,13 @@ func (Access) TableName() string { return `"access"` }
 
 // ApiKeys is a row of the api_keys table.
 type ApiKeys struct {
-	ID        int64   `db:"id,pk" json:"id"`
-	Name      *string `db:"name" json:"name"`
-	AccessKey *string `db:"access_key" json:"access_key"`
-	SecretKey *string `db:"secret_key" json:"secret_key"`
-	UserID    int64   `db:"user_id" json:"user_id"`
-	CreatedAt *string `db:"created_at" json:"created_at"`
+	ID             int64   `db:"id,pk" json:"id"`
+	Name           *string `db:"name" json:"name"`
+	ExpirationDate *string `db:"expiration_date" json:"expiration_date"`
+	AccessKey      *string `db:"access_key" json:"access_key"`
+	SecretKey      *string `db:"secret_key" json:"secret_key"`
+	UserID         int64   `db:"user_id" json:"user_id"`
+	CreatedAt      *string `db:"created_at" json:"created_at"`
 }
 
 // TableName is the SQL table.

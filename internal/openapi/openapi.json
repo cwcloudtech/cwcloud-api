@@ -1046,6 +1046,34 @@
         ]
       }
     },
+    "/v1/api_keys/web_cli": {
+      "post": {
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "Create Web Cli Key",
+        "description": "Active users: creates the temporary API key of the web cli of the console, and answers it whole. It expires by itself after `WEB_CLI_KEY_TTL_HOURS` hours (2 by default); the console deletes it when the terminal is closed. The expired ones of the caller are removed.",
+        "operationId": "create_web_cli_key_v1_api_keys_web_cli_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ]
+      }
+    },
     "/v1/api_keys/{key_id}/value": {
       "get": {
         "tags": [

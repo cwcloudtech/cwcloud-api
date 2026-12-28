@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"cwcloud-api/internal/adapters/cache"
 	"cwcloud-api/internal/db"
@@ -25,8 +26,9 @@ func (f *refusal) response(ctx context.Context) *Response {
 }
 
 var (
-	errAuth  = &refusal{http.StatusUnauthorized, "authentification failed", "auth_failed"}
-	errAuth2 = &refusal{http.StatusUnauthorized, "authentification failed 2", "auth_failed"}
+	errAuth    = &refusal{http.StatusUnauthorized, "authentification failed", "auth_failed"}
+	errAuth2   = &refusal{http.StatusUnauthorized, "authentification failed 2", "auth_failed"}
+	errExpired = &refusal{http.StatusUnauthorized, "api key has expired", "api_key_expired"}
 )
 
 // UserByEmail is the user of that very email, nil when there's none.
@@ -71,6 +73,13 @@ func Authenticate(ctx context.Context, userToken, authToken string) (*models.Use
 		if key == nil {
 			return nil, errAuth, nil
 		}
+		expired, err := IsExpired(py.Val(key.ExpirationDate))
+		if err != nil {
+			return nil, nil, err
+		}
+		if expired {
+			return nil, errExpired, nil
+		}
 		if user, err = UserByID(ctx, key.UserID); err != nil {
 			return nil, nil, err
 		}
@@ -79,6 +88,27 @@ func Authenticate(ctx context.Context, userToken, authToken string) (*models.Use
 		return nil, errAuth, nil
 	}
 	return user, nil, nil
+}
+
+// IsExpired: a datetime expires at that very moment, a plain date at the end of
+// that day, and an empty value never.
+func IsExpired(date string) (bool, error) {
+	if py.IsEmpty(date) {
+		return false, nil
+	}
+	now := time.Now()
+	if strings.Contains(date, "T") {
+		for _, l := range []string{"2006-01-02T15:04:05.999999", "2006-01-02T15:04", time.RFC3339Nano} {
+			if t, err := time.ParseInLocation(l, date, time.Local); err == nil {
+				return !now.Before(t), nil
+			}
+		}
+	}
+	t, err := time.ParseInLocation("2006-01-02", date, time.Local)
+	if err != nil {
+		return false, err
+	}
+	return !now.Before(t.AddDate(0, 0, 1)), nil
 }
 
 func (c *Ctx) authenticate(userToken, authToken string) *Response {
