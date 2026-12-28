@@ -38,6 +38,10 @@ func checkCorpus(t *testing.T, file string) {
 		t.Fatal(err)
 	}
 	for _, c := range corpus.Spam {
+		// the only difference wanted: Python refused the short sentences of an unsure language
+		if !c.OK && c.P < sureLanguageProbability && (c.Code == "lang_not_allowed" || c.Code == "low_confidence_lang") && shortSentence(py.Strip(c.In)) {
+			c.OK, c.Code = true, "message_acceptable"
+		}
 		if ok, code := CheckMessage(c.In); ok != c.OK || code != c.Code {
 			t.Errorf("CheckMessage(%q) = %v %s, want %v %s", c.In, ok, code, c.OK, c.Code)
 		}

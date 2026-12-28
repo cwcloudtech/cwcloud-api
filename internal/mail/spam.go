@@ -15,6 +15,14 @@ import (
 // minLanguageProbability is what a language needs to be trusted.
 const minLanguageProbability = 0.5
 
+// The language of a few words is often a guess ("Ceci est un test" is French at 0.45,
+// "Merci de me rappeler" Romanian at 0.53): a sentence shorter than shortMessage
+// characters is only refused for its language when it's sure.
+const (
+	shortMessage            = 50
+	sureLanguageProbability = 0.9
+)
+
 var (
 	allowedLanguages = map[string]bool{"fr": true, "en": true, "de": true, "it": true, "es": true}
 	arabic           = regexp.MustCompile(`[\x{0600}-\x{06FF}\x{0750}-\x{077F}\x{08A0}-\x{08FF}]`)
@@ -132,6 +140,26 @@ func gibberish(message string) (bool, string) {
 	return false, accepted
 }
 
+// shortSentence tells whether a text is a few words: at least three, made of Latin letters only
+// (no digit, link nor markup), which random tokens aren't.
+func shortSentence(t string) bool {
+	words := strings.Fields(t)
+	if len(words) < 3 || utf8.RuneCountInString(t) >= shortMessage {
+		return false
+	}
+	letters := 0
+	for _, w := range words {
+		w = strings.Trim(w, ".,;:!?()\"«»…")
+		if strings.ContainsFunc(w, func(r rune) bool { return !unicode.Is(unicode.Latin, r) && !strings.ContainsRune("'’-", r) }) {
+			return false
+		}
+		if strings.ContainsFunc(w, unicode.IsLetter) {
+			letters++
+		}
+	}
+	return letters >= 3
+}
+
 // CheckMessage is the spam filter: whether the message is acceptable, and the reason.
 func CheckMessage(message string) (ok bool, code string) {
 	if bad, code := gibberish(message); bad {
@@ -145,10 +173,12 @@ func CheckMessage(message string) (ok bool, code string) {
 	switch {
 	case err == nil && lang == "ar":
 		return true, "ok_ar"
+	case err == nil && allowedLanguages[lang] && probability >= minLanguageProbability:
+		return true, "ok_" + lang
+	case err == nil && probability < sureLanguageProbability && shortSentence(t):
+		return true, "message_acceptable"
 	case err != nil || !allowedLanguages[lang]:
 		return false, "lang_not_allowed"
-	case probability < minLanguageProbability:
-		return false, "low_confidence_lang"
 	}
-	return true, "ok_" + lang
+	return false, "low_confidence_lang"
 }
