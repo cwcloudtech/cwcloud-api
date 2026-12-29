@@ -1,10 +1,12 @@
+# The pipeline of the public repository. Its mirror rules wait for a green pipeline before they push to GitHub and
+# gitlab.com: without any job, nothing would be mirrored.
 stages:
-  - publish
+  - check
 
-mirror:
-  stage: publish
+check:
+  stage: check
   script:
-    - setsid ./ci/mirror.sh
+    - grep -qE "^[0-9.]+$" VERSION
   only:
     - /^(main.*)$/
   tags:
