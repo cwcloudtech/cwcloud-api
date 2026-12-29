@@ -3,6 +3,7 @@ package obs
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"sort"
@@ -28,7 +29,9 @@ func init() {
 
 // Handler serves the metrics.
 func Handler() http.Handler {
-	return promhttp.HandlerFor(Registry, promhttp.HandlerOpts{Registry: Registry})
+	// A series that can't be served is logged and left out, the others are served.
+	return promhttp.HandlerFor(Registry, promhttp.HandlerOpts{Registry: Registry, ErrorHandling: promhttp.ContinueOnError,
+		ErrorLog: slog.NewLogLogger(slog.Default().Handler(), slog.LevelError)})
 }
 
 // Labels are the labels of a sample.

@@ -140,7 +140,6 @@ func (r *Router) missing(w http.ResponseWriter, req *http.Request, status int) {
 			if req.TLS != nil || req.Header.Get("X-Forwarded-Proto") == "https" {
 				u.Scheme = "https"
 			}
-			setRoute(req, req.URL.Path)
 			w.Header().Set("Location", u.String())
 			w.Header().Set("Content-Length", "0")
 			w.WriteHeader(http.StatusTemporaryRedirect)
@@ -514,7 +513,9 @@ func Observe(next http.Handler) http.Handler {
 		route := RouteOf(req)
 		if route == "" {
 			route = "none"
-			if status < 400 {
+			// the pages without a template have fixed addresses, a redirection has the one of the client:
+			// it would be a series each, and a panic when it is not UTF-8
+			if status < 300 {
 				route = req.URL.Path
 			}
 		}
