@@ -49,14 +49,20 @@ type webhook struct {
 	token, publicToken string
 	username           string
 	channel, icon      string
+	escape             *strings.Replacer // nil for Discord, which shows the text as it is
 	client             *http.Client
 }
+
+// slackEscape keeps the text of a user from being read as a mention or a link:
+// "<!channel>" would ping everyone.
+var slackEscape = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 
 // Slack is the notifier configured by SLACK_TOKEN and SLACK_TOKEN_PUBLIC.
 func Slack() Notifier {
 	return &webhook{
 		name: "slack", url: slackWebhook, token: os.Getenv("SLACK_TOKEN"), publicToken: os.Getenv("SLACK_TOKEN_PUBLIC"),
 		username: username(), channel: py.Env("SLACK_CHANNEL", "#cloud"), icon: py.Env("SLACK_EMOJI", ":cwcloud:"), client: client(),
+		escape: slackEscape,
 	}
 }
 
@@ -106,6 +112,9 @@ func (w *webhook) post(ctx context.Context, token string, n Notice) error {
 		text = string(r[:maxLen-1]) + "…"
 	}
 	title, body := split(n.Level, text)
+	if w.escape != nil {
+		title, body = w.escape.Replace(title), w.escape.Replace(body)
+	}
 	data := map[string]any{
 		"attachments": []map[string]any{{"color": n.Color, "text": body, "title": title}},
 		"username":    w.username,
