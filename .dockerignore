@@ -1,5 +1,5 @@
 .git
-.gitness-ci.yml
+.gitlab-ci.yml
 **/__pycache__
 **/*.pyc
 **/.venv
