@@ -3511,6 +3511,76 @@
         }
       }
     },
+    "/v1/registry/{provider}/{region}/{registryId}/docker-login": {
+      "get": {
+        "tags": [
+          "Registry"
+        ],
+        "summary": "Get Registry Login",
+        "description": "Active users: answers what `docker login` needs for a registry the caller owns or has access to: server, username, password, an example of image, and `expires_at`, null when the password is permanent. The password of AWS lasts 12 hours: call it again to have another one.",
+        "operationId": "get_registry_login_v1_registry__provider___region___registryId__docker_login_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            },
+            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region"
+            },
+            "description": "Name of a region of the provider."
+          },
+          {
+            "name": "registryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Registryid"
+            },
+            "description": "ID (number) of the registry."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/email": {
       "post": {
         "tags": [
@@ -11057,6 +11127,56 @@
         }
       }
     },
+    "/v1/admin/registry/{registry_id}/docker-login": {
+      "get": {
+        "tags": [
+          "Admin Registry"
+        ],
+        "summary": "Get Registry Login By Id",
+        "description": "Administrators: answers what `docker login` needs for the registry of any user: server, username, password, an example of image, and `expires_at`, null when the password is permanent. The password of AWS lasts 12 hours: call it again to have another one.",
+        "operationId": "get_registry_login_by_id_v1_admin_registry__registry_id__docker_login_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "registry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Registry Id"
+            },
+            "description": "ID (number) of the registry."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/registry/refresh/{registry_id}": {
       "post": {
         "tags": [
@@ -15041,6 +15161,9 @@
               }
             }
           },
+          "405": {
+            "description": "The provider doesn't support the registries (`registry_not_supported`)"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -15108,6 +15231,9 @@
                 "schema": {}
               }
             }
+          },
+          "405": {
+            "description": "The provider doesn't support the buckets (`bucket_not_supported`)"
           },
           "422": {
             "description": "Validation Error",

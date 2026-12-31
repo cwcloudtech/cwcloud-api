@@ -131,31 +131,36 @@ type (
 	}
 )
 
-// alibabaKeys creates the RAM user of a bucket or of a registry, which only has these
-// rights, and exports its key.
-func alibabaKeys(p *pulumi.Context, name string, rules ...alibabaRule) error {
+// alibabaUser creates the RAM user of a bucket or of a registry, which only has these rights.
+func alibabaUser(p *pulumi.Context, name string, rules ...alibabaRule) (pulumi.Resource, error) {
 	user := pulumi.String("user-" + name)
 	var u, policy pulumi.CustomResourceState
 	// force deletes the keys which were renewed too
 	if err := alibabaPlugin.register(p, "alicloud:ram/user:User", name, pulumi.Map{"name": user, "comments": pulumi.String("cwcloud"), "force": pulumi.Bool(true)}, &u); err != nil {
-		return err
+		return nil, err
 	}
 	if err := alibabaPlugin.register(p, "alicloud:ram/policy:Policy", name, pulumi.Map{
 		"policyName": pulumi.String("policy-" + name), "policyDocument": pulumi.String(py.MustDumps(alibabaPolicy{"1", rules})), "force": pulumi.Bool(true),
 	}, &policy); err != nil {
-		return err
+		return nil, err
 	}
-	if err := alibabaPlugin.register(p, "alicloud:ram/userPolicyAttachment:UserPolicyAttachment", name, pulumi.Map{
+	return &u, alibabaPlugin.register(p, "alicloud:ram/userPolicyAttachment:UserPolicyAttachment", name, pulumi.Map{
 		"policyName": policy.ID(), "policyType": pulumi.String("Custom"), "userName": user,
-	}, nil, pulumi.DependsOn([]pulumi.Resource{&u})); err != nil {
+	}, nil, pulumi.DependsOn([]pulumi.Resource{&u}))
+}
+
+// alibabaKeys creates the RAM user of a bucket, and exports its key.
+func alibabaKeys(p *pulumi.Context, name string, rules ...alibabaRule) error {
+	u, err := alibabaUser(p, name, rules...)
+	if err != nil {
 		return err
 	}
 	var key struct {
 		pulumi.CustomResourceState
 		Secret pulumi.StringOutput `pulumi:"secret"`
 	}
-	if err := alibabaPlugin.register(p, "alicloud:ram/accessKey:AccessKey", name, pulumi.Map{"userName": user}, &key,
-		pulumi.DependsOn([]pulumi.Resource{&u}), pulumi.AdditionalSecretOutputs([]string{"secret"})); err != nil {
+	if err := alibabaPlugin.register(p, "alicloud:ram/accessKey:AccessKey", name, pulumi.Map{"userName": pulumi.String("user-" + name)}, &key,
+		pulumi.DependsOn([]pulumi.Resource{u}), pulumi.AdditionalSecretOutputs([]string{"secret"})); err != nil {
 		return err
 	}
 	p.Export("access_key", key.ID())
@@ -194,16 +199,36 @@ func (alibaba) CreateBucket(ctx context.Context, email, name, region, bucketType
 	}, alibabaSettings(region)...).up(ctx))
 }
 
-// CreateRegistry creates a namespace in the registry of the region. As for AWS, the key
-// gives the password of docker: aliyun cr GetAuthorizationToken --InstanceId ...
-func (alibaba) CreateRegistry(ctx context.Context, email, name, region, registryType string) (py.Dict, error) {
+// alibabaInstance is the Container Registry instance of a region.
+func alibabaInstance(region string) (string, error) {
 	instances, err := ProviderInfos("alibaba", "registry_instances")
 	if err != nil {
-		return nil, fmt.Errorf("the registries of alibaba aren't configured: %w", err)
+		return "", fmt.Errorf("the registries of alibaba aren't configured: %w", err)
 	}
 	instance := py.AsStr(at(instances, region))
 	if instance == "" {
-		return nil, fmt.Errorf("registry_instances has no Container Registry instance for the region %s of alibaba", region)
+		return "", fmt.Errorf("registry_instances has no Container Registry instance for the region %s of alibaba", region)
+	}
+	return instance, nil
+}
+
+// alibabaRegistryRules are the rights of the user of a registry: its namespace, and its own password.
+func alibabaRegistryRules(instance, name string) []alibabaRule {
+	namespace := "acs:cr:*:*:repository/" + instance + "/" + name
+	return []alibabaRule{
+		{"Allow", []string{"cr:GetAuthorizationToken"}, []string{"*"}},
+		{"Allow", []string{"cr:ResetLoginPassword"}, []string{"acs:cr:*:*:instance/" + instance}},
+		// the first push of an image creates its repository
+		{"Allow", []string{"cr:CreateRepository", "cr:PullRepository", "cr:PushRepository"}, []string{namespace, namespace + "/*"}},
+	}
+}
+
+// CreateRegistry creates a namespace in the registry of the region, and a RAM user whose
+// permanent password is the one of docker.
+func (alibaba) CreateRegistry(ctx context.Context, email, name, region, registryType string) (py.Dict, error) {
+	instance, err := alibabaInstance(region)
+	if err != nil {
+		return nil, err
 	}
 	res, err := alibabaCall(ctx, "cr."+region+".aliyuncs.com", "2018-12-01", "GetInstanceEndpoint", url.Values{"InstanceId": {instance}, "EndpointType": {"internet"}, "ModuleName": {"Registry"}})
 	if err != nil {
@@ -217,18 +242,62 @@ func (alibaba) CreateRegistry(ctx context.Context, email, name, region, registry
 	if registryType == "private" {
 		visibility = "PRIVATE"
 	}
-	return withKeys(userStack(name, email, func(p *pulumi.Context) error {
+	if _, err := userStack(name, email, func(p *pulumi.Context) error {
 		if err := alibabaPlugin.register(p, "alicloud:cs/registryEnterpriseNamespace:RegistryEnterpriseNamespace", name, pulumi.Map{
 			"instanceId": pulumi.String(instance), "name": pulumi.String(name), "autoCreate": pulumi.Bool(true), "defaultVisibility": pulumi.String(visibility),
 		}, nil); err != nil {
 			return err
 		}
-		p.Export("endpoint", pulumi.String(domain+"/"+name))
-		return alibabaKeys(p, name,
-			alibabaRule{"Allow", []string{"cr:GetAuthorizationToken"}, []string{"*"}},
-			alibabaRule{"Allow", []string{"cr:PullRepository", "cr:PushRepository"}, []string{"acs:cr:*:*:repository/" + instance + "/" + name + "/*"}},
-		)
-	}, alibabaSettings(region)...).up(ctx))
+		_, err := alibabaUser(p, name, alibabaRegistryRules(instance, name)...)
+		return err
+	}, alibabaSettings(region)...).up(ctx); err != nil {
+		return nil, err
+	}
+	out, err := alibabaPassword(ctx, name, region, instance)
+	if err != nil {
+		return nil, err
+	}
+	out["endpoint"], out["status"] = domain+"/"+name, "active"
+	return out, nil
+}
+
+// alibabaPassword sets the permanent password of the user of a registry. Only this user
+// can do it: it has a key for the time of the call.
+func alibabaPassword(ctx context.Context, name, region, instance string) (py.Dict, error) {
+	domain, err := alibabaCall(ctx, "ims.aliyuncs.com", "2019-08-15", "GetDefaultDomain", nil)
+	if err != nil {
+		return nil, err
+	}
+	if py.IsEmpty(domain["DefaultDomainName"]) {
+		return nil, errors.New("the account of alibaba has no default domain")
+	}
+	user := "user-" + name
+	res, err := alibabaRAM(ctx, "CreateAccessKey", url.Values{"UserName": {user}})
+	if err != nil {
+		return nil, err
+	}
+	id, secret := py.AsStr(at(res, "AccessKey", "AccessKeyId")), py.AsStr(at(res, "AccessKey", "AccessKeySecret"))
+	defer func() {
+		if _, err := alibabaRAM(ctx, "DeleteAccessKey", url.Values{"UserName": {user}, "UserAccessKeyId": {id}}); err != nil {
+			logger.Errorf(ctx, "[AlibabaDriver] the temporary key of %s can't be deleted: %v", user, err)
+		}
+	}()
+	password := util.RandomBytes(30) + "a1" // letters and digits are mandatory, 32 characters at most
+	// a new key and its rights aren't known everywhere at once
+	if err := eventually(ctx, func() error {
+		res, err := alibabaCallAs(ctx, id, secret, "cr."+region+".aliyuncs.com", "2018-12-01", "ResetLoginPassword", url.Values{"InstanceId": {instance}, "Password": {password}})
+		var u *url.Error
+		if errors.As(err, &u) { // its address has the password
+			return u.Err
+		}
+		if err == nil && res["IsSuccess"] == false {
+			return fmt.Errorf("the password of %s was refused: %s", user, py.Str(res["Code"]))
+		}
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	return keys(user+"@"+py.AsStr(domain["DefaultDomainName"]), password)
 }
 
 func (alibaba) UpdateBucketCredentials(ctx context.Context, b *models.Bucket) (py.Dict, error) {
@@ -236,22 +305,54 @@ func (alibaba) UpdateBucketCredentials(ctx context.Context, b *models.Bucket) (p
 }
 
 func (alibaba) UpdateRegistryCredentials(ctx context.Context, r *models.Registry) (py.Dict, error) {
-	return renewAlibabaKey(ctx, registryName(r), py.Val(r.AccessKey))
+	name, region := registryName(r), py.Val(r.Region)
+	instance, err := alibabaInstance(region)
+	if err != nil {
+		return nil, err
+	}
+	// the first registries had a key instead of a password, and not the right to set one
+	former := isAlibabaKey(py.Val(r.AccessKey))
+	if former {
+		if _, err := alibabaRAM(ctx, "CreatePolicyVersion", url.Values{
+			"PolicyName": {"policy-" + name}, "PolicyDocument": {py.MustDumps(alibabaPolicy{"1", alibabaRegistryRules(instance, name)})},
+			"SetAsDefault": {"true"}, "RotateStrategy": {"DeleteOldestNonDefaultVersionWhenLimitExceeded"},
+		}); err != nil {
+			return nil, err
+		}
+	}
+	out, err := alibabaPassword(ctx, name, region, instance)
+	if err == nil && former {
+		if _, err := alibabaRAM(ctx, "DeleteAccessKey", url.Values{"UserName": {"user-" + name}, "UserAccessKeyId": {*r.AccessKey}}); err != nil && !isNotFound(err) {
+			logger.Errorf(ctx, "[AlibabaDriver] the former key of %s can't be deleted: %v", name, err)
+		}
+	}
+	return out, err
+}
+
+// isAlibabaKey tells the key of a user from the login of docker, user@domain.
+func isAlibabaKey(login string) bool { return login != "" && !strings.Contains(login, "@") }
+
+func (alibaba) DockerLogin(_ context.Context, r *models.Registry) (DockerLogin, error) {
+	if isAlibabaKey(py.Val(r.AccessKey)) {
+		return DockerLogin{}, errRenewRegistry
+	}
+	return storedLogin(r)
+}
+
+func alibabaRAM(ctx context.Context, action string, params url.Values) (py.Dict, error) {
+	return alibabaCall(ctx, "ram.aliyuncs.com", "2015-05-01", action, params)
 }
 
 // renewAlibabaKey deletes the former key first: a user has two keys at most.
 func renewAlibabaKey(ctx context.Context, name, oldKey string) (py.Dict, error) {
 	user := "user-" + name
-	ram := func(action string, params url.Values) (py.Dict, error) {
-		return alibabaCall(ctx, "ram.aliyuncs.com", "2015-05-01", action, params)
-	}
 	if oldKey == "" {
 		return nil, errors.New("the access key to replace is unknown")
 	}
-	if _, err := ram("DeleteAccessKey", url.Values{"UserName": {user}, "UserAccessKeyId": {oldKey}}); err != nil && !isNotFound(err) {
+	if _, err := alibabaRAM(ctx, "DeleteAccessKey", url.Values{"UserName": {user}, "UserAccessKeyId": {oldKey}}); err != nil && !isNotFound(err) {
 		return nil, err
 	}
-	res, err := ram("CreateAccessKey", url.Values{"UserName": {user}})
+	res, err := alibabaRAM(ctx, "CreateAccessKey", url.Values{"UserName": {user}})
 	if err != nil {
 		return nil, err
 	}
@@ -266,6 +367,10 @@ func alibabaCall(ctx context.Context, host, version, action string, params url.V
 	if id == "" || secret == "" {
 		return nil, errors.New("ALIBABA_CLOUD_ACCESS_KEY_ID and ALIBABA_CLOUD_ACCESS_KEY_SECRET aren't configured")
 	}
+	return alibabaCallAs(ctx, id, secret, host, version, action, params)
+}
+
+func alibabaCallAs(ctx context.Context, id, secret, host, version, action string, params url.Values) (py.Dict, error) {
 	// the region comes from a request: the signed calls never leave Alibaba Cloud
 	if !alibabaHost.MatchString(host) {
 		return nil, fmt.Errorf("wrong region of alibaba: %q", host)

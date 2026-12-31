@@ -16,7 +16,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 
-	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/logger"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
@@ -30,6 +29,7 @@ type exoscale struct {
 	managedDNS[exoscaleDNS]
 	noRefresh
 	stackStorage
+	noRegistries
 }
 
 func exoscaleSettings() []setting {
@@ -255,19 +255,7 @@ func (exoscale) UpdateBucketCredentials(ctx context.Context, b *models.Bucket) (
 	return keys(k["key"], k["secret"])
 }
 
-var errNoExoscaleRegistry = errs.New(http.StatusNotImplemented, "storage_not_supported", "Exoscale has no registries")
-
-func (exoscale) CreateRegistry(context.Context, string, string, string, string) (py.Dict, error) {
-	return nil, errNoExoscaleRegistry
-}
-
-func (exoscale) UpdateRegistryCredentials(context.Context, *models.Registry) (py.Dict, error) {
-	return nil, errNoExoscaleRegistry
-}
-
-func (exoscale) DeleteRegistry(context.Context, *models.Registry, string) error {
-	return errNoExoscaleRegistry
-}
+func (exoscale) DeleteRegistry(context.Context, *models.Registry, string) error { return nil }
 
 func (exoscale) CloudInitScript() string { return "cloud-init.yml" }
 

@@ -11,7 +11,6 @@ import (
 
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 
-	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/logger"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
@@ -28,6 +27,8 @@ func init() { Register("ProxmoxDriver", func() ProviderDriver { return proxmox{}
 type proxmox struct {
 	noDNS
 	noRefresh
+	noBuckets
+	noRegistries
 }
 
 func proxmoxSettings() []setting {
@@ -172,26 +173,8 @@ func (proxmox) UpdateVirtualMachineStatus(ctx context.Context, _, _ string, id a
 	return err
 }
 
-var errNoStorage = errs.New(http.StatusNotImplemented, "storage_not_supported", "Proxmox VE has no buckets and no registries")
+func (proxmox) DeleteBucket(context.Context, *models.Bucket, string) error { return nil }
 
-func (proxmox) CreateBucket(context.Context, string, string, string, string) (py.Dict, error) {
-	return nil, errNoStorage
-}
-
-func (proxmox) UpdateBucketCredentials(context.Context, *models.Bucket) (py.Dict, error) {
-	return nil, errNoStorage
-}
-
-func (proxmox) DeleteBucket(context.Context, *models.Bucket, string) error { return errNoStorage }
-
-func (proxmox) CreateRegistry(context.Context, string, string, string, string) (py.Dict, error) {
-	return nil, errNoStorage
-}
-
-func (proxmox) UpdateRegistryCredentials(context.Context, *models.Registry) (py.Dict, error) {
-	return nil, errNoStorage
-}
-
-func (proxmox) DeleteRegistry(context.Context, *models.Registry, string) error { return errNoStorage }
+func (proxmox) DeleteRegistry(context.Context, *models.Registry, string) error { return nil }
 
 func (proxmox) CloudInitScript() string { return "cloud-init.yml" }

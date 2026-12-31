@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"cwcloud-api/internal/db"
+	"cwcloud-api/internal/drivers"
 	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/infra"
 	"cwcloud-api/internal/models"
@@ -134,6 +135,9 @@ func provisionBucket(c *web.Ctx) (web.Response, error) {
 	name, email, kind := py.AsStr(payload["name"]), py.AsStr(payload["email"]), py.AsStr(payload["type"])
 	p, region := c.Str("provider"), c.Str("region")
 	if r := checkProvider(c); r != nil {
+		return *r, nil
+	}
+	if r := checkSupport(c, drivers.BucketSupport); r != nil {
 		return *r, nil
 	}
 	if py.IsEmpty(name) {

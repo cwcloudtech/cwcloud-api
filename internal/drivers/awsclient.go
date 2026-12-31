@@ -2,6 +2,7 @@ package drivers
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"os"
@@ -18,6 +19,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/sts"
 
 	"cwcloud-api/internal/logger"
+	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
 )
 
@@ -115,6 +117,50 @@ func awsRegistryName(ctx context.Context, name, region string) (string, error) {
 		}
 	}
 	return "", nil
+}
+
+func deleteAWSRepository(ctx context.Context, name, region string) error {
+	repository, err := awsRegistryName(ctx, name, region)
+	if err != nil || repository == "" {
+		return err
+	}
+	c, err := awsConfig(ctx, region)
+	if err != nil {
+		return err
+	}
+	_, err = ecr.NewFromConfig(c).DeleteRepository(ctx, &ecr.DeleteRepositoryInput{RepositoryName: &repository, Force: true})
+	return err
+}
+
+// DockerLogin asks ECR for a password with the key of the registry: ECR only has
+// passwords of 12 hours.
+func (amazon) DockerLogin(ctx context.Context, r *models.Registry) (DockerLogin, error) {
+	if py.IsEmpty(r.AccessKey) || py.IsEmpty(r.SecretKey) {
+		return DockerLogin{}, errRenewRegistry
+	}
+	c, err := awsConfig(ctx, py.Val(r.Region))
+	if err != nil {
+		return DockerLogin{}, err
+	}
+	c.Credentials = credentials.NewStaticCredentialsProvider(*r.AccessKey, *r.SecretKey, "")
+	res, err := ecr.NewFromConfig(c).GetAuthorizationToken(ctx, &ecr.GetAuthorizationTokenInput{})
+	if err != nil {
+		return DockerLogin{}, err
+	}
+	if len(res.AuthorizationData) == 0 {
+		return DockerLogin{}, errors.New("ECR didn't return any password")
+	}
+	data := res.AuthorizationData[0]
+	token, err := base64.StdEncoding.DecodeString(aws.ToString(data.AuthorizationToken))
+	if err != nil {
+		return DockerLogin{}, errors.New("invalid password of ECR")
+	}
+	user, password, ok := strings.Cut(string(token), ":")
+	if !ok {
+		return DockerLogin{}, errors.New("invalid password of ECR")
+	}
+	// the endpoint is the only repository that the key opens
+	return DockerLogin{Username: user, Password: password, ExpiresAt: data.ExpiresAt, Image: py.Val(r.Endpoint) + ":latest"}, nil
 }
 
 func awsAccount(ctx context.Context, region string) (string, error) {

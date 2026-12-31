@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"cwcloud-api/internal/drivers"
 	"cwcloud-api/internal/logger"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/provider"
@@ -113,6 +114,8 @@ func RefreshRegistry(ctx context.Context, r *models.Registry, email string) erro
 
 // RenewRegistryCredentials replaces the keys of the registry.
 func RenewRegistryCredentials(ctx context.Context, r *models.Registry) error {
+	// the former keys are deleted: the new ones are stored even if the client is gone
+	ctx = context.WithoutCancel(ctx)
 	d, err := provider.Driver(py.Val(r.Provider))
 	if err != nil {
 		return err
@@ -130,6 +133,15 @@ func RenewRegistryCredentials(ctx context.Context, r *models.Registry) error {
 		values["secret_key"] = text(k)
 	}
 	return set[models.Registry](ctx, r.ID, values)
+}
+
+// RegistryLogin is what docker login needs to use the registry.
+func RegistryLogin(ctx context.Context, r *models.Registry) (drivers.DockerLogin, error) {
+	d, err := provider.Driver(py.Val(r.Provider))
+	if err != nil {
+		return drivers.DockerLogin{}, err
+	}
+	return drivers.LoginOf(ctx, d, r)
 }
 
 // DeleteRegistry removes the registry from its provider, in the background.

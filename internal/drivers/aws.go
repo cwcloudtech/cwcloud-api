@@ -220,11 +220,15 @@ func (amazon) UpdateRegistryCredentials(ctx context.Context, r *models.Registry)
 }
 
 func (amazon) DeleteRegistry(ctx context.Context, r *models.Registry, email string) error {
-	name := util.Rehash(py.Val(r.Name), r.Hash)
-	if err := DestroyStack(ctx, name, email); err != nil {
+	name := registryName(r)
+	if err := deleteAWSUser(ctx, name); err != nil {
 		return err
 	}
-	return deleteAWSUser(ctx, name)
+	// the stack can't delete a repository which has images
+	if err := deleteAWSRepository(ctx, name, py.Val(r.Region)); err != nil {
+		return err
+	}
+	return DestroyStack(ctx, name, email)
 }
 
 func (amazon) CloudInitScript() string { return "cloud-init.yml" }

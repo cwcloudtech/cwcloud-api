@@ -138,15 +138,19 @@ func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f
 
 const testScript = "#cloud-config\nruncmd:\r\n  - echo \"é\"\n"
 
-func TestStacks(t *testing.T) {
+func testServiceAccount(t *testing.T) string {
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
 		t.Fatal(err)
 	}
-	credentials := py.MustDumps(py.Dict{
+	return py.MustDumps(py.Dict{
 		"type": "service_account", "client_email": "a@b", "token_uri": "https://oauth2.googleapis.com/token",
 		"private_key": string(pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})),
 	})
+}
+
+func TestStacks(t *testing.T) {
+	credentials := testServiceAccount(t)
 	refused := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(403) }))
 	defer refused.Close()
 	for k, v := range map[string]string{

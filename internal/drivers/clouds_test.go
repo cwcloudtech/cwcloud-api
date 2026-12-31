@@ -27,21 +27,22 @@ type cloudMocks struct{ recorder }
 func (m *cloudMocks) NewResource(a pulumi.MockResourceArgs) (string, resource.PropertyMap, error) {
 	id, out, err := m.recorder.NewResource(a)
 	for k, v := range map[string]py.Dict{
-		"scaleway:iam/apiKey:ApiKey":                         {"accessKey": "AK", "secretKey": "SK"},
-		"scaleway:index/objectBucket:ObjectBucket":           {"endpoint": "e"},
-		"scaleway:index/registryNamespace:RegistryNamespace": {"endpoint": "e"},
-		"alicloud:ecs/instance:Instance":                     {"publicIp": "1.1.1.1"},
-		"alicloud:oss/bucket:Bucket":                         {"extranetEndpoint": "oss-eu-central-1.aliyuncs.com"},
-		"alicloud:ram/accessKey:AccessKey":                   {"secret": "SK"},
-		"azure-native:network:PublicIPAddress":               {"ipAddress": "1.1.1.1"},
-		"azure-native:containerregistry:Registry":            {"loginServer": "r.azurecr.io"},
-		"ionoscloud:compute/iPBlock:IPBlock":                 {"ips": []any{"1.1.1.1"}},
-		"ionoscloud:compute/s3Key:S3Key":                     {"secretKey": "SK"},
-		"ionoscloud:creg/registry:Registry":                  {"hostname": "r.cr.de-fra.ionos.com"},
-		"ionoscloud:creg/registryToken:RegistryToken":        {"credentials": []any{py.Dict{"username": "AK", "password": "SK"}}},
-		"exoscale:index/computeInstance:ComputeInstance":     {"publicIpAddress": "1.1.1.1"},
-		"exoscale:index/iamApiKey:IamApiKey":                 {"key": "AK", "secret": "SK"},
-		"proxmoxve:index/vmLegacy:VmLegacy":                  {"ipv4Addresses": []any{[]any{"127.0.0.1"}, []any{"169.254.1.1", "1.1.1.1"}}},
+		"scaleway:iam/apiKey:ApiKey":                           {"accessKey": "AK", "secretKey": "SK"},
+		"scaleway:index/objectBucket:ObjectBucket":             {"endpoint": "e"},
+		"scaleway:index/registryNamespace:RegistryNamespace":   {"endpoint": "e"},
+		"alicloud:ecs/instance:Instance":                       {"publicIp": "1.1.1.1"},
+		"alicloud:oss/bucket:Bucket":                           {"extranetEndpoint": "oss-eu-central-1.aliyuncs.com"},
+		"alicloud:ram/accessKey:AccessKey":                     {"secret": "SK"},
+		"ovh:CloudProject/containerRegistry:ContainerRegistry": {"url": "https://h.gra9.container-registry.ovh.net"},
+		"azure-native:network:PublicIPAddress":                 {"ipAddress": "1.1.1.1"},
+		"azure-native:containerregistry:Registry":              {"loginServer": "r.azurecr.io"},
+		"ionoscloud:compute/iPBlock:IPBlock":                   {"ips": []any{"1.1.1.1"}},
+		"ionoscloud:compute/s3Key:S3Key":                       {"secretKey": "SK"},
+		"ionoscloud:creg/registry:Registry":                    {"hostname": "r.cr.de-fra.ionos.com"},
+		"ionoscloud:creg/registryToken:RegistryToken":          {"credentials": []any{py.Dict{"username": "AK", "password": "SK"}}},
+		"exoscale:index/computeInstance:ComputeInstance":       {"publicIpAddress": "1.1.1.1"},
+		"exoscale:index/iamApiKey:IamApiKey":                   {"key": "AK", "secret": "SK"},
+		"proxmoxve:index/vmLegacy:VmLegacy":                    {"ipv4Addresses": []any{[]any{"127.0.0.1"}, []any{"169.254.1.1", "1.1.1.1"}}},
 	}[a.TypeToken] {
 		out[resource.PropertyKey(k)] = resource.NewPropertyValue(v)
 	}
@@ -194,15 +195,6 @@ var cloudCases = []struct {
 		},
 	},
 	{
-		name: "alibaba registry", driver: "AlibabaDriver", method: "registry", args: [5]string{"a@b.c", "img-x1", "eu-central-1", "private"},
-		want: py.Dict{"endpoint": "cri.example/img-x1", "access_key": "img-x1-id", "secret_key": "SK", "status": "active"},
-		has: map[string]any{
-			"alicloud:cs/registryEnterpriseNamespace:RegistryEnterpriseNamespace img-x1 instanceId":        "cri-1",
-			"alicloud:cs/registryEnterpriseNamespace:RegistryEnterpriseNamespace img-x1 defaultVisibility": "PRIVATE",
-			"alicloud:ram/policy:Policy img-x1 policyDocument":                                             `{"Version": "1", "Statement": [{"Effect": "Allow", "Action": ["cr:GetAuthorizationToken"], "Resource": ["*"]}, {"Effect": "Allow", "Action": ["cr:PullRepository", "cr:PushRepository"], "Resource": ["acs:cr:*:*:repository/cri-1/img-x1/*"]}]}`,
-		},
-	},
-	{
 		name: "azure instance", driver: "AzureDriver", method: "instance", args: [5]string{"Standard_B1s", "web-x1", "francecentral", "Debian:debian-12:12-gen2:latest", "1"},
 		want: py.Dict{"ip": "1.1.1.1"},
 		has: map[string]any{
@@ -285,7 +277,6 @@ var cloudRoutes = map[string]any{
 	azureToken: py.Dict{"access_token": "t"},
 	"POST " + azureRG + "Microsoft.Storage/storageAccounts/" + azureAccount("Data-x1") + "/listKeys":             py.Dict{"keys": []any{py.Dict{"value": "SK"}}},
 	"POST " + azureRG + "Microsoft.ContainerRegistry/registries/" + azureRegistry("img-x1") + "/listCredentials": py.Dict{"username": "AK", "passwords": []any{py.Dict{"value": "SK"}}},
-	"POST cr.eu-central-1.aliyuncs.com/ GetInstanceEndpoint":                                                     py.Dict{"Domains": []any{py.Dict{"Domain": "cri.example"}}},
 	"GET api.ionos.com/cloudapi/v6/contracts":                                                                    py.Dict{"items": []any{py.Dict{"properties": py.Dict{"contractNumber": 31000000}}}},
 }
 
@@ -449,9 +440,6 @@ func TestVirtualMachines(t *testing.T) {
 	}
 	if _, err := (exoscale{}).GetVirtualMachine(ctx, "evil.com/", "1", "web-x1"); err == nil || len(*calls) > 0 {
 		t.Errorf("the key was sent elsewhere: %q", *calls)
-	}
-	if _, err := (proxmox{}).CreateBucket(ctx, "a@b.c", "data-x1", "paris", "private"); err == nil {
-		t.Error("proxmox has no buckets")
 	}
 }
 

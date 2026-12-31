@@ -2,15 +2,16 @@ package drivers
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/url"
 	"os"
 	"strconv"
 	"strings"
 
 	"github.com/ovh/go-ovh/ovh"
-	"github.com/pulumi/pulumi/sdk/v3/go/auto"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 
 	"cwcloud-api/internal/logger"
@@ -265,49 +266,113 @@ func (d ovhcloud) DeleteBucket(ctx context.Context, b *models.Bucket, email stri
 	return c.DeleteWithContext(ctx, projectPath("user", user), nil)
 }
 
-// CreateRegistry has failed since the version 1 of the provider, which has renamed the
-// resource. It's refused rather than creating a billed resource by an untested way. The
-// empty stack is still created, as the removal of the registry looks for it.
-func (ovhcloud) CreateRegistry(ctx context.Context, email, name, _, _ string) (py.Dict, error) {
-	return nil, userStack(name, email, nil).with(ctx, func(context.Context, auto.Stack) error {
-		return errors.New("the creation of a registry isn't supported by the version 1 of the ovh provider")
-	})
-}
+// harborLogin is the user of the registries: each one is a Harbor of its own.
+const harborLogin = "cloud"
 
-func (d ovhcloud) UpdateRegistryCredentials(ctx context.Context, r *models.Registry) (py.Dict, error) {
-	name := util.Rehash(py.Val(r.Name), r.Hash)
+// CreateRegistry creates a Harbor, which takes some minutes, its user, and a project as no
+// image can be pushed without one. The plan is the default one of OVH.
+func (d ovhcloud) CreateRegistry(ctx context.Context, email, name, region, registryType string) (py.Dict, error) {
+	out, err := userStack(name, email, func(p *pulumi.Context) error {
+		var r struct {
+			pulumi.CustomResourceState
+			URL pulumi.StringOutput `pulumi:"url"`
+		}
+		if err := ovhPlugin.register(p, "ovh:CloudProject/containerRegistry:ContainerRegistry", name, pulumi.Map{
+			"serviceName": pulumi.String(os.Getenv("OVH_SERVICENAME")), "name": pulumi.String(name), "region": pulumi.String(withoutDigits(region)),
+		}, &r); err != nil {
+			return err
+		}
+		p.Export("registry_id", r.ID())
+		p.Export("endpoint", r.URL)
+		return nil
+	}).up(ctx)
+	if err != nil {
+		return nil, err
+	}
+	id, err := output(out, "registry_id")
+	if err != nil {
+		return nil, err
+	}
+	address, err := output(out, "endpoint")
+	if err != nil {
+		return nil, err
+	}
 	c, err := d.client()
 	if err != nil {
 		return nil, err
 	}
-	var registries, users []struct{ ID, Name string }
-	if err := c.GetWithContext(ctx, projectPath("containerRegistry"), &registries); err != nil {
+	res, err := d.renewHarborUser(ctx, c, py.Str(id), name)
+	if err != nil {
 		return nil, err
 	}
-	id := ""
-	for _, r := range registries {
-		if r.Name == name {
-			id = r.ID
-			break
+	res["status"], res["endpoint"] = "active", registryHost(py.Str(address))
+	project := strings.ToLower(name)
+	if err := harborProject(ctx, py.Str(res["endpoint"]), project, registryType == "public", py.Str(res["access_key"]), py.Str(res["secret_key"])); err != nil {
+		// not fatal: the user can create it in Harbor
+		logger.Errorf(ctx, "[OvhDriver] the project %s can't be created in the registry: %v", project, err)
+	} else {
+		res["endpoint"] = py.Str(res["endpoint"]) + "/" + project
+	}
+	return res, nil
+}
+
+func harborProject(ctx context.Context, host, name string, public bool, user, password string) error {
+	header := map[string]string{"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(user+":"+password))}
+	return eventually(ctx, func() error {
+		_, err := rest(ctx, "harbor", http.MethodPost, "https://"+host+"/api/v2.0/projects", header, py.Dict{
+			"project_name": name, "metadata": py.Dict{"public": strconv.FormatBool(public)},
+		})
+		var refused *restError
+		if errors.As(err, &refused) && refused.status == http.StatusConflict { // it already exists
+			return nil
 		}
-	}
-	if id == "" {
-		return nil, fmt.Errorf("the registry %s doesn't exist", name)
-	}
-	path := projectPath("containerRegistry", id, "users")
+		return err
+	})
+}
+
+// renewHarborUser replaces the user made by the API, not those added in Harbor.
+func (ovhcloud) renewHarborUser(ctx context.Context, c *ovh.Client, registry, name string) (py.Dict, error) {
+	type harborUser struct{ ID, User, Password string }
+	var users []harborUser
+	path := projectPath("containerRegistry", registry, "users")
 	if err := c.GetWithContext(ctx, path, &users); err != nil {
 		return nil, err
 	}
 	for _, u := range users {
+		if u.User != harborLogin {
+			continue
+		}
 		if err := c.DeleteWithContext(ctx, path+"/"+url.PathEscape(u.ID), nil); err != nil {
 			return nil, err
 		}
 	}
-	var created struct{ User, Password string }
-	if err := c.PostWithContext(ctx, path, py.Dict{"email": name + "@gmail.com", "login": "cloud"}, &created); err != nil {
+	var created harborUser
+	if err := c.PostWithContext(ctx, path, py.Dict{"email": name + "@gmail.com", "login": harborLogin}, &created); err != nil {
 		return nil, err
 	}
-	return py.Dict{"access_key": created.User, "secret_key": created.Password}, nil
+	// the projects of the former user stay reachable
+	if err := c.PutWithContext(ctx, path+"/"+url.PathEscape(created.ID)+"/setAsAdmin", nil, nil); err != nil {
+		logger.Warnf(ctx, "[OvhDriver] the user of the registry %s can't be an administrator of it: %v", name, err)
+	}
+	return keys(created.User, created.Password)
+}
+
+func (d ovhcloud) UpdateRegistryCredentials(ctx context.Context, r *models.Registry) (py.Dict, error) {
+	name := registryName(r)
+	c, err := d.client()
+	if err != nil {
+		return nil, err
+	}
+	var registries []struct{ ID, Name string }
+	if err := c.GetWithContext(ctx, projectPath("containerRegistry"), &registries); err != nil {
+		return nil, err
+	}
+	for _, r := range registries {
+		if r.Name == name {
+			return d.renewHarborUser(ctx, c, r.ID, name)
+		}
+	}
+	return nil, fmt.Errorf("the registry %s doesn't exist", name)
 }
 
 func (ovhcloud) DeleteRegistry(ctx context.Context, r *models.Registry, email string) error {

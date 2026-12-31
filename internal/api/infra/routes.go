@@ -71,6 +71,7 @@ func Routes() []web.Route {
 
 		{Method: "GET", Path: "/registry/{provider}/{region}", Guards: []web.Guard{web.Active}, Span: "registry", Counter: countRegistry, CountMethod: "all", Handler: registryGetAllRegistries},
 		{Method: "GET", Path: "/registry/{provider}/{region}/{registryId}", Guards: []web.Guard{web.Active}, Span: "registry", Counter: countRegistry, Handler: getRegistryInfo},
+		{Method: "GET", Path: "/registry/{provider}/{region}/{registryId}/docker-login", Guards: []web.Guard{web.Active}, Span: "registry", Counter: countRegistry, Action: "docker-login", Handler: getRegistryLogin},
 		{Method: "DELETE", Path: "/registry/{provider}/{region}/{registryId}", Guards: []web.Guard{web.Active}, Span: "registry", Counter: countRegistry, Handler: deleteRegistry},
 		{Method: "PATCH", Path: "/registry/{provider}/{region}/{registryId}", Guards: []web.Guard{web.Active}, Span: "registry", Counter: countRegistry, Handler: patchRegistryData},
 
@@ -120,6 +121,7 @@ func Routes() []web.Route {
 
 		{Method: "POST", Path: "/admin/registry/{provider}/{region}/provision", Guards: []web.Guard{web.Admin}, Span: "adm-registry", Counter: countAdmRegistry, Handler: addRegistry},
 		{Method: "GET", Path: "/admin/registry/{registry_id}", Guards: []web.Guard{web.Admin}, Span: "adm-registry", Counter: countAdmRegistry, Handler: getRegistryById},
+		{Method: "GET", Path: "/admin/registry/{registry_id}/docker-login", Guards: []web.Guard{web.Admin}, Span: "adm-registry", Counter: countAdmRegistry, Action: "docker-login", Handler: getRegistryLoginById},
 		{Method: "DELETE", Path: "/admin/registry/{registry_id}", Guards: []web.Guard{web.Admin}, Span: "adm-registry", Counter: countAdmRegistry, Handler: deleteRegistryById},
 		{Method: "PATCH", Path: "/admin/registry/{registry_id}", Guards: []web.Guard{web.Admin}, Span: "adm-registry", Counter: countAdmRegistry, Handler: updateRegistryById},
 		{Method: "POST", Path: "/admin/registry/refresh/{registry_id}", Guards: []web.Guard{web.Admin}, Span: "adm-registry", Counter: countAdmRegistry, Action: "refresh", Handler: refreshRegistryById},

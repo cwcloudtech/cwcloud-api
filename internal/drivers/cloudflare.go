@@ -15,7 +15,11 @@ import (
 func init() { Register("CloudflareDriver", func() ProviderDriver { return cloudflare{} }) }
 
 // cloudflare only has DNS zones.
-type cloudflare struct{ managedDNS[cloudflareDNS] }
+type cloudflare struct {
+	managedDNS[cloudflareDNS]
+	noBuckets
+	noRegistries
+}
 
 // CreateDNSRecords keeps the records that the stacks in production have.
 func (cloudflare) CreateDNSRecords(ctx context.Context, name string, environment py.Dict, ip any, zone string) (any, error) {
@@ -42,30 +46,14 @@ func (cloudflare) UpdateVirtualMachineStatus(context.Context, string, string, an
 	return nil
 }
 
-func (cloudflare) CreateBucket(context.Context, string, string, string, string) (py.Dict, error) {
-	return unknownEndpoint("bucket"), nil
-}
-
 func (cloudflare) RefreshBucket(context.Context, string, string) (py.Dict, error) {
 	return py.Dict{}, nil
 }
 
-func (cloudflare) UpdateBucketCredentials(context.Context, *models.Bucket) (py.Dict, error) {
-	return noCredentials(), nil
-}
-
 func (cloudflare) DeleteBucket(context.Context, *models.Bucket, string) error { return nil }
-
-func (cloudflare) CreateRegistry(context.Context, string, string, string, string) (py.Dict, error) {
-	return unknownEndpoint("registry"), nil
-}
 
 func (cloudflare) RefreshRegistry(context.Context, string, string) (py.Dict, error) {
 	return py.Dict{}, nil
-}
-
-func (cloudflare) UpdateRegistryCredentials(context.Context, *models.Registry) (py.Dict, error) {
-	return noCredentials(), nil
 }
 
 func (cloudflare) DeleteRegistry(context.Context, *models.Registry, string) error { return nil }

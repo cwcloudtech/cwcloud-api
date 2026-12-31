@@ -58,6 +58,10 @@ func awsServer(t *testing.T, refused string) (actions *[]string, document *strin
 			}
 			_, _ = io.WriteString(w, `{"repositories":[{"repositoryName":"data-x1-0123abc"}]}`)
 			return
+		case "DeleteRepository":
+			w.Header().Set("Content-Type", "application/x-amz-json-1.1")
+			_, _ = io.WriteString(w, `{}`)
+			return
 		case "DescribeInstances":
 			if form.Get("Filter.1.Name") == "tag:Name" && form.Get("Filter.1.Value.1") == "web-x1" {
 				_, _ = io.WriteString(w, "<DescribeInstancesResponse><reservationSet><item><instancesSet><item><instanceId>i-1</instanceId><instanceState><code>16</code><name>running</name></instanceState></item></instancesSet></item></reservationSet></DescribeInstancesResponse>")

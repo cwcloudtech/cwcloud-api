@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"cwcloud-api/internal/db"
+	"cwcloud-api/internal/drivers"
 	"cwcloud-api/internal/infra"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/provider"
@@ -28,24 +29,54 @@ func ownRegistry(c *web.Ctx) (r *models.Registry, id int64, refused *web.Respons
 	return r, id, nil
 }
 
-func getRegistryInfo(c *web.Ctx) web.Response {
+// reachableRegistry is the registry of the path if it belongs to the user or is shared with them.
+func reachableRegistry(c *web.Ctx) (*models.Registry, *web.Response) {
 	r, id, refused := ownRegistry(c)
+	if refused != nil || r != nil {
+		return r, refused
+	}
+	access, err := shared(c, "registry", id)
+	if err != nil {
+		return nil, failed(c, err)
+	}
+	if access != nil {
+		if r, err = db.First[models.Registry](c.Context(), inRegion+" AND id = $3", c.Str("provider"), c.Str("region"), id); err != nil {
+			return nil, failed(c, err)
+		}
+	}
+	if r == nil {
+		return nil, refuse(c, 404, "registry not found", "registry_not_found")
+	}
+	return r, nil
+}
+
+func getRegistryInfo(c *web.Ctx) web.Response {
+	r, refused := reachableRegistry(c)
 	if refused != nil {
 		return *refused
 	}
-	if r == nil {
-		access, err := shared(c, "registry", id)
-		if err != nil {
-			return web.Fail(err)
-		}
-		if access == nil {
-			return c.KO(404, "registry not found", "registry_not_found")
-		}
-		if r, err = db.First[models.Registry](c.Context(), inRegion+" AND id = $3", c.Str("provider"), c.Str("region"), id); err != nil {
-			return web.Fail(err)
-		}
-	}
 	return dumpedOne(c, r)
+}
+
+func dockerLogin(c *web.Ctx, r *models.Registry, refused *web.Response) web.Response {
+	if refused != nil {
+		return *refused
+	}
+	l, err := infra.RegistryLogin(c.Context(), r)
+	if err != nil {
+		return c.Err(err)
+	}
+	return web.OK(l)
+}
+
+func getRegistryLogin(c *web.Ctx) web.Response {
+	r, refused := reachableRegistry(c)
+	return dockerLogin(c, r, refused)
+}
+
+func getRegistryLoginById(c *web.Ctx) web.Response {
+	r, refused := anyRegistry(c, "registry not found", "")
+	return dockerLogin(c, r, refused)
 }
 
 func deleteRegistry(c *web.Ctx) web.Response {
@@ -105,6 +136,9 @@ func addRegistry(c *web.Ctx) web.Response {
 	name, email, kind := py.AsStr(payload["name"]), py.AsStr(payload["email"]), py.AsStr(payload["type"])
 	p, region := c.Str("provider"), c.Str("region")
 	if r := checkProvider(c); r != nil {
+		return *r
+	}
+	if r := checkSupport(c, drivers.RegistrySupport); r != nil {
 		return *r
 	}
 	if py.IsEmpty(name) {

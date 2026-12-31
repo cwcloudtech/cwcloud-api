@@ -163,12 +163,13 @@ func (gcp) CreateRegistry(ctx context.Context, email, name, region, registryType
 	if err != nil {
 		return nil, err
 	}
-	token, err := g.registryAccess(ctx, name, region, registryType)
+	res, err := g.registryAccess(ctx, name, region, registryType)
 	if err != nil {
 		return nil, err
 	}
-	endpoint, err := output(out, "endpoint")
-	return py.Dict{"endpoint": endpoint, "access_key": token, "status": "active"}, err
+	res["status"] = "active"
+	res["endpoint"], err = output(out, "endpoint")
+	return res, err
 }
 
 func (gcp) GetServerState(server py.Dict) string {
@@ -264,8 +265,7 @@ func (gcp) UpdateRegistryCredentials(ctx context.Context, r *models.Registry) (p
 	if err != nil {
 		return nil, err
 	}
-	token, err := g.accessToken(ctx, g.saEmail(util.Rehash(py.Val(r.Name), r.Hash)))
-	return py.Dict{"access_key": token}, err
+	return g.renewRegistryKey(ctx, registryName(r), py.Val(r.Region))
 }
 
 func (d gcp) DeleteRegistry(ctx context.Context, r *models.Registry, email string) error {

@@ -2,6 +2,7 @@ package infra
 
 import (
 	"cwcloud-api/internal/db"
+	"cwcloud-api/internal/drivers"
 	"cwcloud-api/internal/infra"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/provider"
@@ -30,6 +31,18 @@ func checkProvider(c *web.Ctx) *web.Response {
 	}
 	if !ok {
 		return refuse(c, 404, "provider does not exist", "provider_not_exist")
+	}
+	return nil
+}
+
+// checkSupport refuses what the driver of the provider can't create.
+func checkSupport(c *web.Ctx, support func(drivers.ProviderDriver) error) *web.Response {
+	d, err := provider.Driver(c.Str("provider"))
+	if err == nil {
+		err = support(d)
+	}
+	if err != nil {
+		return failed(c, err)
 	}
 	return nil
 }

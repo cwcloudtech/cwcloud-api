@@ -32,7 +32,7 @@ The python functions can import the standard library, `requests` and `PyYAML` (s
 | Provider | Driver | Instances | Buckets | Registries | DNS |
 | --- | --- | --- | --- | --- | --- |
 | Scaleway | `ScalewayDriver` | yes | yes | yes | yes |
-| OVHcloud | `OvhDriver` | yes | yes | no | yes |
+| OVHcloud | `OvhDriver` | yes | yes | yes | yes |
 | AWS | `AwsDriver` | yes | yes | yes | yes |
 | GCP | `GcpDriver` | yes | yes | yes | yes |
 | Azure | `AzureDriver` | yes | yes | yes | yes |
@@ -41,6 +41,10 @@ The python functions can import the standard library, `requests` and `PyYAML` (s
 | Exoscale | `ExoscaleDriver` | yes | yes | no | yes |
 | Proxmox VE | `ProxmoxDriver` | yes | no | no | no |
 | Cloudflare | `CloudflareDriver` | no | no | no | yes |
+
+The creation of a bucket or of a registry on a provider without them answers a 405 (`bucket_not_supported`, `registry_not_supported`).
+
+The credentials of a registry are the ones of `docker login`, limited to it: `GET /v1/registry/{provider}/{region}/{id}/docker-login` gives them with the server and an example of image. They are permanent, but those of AWS: ECR only has passwords of 12 hours, made at each call with the key of the registry. The registries created on GCP and Alibaba Cloud before the version 4.0.33 (EE) or 4.0.23 (CE) have to renew their credentials once.
 
 The DNS is both the records managed by the administrators and those of the instances, whatever their provider. The zones are in the `dns_zones` of `cloud_environments.yml`. Each custom record has its own Pulumi stack, in the project `dns-records` (`PULUMI_AWS_PROJECT_NAME` and `PULUMI_GCP_PROJECT_NAME` change it for AWS and GCP).
 

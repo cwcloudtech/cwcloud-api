@@ -3,7 +3,8 @@ package drivers
 import (
 	"bytes"
 	"context"
-	"encoding/base64"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -102,7 +103,7 @@ func (g *gcpClient) call(ctx context.Context, method, link string, query url.Val
 	d := py.AsDict(v)
 	if !py.IsResponseOK(res.StatusCode) {
 		message := py.AsStr(py.AsDict(d["error"])["message"])
-		return nil, fmt.Errorf("%d %s %s: %s", res.StatusCode, method, req.URL.Path, message)
+		return nil, &restError{"gcp", res.StatusCode, method + " " + req.URL.Path + ": " + message}
 	}
 	if len(b) == 0 {
 		return nil, nil
@@ -143,14 +144,23 @@ func storageURL(path string) string {
 	return strings.TrimSuffix(host, "/") + "/storage/v1/" + path
 }
 
-// saName is the name of the service account of a bucket or of a registry.
+// saName is the id of the service account of a bucket or of a registry: 30 characters at most.
+func saName(name string) string {
+	const longest = 27
+	if len(name) > longest {
+		sum := sha256.Sum256([]byte(name))
+		name = name[:longest-9] + "-" + hex.EncodeToString(sum[:4])
+	}
+	return name + "-sa"
+}
+
 func (g *gcpClient) saEmail(name string) string {
-	return name + "-sa@" + g.project + ".iam.gserviceaccount.com"
+	return saName(name) + "@" + g.project + ".iam.gserviceaccount.com"
 }
 
 // createServiceAccount returns the email and the id of the account.
 func (g *gcpClient) createServiceAccount(ctx context.Context, name string) (email, id string, err error) {
-	name += "-sa"
+	name = saName(name)
 	d, err := g.call(ctx, http.MethodPost, iamAPI+"projects/"+g.project+"/serviceAccounts", nil, py.Dict{
 		"accountId": name, "serviceAccount": py.Dict{"displayName": name},
 	})
@@ -159,57 +169,101 @@ func (g *gcpClient) createServiceAccount(ctx context.Context, name string) (emai
 
 func (g *gcpClient) deleteServiceAccount(ctx context.Context, name string) error {
 	_, err := g.call(ctx, http.MethodDelete, iamAPI+"projects/"+g.project+"/serviceAccounts/"+g.saEmail(name), nil, nil)
+	if isNotFound(err) {
+		return nil
+	}
 	return err
 }
 
-// accessToken creates a key for the service account, and returns a token obtained with
-// it, nil when Google doesn't accept the key yet.
-func (g *gcpClient) accessToken(ctx context.Context, email string) (any, error) {
+const (
+	// dockerKeyUser is the login of docker whose password is the key of a service account.
+	dockerKeyUser = "_json_key_base64"
+	// registryRole reads, writes and deletes the images, without the settings of the repository.
+	registryRole       = "roles/artifactregistry.repoAdmin"
+	formerRegistryRole = "roles/artifactregistry.admin"
+)
+
+// createDockerKey creates a key of the service account, which doesn't expire, unlike its tokens.
+func (g *gcpClient) createDockerKey(ctx context.Context, email string) (name string, credentials py.Dict, err error) {
 	key, err := g.call(ctx, http.MethodPost, iamAPI+"projects/-/serviceAccounts/"+email+"/keys", nil, py.Dict{})
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
-	b, err := base64.StdEncoding.DecodeString(py.AsStr(key["privateKeyData"]))
-	if err != nil {
-		return nil, errors.New("invalid key of the GCP service account")
-	}
-	_, source, err := gcpToken(ctx, b)
-	if err != nil {
-		return nil, err
-	}
-	t, err := source.Token()
-	if err != nil {
-		logger.Warnf(ctx, "[gcp][generate_access_token] could not refresh the token: e = %v", err)
-		return nil, nil
-	}
-	return t.AccessToken, nil
+	credentials, err = keys(dockerKeyUser, key["privateKeyData"]) // already in base64
+	return py.AsStr(key["name"]), credentials, err
+}
+
+func (g *gcpClient) repository(name, region string) string {
+	return artifactAPI + "v1/projects/" + g.project + "/locations/" + url.PathEscape(region) + "/repositories/" + url.PathEscape(name)
 }
 
 // registryAccess creates the service account of a registry, allows it (and everyone to
-// read, when it's public), and returns its token.
-func (g *gcpClient) registryAccess(ctx context.Context, name, region, registryType string) (any, error) {
+// read, when it's public), and returns its key.
+func (g *gcpClient) registryAccess(ctx context.Context, name, region, registryType string) (py.Dict, error) {
 	email, _, err := g.createServiceAccount(ctx, name)
 	if err != nil {
 		return nil, err
 	}
-	parent := "projects/" + g.project + "/locations/" + region + "/repositories"
-	found := false
-	if err := g.each(ctx, artifactAPI+"v1/"+parent, nil, "repositories", func(r py.Dict) bool {
-		found = strings.HasSuffix(py.AsStr(r["name"]), name)
-		return !found
-	}); err != nil {
-		return nil, err
-	}
-	bindings := []any{py.Dict{"role": "roles/artifactregistry.admin", "members": []any{"serviceAccount:" + email}}}
+	bindings := []any{py.Dict{"role": registryRole, "members": []any{"serviceAccount:" + email}}}
 	if registryType == "public" {
 		bindings = append([]any{py.Dict{"role": "roles/artifactregistry.reader", "members": []any{"allUsers"}}}, bindings...)
 	}
-	if found {
-		if _, err := g.call(ctx, http.MethodPost, artifactAPI+"v1beta2/"+parent+"/"+name+":setIamPolicy", nil, py.Dict{"policy": py.Dict{"bindings": bindings}}); err != nil {
-			return nil, err
+	// a new service account isn't known everywhere at once
+	if err := eventually(ctx, func() error {
+		_, err := g.call(ctx, http.MethodPost, g.repository(name, region)+":setIamPolicy", nil, py.Dict{"policy": py.Dict{"bindings": bindings}})
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	_, res, err := g.createDockerKey(ctx, email)
+	return res, err
+}
+
+// renewRegistryKey gives a new key to the service account of a registry, then deletes the
+// former ones.
+func (g *gcpClient) renewRegistryKey(ctx context.Context, name, region string) (py.Dict, error) {
+	email := g.saEmail(name)
+	if err := g.limitRegistryRole(ctx, name, region, "serviceAccount:"+email); err != nil {
+		return nil, err
+	}
+	link := iamAPI + "projects/-/serviceAccounts/" + email + "/keys"
+	old, err := g.call(ctx, http.MethodGet, link, url.Values{"keyTypes": {"USER_MANAGED"}}, nil)
+	if err != nil {
+		return nil, err
+	}
+	created, res, err := g.createDockerKey(ctx, email)
+	if err != nil {
+		return nil, err
+	}
+	for _, k := range py.AsList(old["keys"]) {
+		key := py.AsStr(py.AsDict(k)["name"])
+		if key == "" || key == created {
+			continue
+		}
+		if _, err := g.call(ctx, http.MethodDelete, iamAPI+key, nil, nil); err != nil && !isNotFound(err) {
+			logger.Errorf(ctx, "[gcp] a former key of %s can't be deleted: %v", name, err)
 		}
 	}
-	return g.accessToken(ctx, email)
+	return res, nil
+}
+
+// limitRegistryRole replaces the role of the registries whose key was a token of one hour.
+func (g *gcpClient) limitRegistryRole(ctx context.Context, name, region, member string) error {
+	policy, err := g.call(ctx, http.MethodGet, g.repository(name, region)+":getIamPolicy", nil, nil)
+	if err != nil {
+		return err
+	}
+	changed := false
+	for _, b := range py.AsList(policy["bindings"]) {
+		if d := py.AsDict(b); d["role"] == formerRegistryRole && len(py.AsList(d["members"])) == 1 && py.AsList(d["members"])[0] == member {
+			d["role"], changed = registryRole, true
+		}
+	}
+	if !changed {
+		return nil
+	}
+	_, err = g.call(ctx, http.MethodPost, g.repository(name, region)+":setIamPolicy", nil, py.Dict{"policy": policy})
+	return err
 }
 
 // publicACL adds the read access of everyone to the ACL of a bucket or of an object.
