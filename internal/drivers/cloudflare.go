@@ -17,6 +17,7 @@ func init() { Register("CloudflareDriver", func() ProviderDriver { return cloudf
 // cloudflare only has DNS zones.
 type cloudflare struct {
 	managedDNS[cloudflareDNS]
+	noInstances
 	noBuckets
 	noRegistries
 }
@@ -24,26 +25,6 @@ type cloudflare struct {
 // CreateDNSRecords keeps the records that the stacks in production have.
 func (cloudflare) CreateDNSRecords(ctx context.Context, name string, environment py.Dict, ip any, zone string) (any, error) {
 	return nil, eachRecord(ctx, name, environment, ip, zone, cloudflareRecord)
-}
-
-func (cloudflare) CloudInitScript() string { return "cloud-init.yml" }
-
-func (cloudflare) CreateInstance(context.Context, string, py.Dict, string, string, string, string, any, string) (py.Dict, error) {
-	return py.Dict{}, nil
-}
-
-func (cloudflare) RefreshInstance(context.Context, string, py.Dict, string, string) (py.Dict, error) {
-	return py.Dict{}, nil
-}
-
-func (cloudflare) GetServerState(py.Dict) string { return "starting" }
-
-func (cloudflare) GetVirtualMachine(context.Context, string, string, string) (py.Dict, error) {
-	return nil, nil
-}
-
-func (cloudflare) UpdateVirtualMachineStatus(context.Context, string, string, any, string) error {
-	return nil
 }
 
 func (cloudflare) RefreshBucket(context.Context, string, string) (py.Dict, error) {

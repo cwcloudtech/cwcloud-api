@@ -31,6 +31,7 @@ providers:
     instance_configs:
       - region: ch-gva-2
         zones: [{name: "1", sg: sg-1, instance_types: [{type: standard.medium, core: 2 vCPU, ram: 4 GB, disk: 50 GB SSD}]}]
+  - {name: clevercloud, driver: CleverCloudDriver, instance_configs: []}
   - name: proxmox
     driver: ProxmoxDriver
     instance_configs:

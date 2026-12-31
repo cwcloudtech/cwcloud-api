@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"cwcloud-api/internal/db"
+	"cwcloud-api/internal/drivers"
 	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/gitlab"
 	"cwcloud-api/internal/infra"
@@ -588,6 +589,9 @@ func addNewInstance(c *web.Ctx) web.Response {
 	if r := checkProvider(c); r != nil {
 		return *r
 	}
+	if r := checkSupport(c, drivers.InstanceSupport); r != nil {
+		return *r
+	}
 	zone, generate, r := checkRootZone(c, py.AsStr(p["root_dns_zone"]), "api_instance")
 	if r != nil {
 		return *r
@@ -634,6 +638,9 @@ func addInstance(c *web.Ctx) web.Response {
 		return c.KO(400, "instance name is not valid", "instance_name_invalid")
 	}
 	if r := checkProvider(c); r != nil {
+		return *r
+	}
+	if r := checkSupport(c, drivers.InstanceSupport); r != nil {
 		return *r
 	}
 	if py.IsEmpty(email) {
@@ -762,6 +769,9 @@ func attachNewInstance(c *web.Ctx) web.Response {
 	if r := checkProvider(c); r != nil {
 		return *r
 	}
+	if r := checkSupport(c, drivers.InstanceSupport); r != nil {
+		return *r
+	}
 	id, _ := infra.ParseID(c.Str("project_id"))
 	project, err := db.First[models.Project](c.Context(), "WHERE id = $1 AND userid = $2", id, c.User.ID)
 	if err != nil {
@@ -809,6 +819,9 @@ func attachInstance(c *web.Ctx) web.Response {
 		return *r
 	}
 	if r := checkProvider(c); r != nil {
+		return *r
+	}
+	if r := checkSupport(c, drivers.InstanceSupport); r != nil {
 		return *r
 	}
 	if r := checkPlaybook(c, project, name); r != nil {

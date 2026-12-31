@@ -46,6 +46,12 @@ func rest(ctx context.Context, provider, method, address string, header map[stri
 }
 
 func restWith(ctx context.Context, client *http.Client, provider, method, address string, header map[string]string, body any) (py.Dict, error) {
+	v, err := restValue(ctx, client, provider, method, address, header, body)
+	return py.AsDict(v), err
+}
+
+// restValue is restWith for the APIs which also answer lists. An empty answer is an empty object.
+func restValue(ctx context.Context, client *http.Client, provider, method, address string, header map[string]string, body any) (any, error) {
 	var content io.Reader
 	contentType := ""
 	switch b := body.(type) {
@@ -84,8 +90,7 @@ func restWith(ctx context.Context, client *http.Client, provider, method, addres
 	if len(bytes.TrimSpace(raw)) == 0 {
 		return py.Dict{}, nil
 	}
-	v, err := py.Decode(raw)
-	return py.AsDict(v), err
+	return py.Decode(raw)
 }
 
 // at follows the keys of nested objects.

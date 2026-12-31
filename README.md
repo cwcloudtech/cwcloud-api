@@ -39,10 +39,13 @@ The python functions can import the standard library, `requests` and `PyYAML` (s
 | Alibaba Cloud | `AlibabaDriver` | yes | yes | yes | yes |
 | IONOS | `IonosDriver` | yes | yes | yes | yes |
 | Exoscale | `ExoscaleDriver` | yes | yes | no | yes |
+| Clever Cloud | `CleverCloudDriver` | no | yes | no | no |
 | Proxmox VE | `ProxmoxDriver` | yes | no | no | no |
 | Cloudflare | `CloudflareDriver` | no | no | no | yes |
 
-The creation of a bucket or of a registry on a provider without them answers a 405 (`bucket_not_supported`, `registry_not_supported`).
+The creation of an instance, of a bucket or of a registry on a provider without them answers a 405 (`instance_not_supported`, `bucket_not_supported`, `registry_not_supported`).
+
+Clever Cloud is called directly, without Pulumi, with an API token (`CLEVERCLOUD_API_TOKEN`). The keys of Cellar belong to an add-on, and open all of its buckets: each bucket has an add-on of its own, named after it. Deleting the bucket deletes the add-on too, unless it has other buckets. A bucket which still has objects isn't deleted.
 
 The credentials of a registry are the ones of `docker login`, limited to it: `GET /v1/registry/{provider}/{region}/{id}/docker-login` gives them with the server and an example of image. They are permanent, but those of AWS: ECR only has passwords of 12 hours, made at each call with the key of the registry. The registries created on GCP and Alibaba Cloud before the version 4.0.33 (EE) or 4.0.23 (CE) have to renew their credentials once.
 

@@ -10,9 +10,35 @@ import (
 )
 
 var (
+	errNoInstances  = errs.New(http.StatusMethodNotAllowed, "instance_not_supported", "this provider doesn't support the instances")
 	errNoBuckets    = errs.New(http.StatusMethodNotAllowed, "bucket_not_supported", "this provider doesn't support the buckets")
 	errNoRegistries = errs.New(http.StatusMethodNotAllowed, "registry_not_supported", "this provider doesn't support the registries")
 )
+
+// noInstances is embedded by the drivers whose provider has no virtual machines.
+type noInstances struct{}
+
+func (noInstances) instanceSupport() error { return errNoInstances }
+
+func (noInstances) CloudInitScript() string { return "cloud-init.yml" }
+
+func (noInstances) CreateInstance(context.Context, string, py.Dict, string, string, string, string, any, string) (py.Dict, error) {
+	return nil, errNoInstances
+}
+
+func (noInstances) RefreshInstance(context.Context, string, py.Dict, string, string) (py.Dict, error) {
+	return py.Dict{}, nil
+}
+
+func (noInstances) GetServerState(py.Dict) string { return "starting" }
+
+func (noInstances) GetVirtualMachine(context.Context, string, string, string) (py.Dict, error) {
+	return nil, nil
+}
+
+func (noInstances) UpdateVirtualMachineStatus(context.Context, string, string, any, string) error {
+	return nil
+}
 
 // noBuckets is embedded by the drivers whose provider has no buckets.
 type noBuckets struct{}
@@ -45,6 +71,14 @@ func (noRegistries) UpdateRegistryCredentials(context.Context, *models.Registry)
 func BucketSupport(d ProviderDriver) error {
 	if n, ok := d.(interface{ bucketSupport() error }); ok {
 		return n.bucketSupport()
+	}
+	return nil
+}
+
+// InstanceSupport is BucketSupport for the instances.
+func InstanceSupport(d ProviderDriver) error {
+	if n, ok := d.(interface{ instanceSupport() error }); ok {
+		return n.instanceSupport()
 	}
 	return nil
 }

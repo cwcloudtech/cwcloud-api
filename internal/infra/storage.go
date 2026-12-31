@@ -9,6 +9,7 @@ import (
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/provider"
 	"cwcloud-api/internal/py"
+	"cwcloud-api/internal/util"
 )
 
 // CreateBucket creates the registered bucket on its provider.
@@ -28,24 +29,33 @@ func CreateBucket(ctx context.Context, b *models.Bucket, email, hashedName strin
 	})
 }
 
-// RefreshBucket reads the type of the bucket on its provider.
+// RefreshBucket reads the bucket again on its provider: its type or its keys, when the driver
+// gives them.
 func RefreshBucket(ctx context.Context, b *models.Bucket, email string) error {
 	d, err := provider.Driver(py.Val(b.Provider))
 	if err != nil {
 		return err
 	}
-	r, err := d.RefreshBucket(ctx, email, py.Str(b.Name)+"-"+py.Str(b.Hash))
+	r, err := d.RefreshBucket(ctx, email, util.Rehash(py.Val(b.Name), b.Hash))
 	if err != nil {
 		return err
 	}
-	if t, ok := r["type"]; ok {
-		return set[models.Bucket](ctx, b.ID, py.Dict{"type": text(t)})
+	values := py.Dict{}
+	for _, k := range []string{"type", "endpoint", "access_key", "secret_key"} {
+		if v, ok := r[k]; ok {
+			values[k] = text(v)
+		}
 	}
-	return nil
+	if len(values) == 0 {
+		return nil
+	}
+	return set[models.Bucket](ctx, b.ID, values)
 }
 
 // RenewBucketCredentials replaces the keys of the bucket.
 func RenewBucketCredentials(ctx context.Context, b *models.Bucket) error {
+	// the former keys don't work anymore: the new ones are stored even if the client is gone
+	ctx = context.WithoutCancel(ctx)
 	d, err := provider.Driver(py.Val(b.Provider))
 	if err != nil {
 		return err

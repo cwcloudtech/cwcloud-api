@@ -7,18 +7,19 @@ import (
 	"testing"
 
 	"cwcloud-api/internal/config"
+	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
 	"cwcloud-api/internal/web"
 )
 
 // The refusal comes before the reading of the types and of the regions, which aren't in this
 // configuration, hence before anything is stored: there's no database here.
-func TestUnsupportedStorage(t *testing.T) {
+func TestUnsupportedResources(t *testing.T) {
 	dir, former := t.TempDir(), config.RootDir
 	t.Cleanup(func() { config.RootDir = former })
 	config.RootDir = dir
 	conf := "providers:\n"
-	for _, d := range []string{"Exoscale", "Proxmox", "Cloudflare"} {
+	for _, d := range []string{"Exoscale", "Proxmox", "Cloudflare", "CleverCloud"} {
 		conf += "  - name: " + d + "\n    driver: " + d + "Driver\n"
 	}
 	if err := os.WriteFile(filepath.Join(dir, "cloud_environments.yml"), []byte(conf), 0o600); err != nil {
@@ -30,9 +31,12 @@ func TestUnsupportedStorage(t *testing.T) {
 	}{
 		{"Proxmox", "bucket_not_supported", createBucket}, {"Cloudflare", "bucket_not_supported", createBucket},
 		{"Exoscale", "registry_not_supported", addRegistry}, {"Proxmox", "registry_not_supported", addRegistry},
-		{"Cloudflare", "registry_not_supported", addRegistry},
+		{"Cloudflare", "registry_not_supported", addRegistry}, {"CleverCloud", "registry_not_supported", addRegistry},
+		{"Cloudflare", "instance_not_supported", addInstance}, {"CleverCloud", "instance_not_supported", addInstance},
+		{"CleverCloud", "instance_not_supported", addNewInstance},
 	} {
 		ctx := web.NewCtx(httptest.NewRecorder(), httptest.NewRequest("POST", "/", nil))
+		ctx.User = &models.User{IsAdmin: py.Ptr(true)}
 		ctx.Params = py.Dict{"provider": c.provider, "region": "r"}
 		ctx.Body = py.Dict{"name": "data", "email": "a@b.c", "type": "private"}
 		r := c.create(ctx)

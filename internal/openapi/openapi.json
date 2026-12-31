@@ -2725,6 +2725,9 @@
               }
             }
           },
+          "405": {
+            "description": "The provider doesn't support the instances (`instance_not_supported`)"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -2814,6 +2817,9 @@
                 "schema": {}
               }
             }
+          },
+          "405": {
+            "description": "The provider doesn't support the instances (`instance_not_supported`)"
           },
           "422": {
             "description": "Validation Error",
@@ -9946,6 +9952,9 @@
               }
             }
           },
+          "405": {
+            "description": "The provider doesn't support the instances (`instance_not_supported`)"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -10035,6 +10044,9 @@
                 "schema": {}
               }
             }
+          },
+          "405": {
+            "description": "The provider doesn't support the instances (`instance_not_supported`)"
           },
           "422": {
             "description": "Validation Error",
