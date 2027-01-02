@@ -241,7 +241,7 @@ func (exoscale) UpdateBucketCredentials(ctx context.Context, b *models.Bucket) (
 		return nil, err
 	}
 	if role == nil {
-		return nil, fmt.Errorf("the exoscale role of the bucket %s doesn't exist", name)
+		return nil, errNoOwnKeys(name)
 	}
 	k, err := exoscaleREST(ctx, region, http.MethodPost, "/api-key", py.Dict{"role-id": role["id"], "name": name})
 	if err != nil {

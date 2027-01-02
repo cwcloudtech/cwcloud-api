@@ -3128,7 +3128,7 @@
           "Bucket"
         ],
         "summary": "Patch Bucket",
-        "description": "Active users: renews the credentials of one of the caller's buckets; there is no payload.",
+        "description": "Active users: renews the credentials of one of the caller's buckets, or creates them when it has none; there is no payload. It answers 400 (`no_dedicated_credentials`) when the bucket has no user of its own at its provider.",
         "operationId": "patch_bucket_v1_bucket__provider___region___bucketId__patch",
         "security": [
           {
@@ -11227,7 +11227,7 @@
           "Admin Bucket"
         ],
         "summary": "Update Bucket By Id",
-        "description": "Administrators: renews the credentials of a bucket, transfers it to another user, or both.",
+        "description": "Administrators: renews the credentials of a bucket (or creates them when it has none), transfers it to another user, or both.",
         "operationId": "update_bucket_by_id_v1_admin_bucket__bucket_id__patch",
         "security": [
           {

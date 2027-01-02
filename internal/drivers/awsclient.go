@@ -263,8 +263,8 @@ func createAWSKey(ctx context.Context, c *iam.Client, user *string) (id, secret 
 }
 
 func deleteAWSKey(ctx context.Context, c *iam.Client, user, key *string) error {
-	if py.IsEmpty(key) {
-		return errors.New("the access key to delete is unknown")
+	if py.IsEmpty(key) { // it never had any
+		return nil
 	}
 	_, err := c.DeleteAccessKey(ctx, &iam.DeleteAccessKeyInput{UserName: user, AccessKeyId: key})
 	return err
@@ -281,6 +281,10 @@ func renewAWSKey(ctx context.Context, name string, oldKey *string) (py.Dict, err
 		return nil, err
 	}
 	id, secret, err := createAWSKey(ctx, c, user)
+	var missing *iamtypes.NoSuchEntityException
+	if errors.As(err, &missing) {
+		return nil, errNoOwnKeys(name)
+	}
 	if err != nil {
 		return nil, err
 	}

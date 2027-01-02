@@ -40,6 +40,12 @@ func isNotFound(err error) bool {
 	return errors.As(err, &e) && e.status == http.StatusNotFound
 }
 
+// errNoOwnKeys is for a bucket or a registry which has no user of its own at its provider:
+// the only keys which could open it would also open those of the others.
+func errNoOwnKeys(name string) error {
+	return errs.New(http.StatusBadRequest, "no_dedicated_credentials", "%s has no user of its own at its provider, so it can't have keys: create a new one, then copy the content to it", name)
+}
+
 // rest is a call to the API of a provider. The body is an object, sent as JSON, or a form.
 func rest(ctx context.Context, provider, method, address string, header map[string]string, body any) (py.Dict, error) {
 	return restWith(ctx, httpClient(), provider, method, address, header, body)

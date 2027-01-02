@@ -309,7 +309,7 @@ func (ionos) UpdateBucketCredentials(ctx context.Context, b *models.Bucket) (py.
 		return nil, err
 	}
 	if user == nil {
-		return nil, fmt.Errorf("the ionos user of the bucket %s doesn't exist", name)
+		return nil, errNoOwnKeys(name)
 	}
 	address = ionosAPI + "/um/users/" + url.PathEscape(py.AsStr(user["id"])) + "/s3keys"
 	k, err := ionosREST(ctx, http.MethodPost, address, nil)

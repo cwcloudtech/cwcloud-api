@@ -365,7 +365,7 @@ func (g *gcpClient) createKey(ctx context.Context, email string) (key, secret an
 	return py.AsDict(d["metadata"])["accessId"], d["secret"], err
 }
 
-// renewKey replaces the key of the service account of a bucket.
+// renewKey replaces the key of the service account of a bucket, or gives it the first one.
 func (g *gcpClient) renewKey(ctx context.Context, name string) (key, secret any, err error) {
 	email, old := g.saEmail(name), ""
 	if err := g.each(ctx, g.keysURL(""), nil, "items", func(k py.Dict) bool {
@@ -377,7 +377,10 @@ func (g *gcpClient) renewKey(ctx context.Context, name string) (key, secret any,
 		return nil, nil, err
 	}
 	if old == "" {
-		return nil, nil, fmt.Errorf("no key for the service account %s", email)
+		if key, secret, err = g.createKey(ctx, email); isNotFound(err) {
+			err = errNoOwnKeys(name)
+		}
+		return key, secret, err
 	}
 	link := g.keysURL("/" + url.PathEscape(old))
 	if _, err := g.call(ctx, http.MethodGet, link, nil, nil); err != nil {

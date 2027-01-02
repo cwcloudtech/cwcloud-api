@@ -346,13 +346,15 @@ func alibabaRAM(ctx context.Context, action string, params url.Values) (py.Dict,
 // renewAlibabaKey deletes the former key first: a user has two keys at most.
 func renewAlibabaKey(ctx context.Context, name, oldKey string) (py.Dict, error) {
 	user := "user-" + name
-	if oldKey == "" {
-		return nil, errors.New("the access key to replace is unknown")
-	}
-	if _, err := alibabaRAM(ctx, "DeleteAccessKey", url.Values{"UserName": {user}, "UserAccessKeyId": {oldKey}}); err != nil && !isNotFound(err) {
-		return nil, err
+	if oldKey != "" {
+		if _, err := alibabaRAM(ctx, "DeleteAccessKey", url.Values{"UserName": {user}, "UserAccessKeyId": {oldKey}}); err != nil && !isNotFound(err) {
+			return nil, err
+		}
 	}
 	res, err := alibabaRAM(ctx, "CreateAccessKey", url.Values{"UserName": {user}})
+	if isNotFound(err) {
+		return nil, errNoOwnKeys(name)
+	}
 	if err != nil {
 		return nil, err
 	}

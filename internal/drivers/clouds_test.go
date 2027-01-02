@@ -17,6 +17,7 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 
 	"cwcloud-api/internal/config"
+	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
 )
@@ -382,6 +383,64 @@ func TestRenewedKeys(t *testing.T) {
 	})
 	if _, err := (scaleway{}).UpdateBucketCredentials(ctx, bucket); err == nil || strings.Contains(strings.Join(*calls, " "), "api-keys") {
 		t.Errorf("a key was made without a project: %v, %q", err, *calls)
+	}
+}
+
+// A bucket which has a user of its own, but no keys, gets its first ones: nothing is deleted.
+// Without such a user, the error tells what to do.
+func TestFirstKeys(t *testing.T) {
+	dnsEnv(t)
+	ctx := context.Background()
+	str := func(s string) *string { return &s }
+	bucket := &models.Bucket{Name: str("data"), Hash: str("x1"), Region: str("ch-gva-2")}
+	const hmacKeys = "storage.googleapis.com/storage/v1/projects/proj/hmacKeys"
+	token := py.Dict{"access_token": "t", "token_type": "Bearer", "expires_in": 3600}
+	for _, c := range []struct {
+		name            string
+		driver          ProviderDriver
+		routes, without map[string]any
+	}{
+		{"scaleway", scaleway{}, map[string]any{
+			"GET api.scaleway.com/iam/v1alpha1/applications": py.Dict{"applications": []any{py.Dict{"name": "data-x1", "id": "app"}}},
+			"GET api.scaleway.com/account/v3/projects":       py.Dict{"projects": []any{py.Dict{"name": "data-x1", "id": "project"}}},
+			"POST api.scaleway.com/iam/v1alpha1/api-keys":    py.Dict{"access_key": "AK", "secret_key": "SK"},
+		}, map[string]any{"GET api.scaleway.com/iam/v1alpha1/applications": py.Dict{}, "GET api.scaleway.com/account/v3/projects": py.Dict{}}},
+		{"alibaba", alibaba{}, map[string]any{
+			"POST ram.aliyuncs.com/ CreateAccessKey": py.Dict{"AccessKey": py.Dict{"AccessKeyId": "AK", "AccessKeySecret": "SK"}},
+		}, nil},
+		{"gcp", gcp{}, map[string]any{
+			"POST oauth2.googleapis.com/token": token, "GET " + hmacKeys: py.Dict{"items": []any{py.Dict{"serviceAccountEmail": "other@proj.iam.gserviceaccount.com", "accessId": "other"}}},
+			"POST " + hmacKeys: py.Dict{"metadata": py.Dict{"accessId": "AK"}, "secret": "SK"},
+		}, map[string]any{"POST oauth2.googleapis.com/token": token, "GET " + hmacKeys: py.Dict{}}},
+		{"ionos", ionos{}, map[string]any{
+			"GET api.ionos.com/cloudapi/v6/um/users":           py.Dict{"items": []any{py.Dict{"id": "u", "properties": py.Dict{"email": "data-x1@example.com"}}}},
+			"POST api.ionos.com/cloudapi/v6/um/users/u/s3keys": py.Dict{"id": "AK", "properties": py.Dict{"secretKey": "SK"}},
+		}, map[string]any{"GET api.ionos.com/cloudapi/v6/um/users": py.Dict{}}},
+		{"exoscale", exoscale{}, map[string]any{
+			"GET api-ch-gva-2.exoscale.com/v2/iam-role": py.Dict{"iam-roles": []any{py.Dict{"id": "role", "name": "data-x1"}}},
+			"POST api-ch-gva-2.exoscale.com/v2/api-key": py.Dict{"key": "AK", "secret": "SK"},
+		}, map[string]any{"GET api-ch-gva-2.exoscale.com/v2/iam-role": py.Dict{}}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			calls := answer(t, c.routes)
+			got, err := c.driver.UpdateBucketCredentials(ctx, bucket)
+			if err != nil || got["access_key"] != "AK" || got["secret_key"] != "SK" {
+				t.Errorf("got %v, %v", got, err)
+			}
+			if strings.Contains(strings.Join(*calls, " "), "DELETE") || strings.Contains(strings.Join(*calls, " "), "DeleteAccessKey") {
+				t.Errorf("a key was deleted: %q", *calls)
+			}
+			answer(t, c.without)
+			_, err = c.driver.UpdateBucketCredentials(ctx, bucket)
+			if e, ok := errs.As(err); !ok || e.I18n != "no_dedicated_credentials" {
+				t.Errorf("without its user: %v", err)
+			}
+		})
+	}
+
+	actions, _ := awsServer(t, "")
+	if got, err := (amazon{}).UpdateBucketCredentials(ctx, bucket); err != nil || got["access_key"] != "AK" || strings.Join(*actions, " ") != "CreateAccessKey" {
+		t.Errorf("aws: %v, %v, %q", got, err, *actions)
 	}
 }
 

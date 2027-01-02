@@ -8,7 +8,6 @@ import (
 
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 
-	"cwcloud-api/internal/errs"
 	"cwcloud-api/internal/logger"
 	"cwcloud-api/internal/models"
 	"cwcloud-api/internal/py"
@@ -139,7 +138,7 @@ func (s scaleway) UpdateRegistryCredentials(ctx context.Context, r *models.Regis
 
 // renewKey gives a new key to the application of a bucket or of a registry, then deletes
 // the former one. Those created without their own project have no application: a key
-// would open the whole project of the API.
+// would open the whole project of the API, a bucket policy can only restrict it.
 func (s scaleway) renewKey(ctx context.Context, name, oldKey string) (py.Dict, error) {
 	organization, err := s.organization(ctx)
 	if err != nil {
@@ -154,7 +153,7 @@ func (s scaleway) renewKey(ctx context.Context, name, oldKey string) (py.Dict, e
 		return nil, err
 	}
 	if application == "" || project == "" {
-		return nil, errs.New(http.StatusBadRequest, "no_dedicated_credentials", "%s has no keys of its own on scaleway: create it again to have some", name)
+		return nil, errNoOwnKeys(name)
 	}
 	k, err := scalewayREST(ctx, http.MethodPost, "/iam/v1alpha1/api-keys", py.Dict{
 		"application_id": application, "default_project_id": project, "description": "cwcloud: " + name,
