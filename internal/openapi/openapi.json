@@ -3191,6 +3191,190 @@
         }
       }
     },
+    "/v1/bucket/{provider}/{region}/{bucketId}/objects": {
+      "get": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Get Bucket Objects",
+        "description": "Active users: answers a page of the folders and of the files of a folder: `items` (`type` file or folder, `name`, `path`, `size`, `updated_at`) and `next`, the cursor of the following page, null for the last one. The caller must own the bucket or have access to it. The API finds the access key and the secret key by itself; without them it answers 405.",
+        "operationId": "get_bucket_objects_v1_bucket__provider___region___bucketId__objects_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            },
+            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region"
+            },
+            "description": "Name of a region of the provider."
+          },
+          {
+            "name": "bucketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bucketid"
+            },
+            "description": "ID (number) of the bucket."
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Path"
+            },
+            "description": "Folder to list, as given by `path` in an answer. Without it, the root of the bucket."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            },
+            "description": "`next` of the page before. Without it, the first page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bucket/{provider}/{region}/{bucketId}/download": {
+      "get": {
+        "tags": [
+          "Bucket"
+        ],
+        "summary": "Get Bucket Download",
+        "description": "Active users: answers a temporary `url` to download a file without any credentials, with its `name`, its `size` and `expires_at` (15 minutes later). The caller must own the bucket or have access to it. The API finds the access key and the secret key by itself; without them it answers 405.",
+        "operationId": "get_bucket_download_v1_bucket__provider___region___bucketId__download_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            },
+            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region"
+            },
+            "description": "Name of a region of the provider."
+          },
+          {
+            "name": "bucketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bucketid"
+            },
+            "description": "ID (number) of the bucket."
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Path"
+            },
+            "description": "Full path of the file."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/bucket/{provider}/{region}": {
       "get": {
         "tags": [
@@ -3563,6 +3747,190 @@
               "title": "Registryid"
             },
             "description": "ID (number) of the registry."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/registry/{provider}/{region}/{registryId}/images": {
+      "get": {
+        "tags": [
+          "Registry"
+        ],
+        "summary": "Get Registry Images",
+        "description": "Active users: answers a page of the images: `items` (`name`, `reference`, `updated_at`) and `next`, the cursor of the following page, null for the last one. The caller must own the registry or have access to it. The API finds the access key and the secret key by itself; without them it answers 405.",
+        "operationId": "get_registry_images_v1_registry__provider___region___registryId__images_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            },
+            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region"
+            },
+            "description": "Name of a region of the provider."
+          },
+          {
+            "name": "registryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Registryid"
+            },
+            "description": "ID (number) of the registry."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            },
+            "description": "`next` of the page before. Without it, the first page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/registry/{provider}/{region}/{registryId}/images/versions": {
+      "get": {
+        "tags": [
+          "Registry"
+        ],
+        "summary": "Get Registry Image Versions",
+        "description": "Active users: answers a page of the versions of an image: `items` (`digest`, its `tags`, `reference`, `size`, `updated_at`) and `next`, the cursor of the following page, null for the last one. `size` is null when the provider doesn't give it. The caller must own the registry or have access to it. The API finds the access key and the secret key by itself; without them it answers 405.",
+        "operationId": "get_registry_image_versions_v1_registry__provider___region___registryId__images_versions_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            },
+            "description": "Name of the cloud provider, as listed by `/v1/provider`."
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Region"
+            },
+            "description": "Name of a region of the provider."
+          },
+          {
+            "name": "registryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Registryid"
+            },
+            "description": "ID (number) of the registry."
+          },
+          {
+            "name": "image",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image"
+            },
+            "description": "Name of the image, as given by the list of the images."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            },
+            "description": "`next` of the page before. Without it, the first page."
           }
         ],
         "responses": {
@@ -10913,6 +11281,150 @@
         }
       }
     },
+    "/v1/admin/bucket/{bucket_id}/objects": {
+      "get": {
+        "tags": [
+          "Admin Bucket"
+        ],
+        "summary": "Get Bucket Objects By Id",
+        "description": "Administrators: answers a page of the folders and of the files of a folder: `items` (`type` file or folder, `name`, `path`, `size`, `updated_at`) and `next`, the cursor of the following page, null for the last one. The bucket is the one of any user. The API finds the access key and the secret key by itself; without them it answers 405.",
+        "operationId": "get_bucket_objects_by_id_v1_admin_bucket__bucket_id__objects_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bucket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bucket Id"
+            },
+            "description": "ID (number) of the bucket."
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Path"
+            },
+            "description": "Folder to list, as given by `path` in an answer. Without it, the root of the bucket."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            },
+            "description": "`next` of the page before. Without it, the first page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/bucket/{bucket_id}/download": {
+      "get": {
+        "tags": [
+          "Admin Bucket"
+        ],
+        "summary": "Get Bucket Download By Id",
+        "description": "Administrators: answers a temporary `url` to download a file without any credentials, with its `name`, its `size` and `expires_at` (15 minutes later). The bucket is the one of any user. The API finds the access key and the secret key by itself; without them it answers 405.",
+        "operationId": "get_bucket_download_by_id_v1_admin_bucket__bucket_id__download_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bucket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Bucket Id"
+            },
+            "description": "ID (number) of the bucket."
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Path"
+            },
+            "description": "Full path of the file."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/registry/{provider}/{region}/provision": {
       "post": {
         "tags": [
@@ -11165,6 +11677,150 @@
               "title": "Registry Id"
             },
             "description": "ID (number) of the registry."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/registry/{registry_id}/images": {
+      "get": {
+        "tags": [
+          "Admin Registry"
+        ],
+        "summary": "Get Registry Images By Id",
+        "description": "Administrators: answers a page of the images: `items` (`name`, `reference`, `updated_at`) and `next`, the cursor of the following page, null for the last one. The registry is the one of any user. The API finds the access key and the secret key by itself; without them it answers 405.",
+        "operationId": "get_registry_images_by_id_v1_admin_registry__registry_id__images_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "registry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Registry Id"
+            },
+            "description": "ID (number) of the registry."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            },
+            "description": "`next` of the page before. Without it, the first page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/registry/{registry_id}/images/versions": {
+      "get": {
+        "tags": [
+          "Admin Registry"
+        ],
+        "summary": "Get Registry Image Versions By Id",
+        "description": "Administrators: answers a page of the versions of an image: `items` (`digest`, its `tags`, `reference`, `size`, `updated_at`) and `next`, the cursor of the following page, null for the last one. `size` is null when the provider doesn't give it. The registry is the one of any user. The API finds the access key and the secret key by itself; without them it answers 405.",
+        "operationId": "get_registry_image_versions_by_id_v1_admin_registry__registry_id__images_versions_get",
+        "security": [
+          {
+            "User Token": []
+          },
+          {
+            "Auth Token": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "registry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Registry Id"
+            },
+            "description": "ID (number) of the registry."
+          },
+          {
+            "name": "image",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Image"
+            },
+            "description": "Name of the image, as given by the list of the images."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            },
+            "description": "`next` of the page before. Without it, the first page."
           }
         ],
         "responses": {

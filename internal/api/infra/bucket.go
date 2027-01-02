@@ -32,22 +32,31 @@ func ownBucket(c *web.Ctx) (b *models.Bucket, id int64, refused *web.Response) {
 	return b, id, nil
 }
 
-func get(c *web.Ctx) web.Response {
+// reachableBucket is the bucket of the path if it belongs to the user or is shared with them.
+func reachableBucket(c *web.Ctx) (*models.Bucket, *web.Response) {
 	b, id, refused := ownBucket(c)
-	if refused != nil {
-		return *refused
+	if refused != nil || b != nil {
+		return b, refused
+	}
+	access, err := shared(c, "bucket", id)
+	if err != nil {
+		return nil, failed(c, err)
+	}
+	if access != nil {
+		if b, err = db.First[models.Bucket](c.Context(), inRegion+" AND id = $3", c.Str("provider"), c.Str("region"), id); err != nil {
+			return nil, failed(c, err)
+		}
 	}
 	if b == nil {
-		access, err := shared(c, "bucket", id)
-		if err != nil {
-			return web.Fail(err)
-		}
-		if access == nil {
-			return c.KO(404, "Bucket not found", "2fa_method_not_found")
-		}
-		if b, err = db.First[models.Bucket](c.Context(), inRegion+" AND id = $3", c.Str("provider"), c.Str("region"), id); err != nil {
-			return web.Fail(err)
-		}
+		return nil, refuse(c, 404, "Bucket not found", "bucket_not_found")
+	}
+	return b, nil
+}
+
+func get(c *web.Ctx) web.Response {
+	b, refused := reachableBucket(c)
+	if refused != nil {
+		return *refused
 	}
 	return dumpedOne(c, b)
 }
@@ -58,7 +67,7 @@ func deleteBucket(c *web.Ctx) web.Response {
 		return *refused
 	}
 	if b == nil {
-		return c.KO(404, "Bucket not found", "2fa_method_not_found")
+		return c.KO(404, "Bucket not found", "bucket_not_found")
 	}
 	return removeBucket(c, b, py.Val(c.User.Email))
 }
@@ -80,7 +89,7 @@ func patchBucket(c *web.Ctx) web.Response {
 		return *refused
 	}
 	if b == nil {
-		return c.KO(404, "bucket not found", "2fa_method_not_found")
+		return c.KO(404, "bucket not found", "bucket_not_found")
 	}
 	if err := infra.RenewBucketCredentials(c.Context(), b); err != nil {
 		return c.Err(err)
@@ -227,7 +236,7 @@ func getBucketById(c *web.Ctx) web.Response {
 }
 
 func deleteBucketById(c *web.Ctx) web.Response {
-	b, refused := anyBucket(c, "bucket not found", "2fa_method_not_found")
+	b, refused := anyBucket(c, "bucket not found", "bucket_not_found")
 	if refused != nil {
 		return *refused
 	}
@@ -239,7 +248,7 @@ func deleteBucketById(c *web.Ctx) web.Response {
 }
 
 func updateBucketById(c *web.Ctx) web.Response {
-	b, refused := anyBucket(c, "bucket not found", "2fa_method_not_found")
+	b, refused := anyBucket(c, "bucket not found", "bucket_not_found")
 	if refused != nil {
 		return *refused
 	}

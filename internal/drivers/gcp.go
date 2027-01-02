@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/minio/minio-go/v7"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 
 	"cwcloud-api/internal/logger"
@@ -355,4 +356,10 @@ func (cloudDNS) remove(ctx context.Context, z dnsZone, r dnsRecord) error {
 	}
 	_, err = g.call(ctx, http.MethodDelete, g.managedZone(z.id)+"/rrsets/"+url.PathEscape(r.name+".")+"/"+url.PathEscape(r.kind), nil, nil)
 	return err
+}
+
+// bucketStore: the endpoint is the one of the JSON API, and the keys are those of S3.
+func (gcp) bucketStore(b *models.Bucket) (store, error) {
+	name := (*b.Endpoint)[strings.LastIndexByte(*b.Endpoint, '/')+1:]
+	return newS3(b, "storage.googleapis.com", name, py.Val(b.Region), true, minio.BucketLookupPath)
 }

@@ -49,6 +49,17 @@ Clever Cloud is called directly, without Pulumi, with an API token (`CLEVERCLOUD
 
 The credentials of a registry are the ones of `docker login`, limited to it: `GET /v1/registry/{provider}/{region}/{id}/docker-login` gives them with the server and an example of image. They are permanent, but those of AWS: ECR only has passwords of 12 hours, made at each call with the key of the registry. The registries created on GCP and Alibaba Cloud before the version 4.0.33 (EE) or 4.0.23 (CE) have to renew their credentials once.
 
+The content of a bucket or of a registry is read with its own keys, which the API finds from the token of the caller (`X-User-Token` or `X-Auth-Token`). Without keys, these endpoints answer a 405 (`no_credentials_to_explore`):
+
+| Endpoint | Answer |
+|---|---|
+| `GET /v1/bucket/{provider}/{region}/{id}/objects?path=&cursor=` | a page of the folders and files of a folder |
+| `GET /v1/bucket/{provider}/{region}/{id}/download?path=` | a temporary address (15 minutes) to download a file straight from the provider |
+| `GET /v1/registry/{provider}/{region}/{id}/images?cursor=` | a page of the images |
+| `GET /v1/registry/{provider}/{region}/{id}/images/versions?image=&cursor=` | a page of the versions of an image: digest, tags, size |
+
+`next` is the `cursor` of the following page. The administrators have the same ones under `/v1/admin/bucket/{id}` and `/v1/admin/registry/{id}`. The keys of the registries of IONOS and of Alibaba Cloud can't list the images: the API uses its own ones for them, and needs `cr:ListRepository`, `cr:GetRepository` and `cr:ListRepositoryTag` at Alibaba Cloud.
+
 The DNS is both the records managed by the administrators and those of the instances, whatever their provider. The zones are in the `dns_zones` of `cloud_environments.yml`. Each custom record has its own Pulumi stack, in the project `dns-records` (`PULUMI_AWS_PROJECT_NAME` and `PULUMI_GCP_PROJECT_NAME` change it for AWS and GCP).
 
 The [documentation](https://www.cwcloud.tech/docs/tutorials/selfhosted/configuration) has the variables and the `cloud_environments.yml` of each one.
